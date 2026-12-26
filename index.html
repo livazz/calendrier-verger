@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier du verger d'agrumes</title>
+<meta name="claude:search" content="Calendrier annuel interactif d'un verger d'agrumes en Tunisie : traitements avec doses, contrôles, fiches maladies et ravageurs, fertilisation NPK, règles de mélange et périodes de cueillette. On choisit un mois sur une roue en forme de tranche d'orange pour voir ce qu'il faut faire, et on corrige sur place les quantités, les mois et la nécessité de chaque passage. La superficie et le nombre d'arbres se modifient aussi, et chaque calcul d'engrais affiche sa formule. Vue simple ou vue avancée. Guide phytosanitaire, almanach du verger, programme de traitement des agrumes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
+<style>
+/* Plan : l'année du verger est une tranche d'orange à 12 quartiers ; on choisit un quartier, le détail du mois s'affiche à côté.
+   Fond feuille très pâle, encre vert sombre, un seul accent : l'orange de l'écorce. */
+:root{
+  --bg:#F2F5EA; --surface:#FFFFFF; --surface-2:#E7ECDD; --line:#D2DAC6;
+  --ink:#1B2A20; --muted:#566659;
+  --accent:#D9601A; --accent-text:#A8480C; --on-accent:#FFFFFF; --pulp:#F2A03D;
+  --leaf:#2E6B46;
+  --warn:#8A5D00; --warn-bg:#FAEDC8; --bad:#A3302A; --bad-bg:#F7DAD6; --ok:#27633F; --ok-bg:#D9EBDC;
+  --c-n:#2E6B46; --c-p:#4D68B5; --c-k:#D9601A;
+  --st-repos:#8FA6B0; --st-avant:#9CC57E; --st-fleur:#E7A9BE; --st-nouaison:#3F8C5C; --st-gross:#F2A03D;
+  --w0:#EFEDE4; --w1:#F9D79B; --w2:#F2A53A; --w3:#D4601A; --w4:#8A2D0A; --on0:#1B2A20; --on1:#1B2A20; --on2:#1B2A20; --on3:#FFFFFF; --on4:#FFFFFF; --today:#B3261E;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101611; --surface:#182019; --surface-2:#212B23; --line:#303C32;
+    --ink:#E7EDE4; --muted:#A0AEA2;
+    --accent:#F0883A; --accent-text:#F6A662; --on-accent:#1A1206; --pulp:#F2A03D;
+    --leaf:#78C492;
+    --warn:#EBC45F; --warn-bg:#3A3012; --bad:#F29D93; --bad-bg:#40201C; --ok:#93D6A8; --ok-bg:#1C3324;
+    --c-n:#78C492; --c-p:#8FA5EA; --c-k:#F0883A;
+    --st-repos:#6E8791; --st-avant:#7FA864; --st-fleur:#C98AA0; --st-nouaison:#4FA471; --st-gross:#E0902F; --w0:#28312A; --w1:#5A4517; --w2:#A9731A; --w3:#EC8A2C; --w4:#FFD08A; --on0:#FFFFFF; --on1:#FFFFFF; --on2:#FFFFFF; --on3:#1A1206; --on4:#1A1206; --today:#FF6B61;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101611; --surface:#182019; --surface-2:#212B23; --line:#303C32;
+  --ink:#E7EDE4; --muted:#A0AEA2;
+  --accent:#F0883A; --accent-text:#F6A662; --on-accent:#1A1206; --pulp:#F2A03D;
+  --leaf:#78C492;
+  --warn:#EBC45F; --warn-bg:#3A3012; --bad:#F29D93; --bad-bg:#40201C; --ok:#93D6A8; --ok-bg:#1C3324;
+  --c-n:#78C492; --c-p:#8FA5EA; --c-k:#F0883A;
+  --st-repos:#6E8791; --st-avant:#7FA864; --st-fleur:#C98AA0; --st-nouaison:#4FA471; --st-gross:#E0902F; --w0:#28312A; --w1:#5A4517; --w2:#A9731A; --w3:#EC8A2C; --w4:#FFD08A; --on0:#FFFFFF; --on1:#FFFFFF; --on2:#FFFFFF; --on3:#1A1206; --on4:#1A1206; --today:#FF6B61;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(1.9rem,4.6vw,2.9rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.08rem;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent-text)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.num{font-variant-numeric:tabular-nums}
+
+header.top{padding:28px 0 14px}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 24px}
+header.top .titre{flex:1 1 420px;min-width:0}
+.eyebrow{font-size:.82rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-text);font-weight:700;margin-bottom:6px}
+.lede{color:var(--muted);max-width:62ch;margin-top:8px}
+
+nav.menu{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.menu .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:thin}
+nav.menu a{flex:none;text-decoration:none;color:var(--muted);font-weight:700;padding:8px 14px;border-radius:999px;transition:background .18s,color .18s}
+nav.menu a:hover{background:var(--surface-2);color:var(--ink)}
+nav.menu a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+
+main{padding:24px 0 56px}
+.view{display:flex;flex-direction:column;gap:26px;animation:rise .3s ease}
+.view[hidden]{display:none}
+@keyframes rise{from{transform:translateY(8px);opacity:.55}to{transform:none;opacity:1}}
+.intro{color:var(--muted);max-width:68ch;margin-top:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.note{font-size:.92rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.plain{background:var(--surface-2);color:var(--muted)}
+.pill.base{background:var(--ink);color:var(--bg)}
+.pill.cond{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pill.opt{background:var(--surface-2);color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.prio{display:flex;flex-direction:column;gap:10px}
+.tt .si b,.tt .avis b{font-weight:700}
+.tt .avis{font-size:.92rem;background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:6px 10px;margin-top:4px}
+.todo .src{display:block;font-size:.86rem;color:var(--muted);margin-top:4px}
+
+/* Bandeau prochain passage */
+.next{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:14px 18px}
+.next .lab{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;opacity:.75;font-weight:700}
+.next .what{font-family:var(--display);font-size:1.15rem;font-weight:700;flex:1 1 280px}
+.next button{background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+
+/* Roue + panneau du mois */
+.year{display:grid;grid-template-columns:minmax(280px,420px) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:820px){.year{grid-template-columns:minmax(0,1fr)}}
+.wheelbox{position:sticky;top:64px;display:flex;flex-direction:column;gap:12px}
+@media (max-width:820px){.wheelbox{position:static}}
+svg.wheel{width:100%;height:auto;max-width:420px;margin:0 auto;display:block;overflow:visible}
+.seg{cursor:pointer;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.seg path{stroke:var(--surface-2);stroke-width:3;stroke-linejoin:round;transition:fill .2s}
+.seg.c0 path{fill:var(--w0)} .seg.c0 text{fill:var(--on0)}
+.seg.c1 path{fill:var(--w1)} .seg.c1 text{fill:var(--on1)}
+.seg.c2 path{fill:var(--w2)} .seg.c2 text{fill:var(--on2)}
+.seg.c3 path{fill:var(--w3)} .seg.c3 text{fill:var(--on3)}
+.seg.c4 path{fill:var(--w4)} .seg.c4 text{fill:var(--on4)}
+.seg text{font-family:var(--display);font-weight:800;font-size:13.5px;pointer-events:none}
+.seg text.ct{font-size:24px}
+.seg text.moved{animation:blink .9s ease 2}
+.seg circle{fill:var(--ink);pointer-events:none}
+.seg circle.f{fill:var(--leaf)}
+.seg circle.opt{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.seg circle.f.opt{stroke:var(--leaf)}
+.seg:hover path{stroke:var(--ink);stroke-width:2}
+.seg.sel{transform:translate(var(--dx),var(--dy))}
+.seg.sel path{stroke:var(--ink);stroke-width:3}
+.wheel .peel{fill:var(--accent)}
+.wheel .fond{fill:var(--surface-2)}
+.wheel .hub{fill:var(--surface);stroke:var(--line)}
+.wheel .hubn{font-family:var(--display);font-weight:800;font-size:19px;fill:var(--ink)}
+.wheel .hubt{font-size:10.5px;fill:var(--muted);font-weight:700;letter-spacing:.04em}
+.wheel .today{stroke:var(--today);stroke-width:4;stroke-linecap:round}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.86rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:8px;border-radius:4px;display:inline-block}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ink);display:inline-block}
+.dot.f{background:var(--leaf)}
+.dot.o{background:none;box-shadow:inset 0 0 0 1.6px var(--ink)}
+
+.month{display:flex;flex-direction:column;gap:18px;min-width:0}
+.mhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+.mhead h2{font-size:2rem;font-weight:800}
+.mnav{margin-left:auto;display:flex;gap:6px}
+.mnav button{background:var(--surface);border:1px solid var(--line);border-radius:999px;width:38px;height:38px;cursor:pointer;font-weight:700}
+.mnav button:hover{border-color:var(--ink)}
+.stages{display:flex;flex-wrap:wrap;gap:6px}
+.block{display:flex;flex-direction:column;gap:10px}
+.block > h3{display:flex;align-items:center;gap:8px;color:var(--muted);font-family:var(--body);font-size:.84rem;letter-spacing:.08em;text-transform:uppercase}
+.block > h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.tt{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.tt .when{font-size:.86rem;color:var(--muted);font-weight:700}
+.tt .dose{font-family:var(--display);font-size:1.2rem;font-weight:700;line-height:1.2}
+.tt .unit{font-family:var(--body);font-size:.84rem;font-weight:400;color:var(--muted)}
+.tt .target b{font-weight:700}
+.tt.ctl{border-left-color:var(--muted)}
+.tt.fol{border-left-color:var(--leaf)}
+.pill.acc{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent-text)}
+.tt table{margin-top:6px;font-size:.9rem}
+.tt ul{margin:4px 0 0;padding-left:20px}
+.empty{color:var(--muted);font-style:italic}
+.npk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.npk > div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.npk .v{font-family:var(--display);font-size:1.5rem;font-weight:800;line-height:1.1}
+.npk .l{font-size:.84rem;color:var(--muted)}
+.npk .n .v{color:var(--c-n)} .npk .p .v{color:var(--c-p)} .npk .k .v{color:var(--c-k)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.88rem;background:var(--surface-2);border-radius:999px;padding:3px 10px}
+
+/* Liste de l'année */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr) 210px;align-items:start;gap:6px 16px;padding:11px 10px;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;border-radius:0}
+.row:first-child{border-top:0}
+.row:hover{background:var(--surface-2)}
+.row .w{font-weight:700}
+.row .d{font-family:var(--display);font-weight:700}
+.row .t{color:var(--muted)}
+.row .w{font-family:var(--display);font-size:1.1rem}
+.row .items{display:flex;flex-direction:column;gap:6px}
+.it{display:block;padding-left:16px;position:relative}
+.it::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.it.f::before{background:var(--leaf)}
+.it.opt::before{background:none;box-shadow:inset 0 0 0 1.6px var(--ink)}
+.it.f.opt::before{box-shadow:inset 0 0 0 1.6px var(--leaf)}
+.row .npkline{color:var(--muted);font-weight:700;display:flex;flex-direction:column}
+@media (max-width:640px){.row{grid-template-columns:minmax(0,1fr)}}
+
+/* Fiches */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.pest{display:flex;flex-direction:column;gap:12px}
+.pest h3{font-size:1.3rem}
+.pest dl{margin:0;display:flex;flex-direction:column;gap:10px}
+.pest dt{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)}
+.pest dd{margin:2px 0 0}
+.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.strip span{font-size:.72rem;text-align:center;padding:3px 0;border-radius:4px;background:var(--surface-2);color:var(--muted);font-weight:700}
+.strip span.on{background:var(--leaf);color:var(--surface)}
+
+/* Fertilisation */
+.chartbox{overflow-x:auto}
+svg.chart{width:100%;min-width:560px;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{font-size:11px;fill:var(--muted)}
+.chart .ml{font-size:12px;fill:var(--muted);font-weight:700}
+.chart .grp{cursor:pointer}
+.chart .grp .hit{fill:transparent}
+.chart .grp:hover .hit,.chart .grp.sel .hit{fill:var(--surface-2)}
+.chart .grp.sel .ml{fill:var(--ink)}
+.chart .bn{fill:var(--c-n)} .chart .bp{fill:var(--c-p)} .chart .bk{fill:var(--c-k)}
+.chart rect.bar{transform-box:fill-box;transform-origin:bottom;animation:grow .5s ease}
+@keyframes grow{from{transform:scaleY(.55)}to{transform:none}}
+.readout{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:10px}
+.readout b{font-family:var(--display);font-size:1.15rem}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.r,th.r{text-align:right}
+.matrix td,.matrix th{text-align:center;padding:6px 4px;min-width:42px}
+.matrix th[scope=row]{text-align:left;white-space:nowrap}
+.matrix td.A{background:var(--bad-bg);color:var(--bad);font-weight:700}
+.matrix td.E{background:var(--warn-bg);color:var(--warn);font-weight:700}
+.matrix td.S{background:var(--ok-bg);color:var(--ok);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+
+/* Mélanges */
+.picker{display:flex;flex-wrap:wrap;gap:8px}
+.picker button{background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700;transition:background .15s,border-color .15s,transform .15s}
+.picker button:hover{border-color:var(--ink)}
+.picker button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);transform:translateY(-1px)}
+.verdict{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border-radius:12px;padding:14px 16px;margin-top:14px;border:1px solid var(--line);background:var(--surface-2)}
+.verdict .big{font-family:var(--display);font-size:1.5rem;font-weight:800}
+.verdict.oui{background:var(--ok-bg);border-color:transparent}.verdict.oui .big{color:var(--ok)}
+.verdict.non{background:var(--bad-bg);border-color:transparent}.verdict.non .big{color:var(--bad)}
+.verdict.nsp{background:var(--warn-bg);border-color:transparent}.verdict.nsp .big{color:var(--warn)}
+.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.rules li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 16px;padding:10px 0;border-top:1px solid var(--line)}
+.rules li:first-child{border-top:0}
+.rules b{font-family:var(--display)}
+@media (max-width:560px){.rules li{grid-template-columns:minmax(0,1fr)}}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+/* Cueillette */
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:700;font-size:.92rem}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gantt{overflow-x:auto}
+.ginner{min-width:680px}
+.ghead,.grow{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center}
+.gmonths{display:grid;grid-template-columns:repeat(8,1fr);font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.gmonths span{padding:4px 6px;border-left:1px solid var(--line)}
+.ggroup{font-family:var(--display);font-weight:700;padding:14px 0 4px;color:var(--accent-text)}
+.grow{border-top:1px solid var(--line);min-height:30px}
+.grow .name{font-size:.93rem;padding-right:10px}
+.track{position:relative;height:30px;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:12.5% 100%}
+.bar{position:absolute;top:7px;height:16px;border-radius:8px;background:var(--pulp);transition:left .3s,width .3s}
+.nowline{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.grow .na{font-size:.84rem;color:var(--muted);font-style:italic;position:absolute;top:4px;left:8px}
+
+/* À compléter */
+.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.todo li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.todo li:first-child{border-top:0}
+@media (max-width:560px){.todo li{grid-template-columns:minmax(0,1fr)}}
+/* Version modifiable : état de l'enregistrement, formulaires sur place, journal */
+.pill.mod{background:color-mix(in srgb,var(--c-p) 16%,var(--surface));color:var(--c-p)}
+.sync{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px 16px;min-height:44px}
+.sync.alerte{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.sync.alerte .sub{color:inherit}
+.sync .led{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.sync .led.ok{background:var(--ok)} .sync .led.ko{background:var(--bad)} .sync .led.wait{background:var(--pulp);animation:blink 1s ease infinite}
+@keyframes blink{50%{opacity:.35}}
+.sync b{font-family:var(--display)}
+.sync .sub{flex:1 1 220px;color:var(--muted);font-size:.94rem}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 15px;font-weight:700;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.cle{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);padding:20px;max-width:min(440px,92vw)}
+.cle::backdrop{background:rgba(0,0,0,.45)}
+.cle h3{margin:0 0 8px} .cle p{margin:0 0 12px;color:var(--muted)}
+.cle input{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.cle .msg{min-height:1.4em;margin:8px 0;color:var(--warn)}
+.cle .acts{display:flex;justify-content:flex-end;gap:8px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.dan{color:var(--bad);border-color:transparent;background:none}
+.btn[disabled]{opacity:.5;cursor:default}
+.lnk{background:none;border:0;color:var(--accent-text);font-weight:700;cursor:pointer;padding:6px 2px;min-height:36px}
+.lnk:hover{text-decoration:underline}
+.tt .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:2px}
+.tt.ed{border-color:var(--ink);border-left-color:var(--accent);box-shadow:0 6px 22px color-mix(in srgb,var(--ink) 14%,transparent);gap:14px;padding:16px}
+.tt.ed.fol{border-left-color:var(--leaf)}
+.ed h4{margin:0;font-family:var(--display);font-size:1.15rem}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld > label,.fld > .lab{font-size:.84rem;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.in{border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 10px;min-height:44px;min-width:0;width:100%}
+.in:focus{border-color:var(--ink)}
+textarea.in{resize:vertical;min-height:70px}
+.comp{display:grid;grid-template-columns:72px minmax(0,1fr) 164px 76px 36px;gap:6px;align-items:center}
+.qty{display:grid;grid-template-columns:44px minmax(0,1fr) 44px}
+.qty button{border:1.5px solid var(--line);background:var(--surface-2);font-weight:800;font-size:1.2rem;cursor:pointer;min-height:44px}
+.qty button:first-child{border-radius:9px 0 0 9px;border-right:0} .qty button:last-child{border-radius:0 9px 9px 0;border-left:0}
+.qty .in{border-radius:0;text-align:center;font-family:var(--display);font-weight:700;font-size:1.15rem}
+.comp .x{border:0;background:none;font-size:1.4rem;color:var(--muted);cursor:pointer;width:36px;height:44px}
+@media (max-width:620px){.comp{grid-template-columns:72px minmax(0,1fr) 76px 36px}.comp > .nm{grid-column:2/-1}.comp > .qty{grid-column:1/3}}
+.orig{font-size:.88rem;color:var(--c-p);font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.orig[hidden]{display:none}
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.months button,.segm button{border:1.5px solid var(--line);background:var(--surface);border-radius:9px;min-height:44px;font-weight:700;cursor:pointer;font-size:.92rem;padding:4px 6px}
+.months button.on,.segm button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.months button.on.mid{background:color-mix(in srgb,var(--ink) 72%,var(--surface))}
+.segm{display:flex;flex-wrap:wrap;gap:5px}
+.segm button{flex:1 1 auto}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:620px){.duo{grid-template-columns:1fr}}
+.prev{background:var(--surface-2);border-radius:9px;padding:8px 12px;font-size:.94rem}
+.guard{background:var(--warn-bg);color:var(--warn);border-radius:9px;padding:8px 12px;font-size:.94rem;display:flex;flex-direction:column;gap:4px}
+.guard[hidden]{display:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acts .sp{flex:1}
+.npk.edn .l{margin-bottom:6px}
+@media (max-width:620px){.npk.edn{grid-template-columns:1fr}}
+.gin{width:92px;min-height:40px;text-align:right;padding:6px 8px}
+.log{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column}
+.log li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+@media (max-width:620px){.log li{grid-template-columns:minmax(0,1fr) auto}.log li > :first-child{grid-column:1/-1}}
+.fill{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column}
+.fill li{display:grid;grid-template-columns:minmax(0,1fr) 110px 76px auto;gap:6px 8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.fill li > :first-child{display:flex;flex-direction:column}
+.fill li.fait .btn{color:var(--ok);border-color:var(--ok)}
+@media (max-width:620px){.fill li{grid-template-columns:minmax(0,1fr) 76px auto}.fill li > :first-child{grid-column:1/-1}}
+.todo li.fait .t{color:var(--muted);text-decoration:line-through}
+.todo .rep{display:block;margin-top:4px}
+.todo .acts{margin-top:8px}
+.todo .acts .in{flex:1 1 220px;width:auto}
+body:not(.avance) .adv{display:none}
+.segv{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.segv button{border:0;background:var(--surface);padding:7px 13px;font-weight:700;cursor:pointer;min-height:40px}
+.segv button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.comp.sim{grid-template-columns:minmax(0,1fr) 164px 76px}
+@media (max-width:620px){.comp.sim{grid-template-columns:minmax(0,1fr) 76px}.comp.sim > .nmtxt{grid-column:1/-1}.comp.sim > .qty{grid-column:auto}}
+.vg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.vg > div{background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.vg .v{font-family:var(--display);font-size:1.35rem;font-weight:800;line-height:1.15}
+.vg .l{font-size:.84rem;color:var(--muted)}
+.vg.edv > div{background:none;padding:0}
+#calc td:nth-child(2){color:var(--muted)}
+/* Infobulles : au survol, au clavier, ou au toucher */
+[data-tip]{cursor:help}
+button [data-tip],.seg[data-tip],.grp [data-tip]{cursor:pointer}
+.tip{border-bottom:1px dotted currentColor}
+#tipbox{position:fixed;z-index:20;left:0;top:0;max-width:min(330px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:9px;padding:8px 11px;font-size:.9rem;font-weight:400;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none;white-space:pre-line}
+#tipbox[hidden]{display:none}
+.vg > div[data-tip]:focus-visible,.npk > div[data-tip]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.badge{display:inline-block;min-width:22px;text-align:center;font-size:.78rem;background:var(--warn-bg);color:var(--warn);border-radius:999px;padding:1px 7px;margin-left:4px}
+.badge:empty{display:none}
+.liens{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 12px 10px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);max-width:calc(100vw - 24px);z-index:9;font-weight:700}
+.toast[hidden]{display:none}
+.toast button{background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg circle.moved{animation:pop .9s ease 2}
+@keyframes pop{50%{r:7}}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--muted);font-size:.9rem}
+footer p{max-width:75ch}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="titre">
+    <p class="eyebrow">Menzel Bouzelfa · programme 2027</p>
+    <h1>Calendrier du verger d'agrumes</h1>
+    <p class="lede">Traitements, apports foliaires, engrais et contrôles, mois par mois. Choisissez un quartier de l'orange pour voir tout ce qu'il y a à faire ce mois-là. Chaque fiche se corrige sur place : quantités, mois, moment, nécessité.</p>
+    </div>
+    <div id="vuesw"></div>
+  </div>
+</header>
+
+<nav class="menu" aria-label="Rubriques">
+  <div class="wrap">
+    <a href="#annee">L'année</a>
+    <a href="#ravageurs">Maladies et ravageurs</a>
+    <a href="#fertilisation">Fertilisation</a>
+    <a href="#melanges">Mélanges</a>
+    <a href="#cueillette">Cueillette</a>
+    <a href="#a-completer">À remplir et vérifier<span class="badge" id="nfill"></span></a>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+
+    <section class="view" id="v-annee">
+      <div class="sync" id="sync" role="status"></div>
+      <div class="next" id="next"></div>
+      <div class="prio">
+        <div class="filters" id="pfilter" role="group" aria-label="Passages affichés"></div>
+        <div class="legend">
+          <span><span class="pill base">Indispensable</span> à faire chaque année</span>
+          <span><span class="pill cond">Selon le cas</span> seulement si la condition indiquée est remplie</span>
+          <span><span class="pill opt">Optionnel</span> à supprimer en premier si le budget est serré</span>
+        </div>
+      </div>
+      <div class="year">
+        <div class="wheelbox">
+          <svg class="wheel" id="wheel" viewBox="-8 -8 416 416" role="group" aria-label="Les douze mois de l'année"></svg>
+          <div class="legend">
+            <span>Passages qui débutent dans le mois :</span>
+            <span><i class="sw" style="background:var(--w0);box-shadow:inset 0 0 0 1px var(--line)"></i> aucun</span>
+            <span><i class="sw" style="background:var(--w1)"></i> 1 à 2</span>
+            <span><i class="sw" style="background:var(--w2)"></i> 3 à 4</span>
+            <span><i class="sw" style="background:var(--w3)"></i> 5 à 6</span>
+            <span><i class="sw" style="background:var(--w4)"></i> 7 et plus</span>
+            <span><i class="sw" style="background:var(--st-repos)"></i> repos hivernal</span>
+            <span><i class="sw" style="background:var(--st-avant)"></i> avant floraison</span>
+            <span><i class="sw" style="background:var(--st-fleur)"></i> floraison et chute des pétales</span>
+            <span><i class="sw" style="background:var(--st-nouaison)"></i> nouaison</span>
+            <span><i class="sw" style="background:var(--st-gross)"></i> grossissement du fruit</span>
+            <span><i class="sw" style="background:var(--today);width:4px;height:14px"></i> aujourd'hui</span>
+          </div>
+        </div>
+        <div class="month" id="month" aria-live="polite"></div>
+      </div>
+      <div>
+        <h2>Tout le programme de l'année</h2>
+        <p class="intro">Chaque mois : ce qu'il faut pulvériser (traitements et apports foliaires), avec son degré de nécessité, et l'engrais à apporter au sol. Les doses de traitement sont données pour 100 L d'eau ; l'engrais est en kilos <span class="basev"></span>.</p>
+      </div>
+      <div class="card rows" id="allrows"></div>
+      <div class="card" id="logcard">
+        <h3>Mes modifications</h3>
+        <p class="note">Tout ce qui diffère du programme d'origine. Chaque ligne se rétablit d'un geste : la valeur d'origine n'est jamais perdue. Une valeur que vous modifiez n'est vérifiée par personne tant que je ne l'ai pas relue.</p>
+        <ul class="log" id="log"></ul>
+      </div>
+    </section>
+
+    <section class="view" id="v-ravageurs" hidden>
+      <div>
+        <h2>Maladies et ravageurs</h2>
+        <p class="intro">Pour chacun : comment le reconnaître, quand le chercher, ce qui le prévient et ce qui le traite. Les doses sont pour 100 L d'eau. Les signes et les mois de contrôle sont des repères généraux.</p>
+      </div>
+      <div class="grid2" id="pests"></div>
+    </section>
+
+    <section class="view" id="v-fertilisation" hidden>
+      <div>
+        <h2>Fertilisation</h2>
+        <p class="intro">Un seul programme : le vôtre, pour 2027. Les quantités valent <span class="basev"></span>. <span id="tot"></span> Ces quantités semblent être des kilos d'engrais et non d'élément pur : à confirmer. Elles se modifient mois par mois, dans l'onglet « L'année ».</p>
+      </div>
+      <div class="card" id="vergercard">
+        <h3>Le verger</h3>
+        <p class="note">Superficie, production visée et nombre d'arbres : tous les calculs de la page en partent.</p>
+        <div id="verger"></div>
+      </div>
+      <div class="card">
+        <h3>Les calculs et leurs formules</h3>
+        <p class="note">Chaque résultat se recalcule dès qu'une valeur change. La colonne du milieu montre l'opération, avec vos chiffres.</p>
+        <div class="tablebox"><table class="num" id="calc"><thead><tr><th>Calcul</th><th>Formule</th><th class="r">Résultat</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>Azote, phosphore et potasse par mois</h3>
+        <p class="note">Touchez un mois pour lire ses quantités.</p>
+        <div class="chartbox"><svg class="chart" id="chart" viewBox="0 0 720 250" role="img" aria-label="Quantités mensuelles d'azote, de phosphore et de potasse"></svg></div>
+        <div class="readout" id="readout"></div>
+      </div>
+      <div class="card">
+        <h3>Le même programme en granulés au pied de l'arbre</h3>
+        <p class="note">Ces doses ne s'ajoutent pas aux quantités mensuelles : ce sont les mêmes, traduites en grammes par arbre. L'apport de janvier couvre janvier et février ; celui de mars couvre mars et avril. Continuer en granulés s'il pleut.</p>
+        <div class="tablebox"><table class="num">
+          <thead><tr><th>Catégorie d'arbre</th><th class="r">Azote, janvier</th><th class="r">Potasse, janvier</th><th class="r">Azote, mars</th><th class="r">Potasse, mars</th></tr></thead>
+          <tbody id="gran"></tbody>
+        </table></div>
+        <p class="note" style="margin-top:10px">La parcelle MBZ2 (clémentiniers) a son propre programme dans le fichier Excel ; il n'est pas repris ici.</p>
+      </div>
+      <div class="card">
+        <h3>Oligo-éléments et apports foliaires</h3>
+        <p class="note">Calendrier tiré de la note mensuelle. Les quantités se saisissent dans l'onglet « À remplir et vérifier » ou sur chaque fiche.</p>
+        <div class="tablebox"><table id="foliar"><thead><tr><th>Période</th><th>Apport</th><th>Nécessité</th><th>À noter</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>Synergies et antagonismes</h3>
+        <p class="note">Lecture de la ligne vers la colonne. La feuille Excel n'a pas de légende : rouge est lu comme un antagonisme, orange comme un antagonisme en cas d'excès, vert comme une synergie. Un pH élevé bloque le zinc et le manganèse.</p>
+        <div class="tablebox"><table class="matrix" id="matrix"></table></div>
+        <div class="legend" style="margin-top:10px">
+          <span><span class="pill bad">✕</span> antagonisme</span>
+          <span><span class="pill warn">!</span> gêne en cas d'excès</span>
+          <span><span class="pill ok">+</span> synergie</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-melanges" hidden>
+      <div>
+        <h2>Mélanges dans la cuve</h2>
+        <p class="intro">Choisissez deux produits pour savoir s'ils peuvent aller dans la même cuve, d'après vos règles.</p>
+      </div>
+      <div class="card">
+        <h3>Puis-je mélanger ?</h3>
+        <div class="picker" id="picker" style="margin-top:12px"></div>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h3>Vos règles</h3>
+        <ul class="rules" id="rules"></ul>
+      </div>
+      <div class="card">
+        <h3>Cinq précautions générales</h3>
+        <p class="note" style="margin-bottom:10px">Elles ne figurent pas dans vos données ; elles les complètent.</p>
+        <ul class="plain">
+          <li>Aucun insecticide ni acaricide pendant la floraison, pour protéger les abeilles.</li>
+          <li>Au moins deux semaines d'écart entre un traitement au soufre et un traitement à l'huile, trois par prudence, sous peine de brûlures. L'étiquette prime.</li>
+          <li>Soufre : aucun passage si 30 °C ou plus sont annoncés le jour même ou les jours suivants. En pratique, plus de soufre de la mi-juin à septembre.</li>
+          <li>Huile blanche : jamais en pleine chaleur ni sur des arbres qui ont soif. En été, traiter tôt le matin ou le soir, à faible dose, hors coup de chaleur ; au-delà de 32 à 35 °C au moment du traitement, reporter.</li>
+          <li>Pas d'acide citrique dans une cuve qui contient du cuivre : l'acidité rend le cuivre agressif pour le feuillage.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="view" id="v-cueillette" hidden>
+      <div>
+        <h2>Périodes de cueillette en Tunisie</h2>
+        <p class="intro">D'octobre à mai selon la variété, à la quinzaine près. Le trait noir marque la date du jour. Le traitement de janvier tombe en pleine cueillette des Maltaises, des Meski et des clémentines tardives : vérifier le délai avant récolte.</p>
+      </div>
+      <div class="filters" id="gfilters"></div>
+      <div class="card gantt"><div class="ginner" id="gantt"></div></div>
+    </section>
+
+    <section class="view" id="v-a-completer" hidden>
+      <div>
+        <h2>À remplir et à vérifier</h2>
+        <p class="intro">Les quantités qui manquent encore, à saisir à la suite, étiquette en main. Puis ce que je remets en question dans le programme et les points encore ouverts.</p>
+      </div>
+      <div class="card" id="fillcard">
+        <h3 id="fillh">Quantités à saisir</h3>
+        <p class="note">Chaque valeur enregistrée va directement dans le calendrier. Les quantités sont comptées pour 100 L d'eau ; changez l'unité si besoin.</p>
+        <div id="fill"></div>
+      </div>
+      <div class="card"><h3>Ce que je remets en question</h3><p class="note" style="margin-bottom:6px">Repères d'agronomie générale, avec leur source. Ils ne remplacent ni l'étiquette ni l'avis d'un conseiller qui connaît le verger.</p><ul class="todo" id="remarks"></ul></div>
+      <div class="card"><h3>Points ouverts</h3><p class="note" style="margin-bottom:6px">Notez votre réponse et marquez le point comme réglé : je la relirai.</p><ul class="todo" id="open"></ul></div>
+      <div class="card"><h3>Décisions prises le 26 décembre 2026</h3><ul class="todo" id="decided"></ul></div>
+      <div class="card">
+        <h3>Choix retenus par défaut</h3>
+        <p class="note" style="margin-bottom:10px">À corriger s'ils ne conviennent pas.</p>
+        <ul class="plain">
+          <li>Cuivre : seul dans la cuve, sauf avec l'huile blanche, comme dans le programme.</li>
+          <li>Calcium foliaire : seul dans la cuve, comme le veut la règle de mélange.</li>
+          <li>Zinc et manganèse foliaires : aux deux tiers de la pousse de printemps, vers le 10 avril.</li>
+          <li>Acariens en curatif : pas de date fixe ; le traitement suit un contrôle positif, de mai à septembre.</li>
+          <li>Applaud n'est pas repris contre l'anthracnose : c'est un insecticide, sans action sur un champignon.</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Les produits et les doses viennent de la note mensuelle et du fichier Excel du verger. Les signes d'identification et les périodes de contrôle sont des repères agronomiques généraux. Aucune dose n'a été vérifiée contre la liste des produits homologués en Tunisie : lire l'étiquette avant chaque traitement.</p>
+  </div>
+</footer>
+
+<div id="tipbox" role="tooltip" hidden></div>
+<dialog id="cledlg" class="cle" aria-labelledby="cleh">
+  <form method="dialog" id="cleform">
+    <h3 id="cleh">Votre clé GitHub</h3>
+    <p>Elle autorise cet appareil à enregistrer vos modifications. Elle reste dans ce navigateur ; retirez-la sur un ordinateur qui n'est pas le vôtre.</p>
+    <input id="cleinp" type="password" autocomplete="off" spellcheck="false" aria-label="Clé GitHub" placeholder="github_pat_…">
+    <p class="msg" id="clemsg" role="status"></p>
+    <div class="acts"><button type="button" class="btn" id="cleno">Annuler</button><button type="submit" class="btn pri">Valider</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+const MOIS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const ABR = ["Janv.","Févr.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov.","Déc."];
+const INI = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+
+/* ---------- Données ---------- */
+const STADES = [
+  ["Repos hivernal"],
+  ["Avant floraison, à partir de fin février"],
+  ["Avant floraison jusqu'à début mars","Début de floraison fin mars"],
+  ["50 % de floraison vers le 6 avril","Chute des pétales","Nouaison fin avril"],
+  ["Nouaison, jeune fruit"],
+  ["Grossissement du fruit"],["Grossissement du fruit"],["Grossissement du fruit"],["Grossissement du fruit"],
+  ["Cueillette des variétés précoces"],["Cueillette"],["Cueillette"]
+];
+
+/* ---------- Programme d'origine ----------
+   Un passage = type (t traitement, f apport foliaire), nécessité p, mois de début a et de fin b (0 = janvier),
+   moment j (d début, m milieu, f fin, t tout le mois), précision libre txt, lignes produit + quantité + unité.
+   q: null = quantité encore inconnue. src : d'où vient la dose ; srcQ : d'où vient la date, quand elle a été tranchée ; ctx : décision qui s'y rattache. Les identifiants servent de clé d'enregistrement : ne jamais les renommer. */
+const UNITS = ["g","ml","L","kg"];
+const LIENS = ["+","ou","puis"];
+const JOINT = {"+":" + ", "ou":" ou ", "puis":", puis "};
+const PRIO = {base:"Indispensable", cond:"Selon le cas", opt:"Optionnel"};
+const MOMENT = {d:["Début","Début "], m:["Milieu","Mi-"], f:["Fin","Fin "], t:["Tout le mois",""]};
+const JOUR = {d:5, m:15, f:25, t:14};
+const L = (n, q, u, lien) => ({n, q, u, lien:lien || "+"});
+const PASSES0 = [
+  {id:"t-cuivre-janvier", src:"votre note mensuelle", ctx:"Huile fixée à 1 L par votre décision du 26 décembre 2026", type:"t", p:"base", a:0, b:0, j:"t", txt:"", stade:"Repos hivernal",
+   lignes:[L("Cuivre",500,"g"), L("huile blanche",1,"L")],
+   cible:"Anthracnose (dessèchement des rameaux), cochenilles, pou de Californie", si:"",
+   note:"Délai avant récolte à vérifier pour les variétés en cours de cueillette.",
+   plus:{titre:"Version renforcée si une infestation a été constatée la saison précédente, au choix, en plus du cuivre à 500 g :", items:[
+     "huile blanche à 1,5 L au lieu de 1 L ;",
+     "ou huile à 1 L + Brai (pyriproxyfène) 50 ml ;",
+     "ou huile à 1 L + Applaud ou Proximo 50 ml, dose marquée « ? » ;",
+     "ou huile à 1 L + un produit à 150 ml, dose marquée « ? » : la note cite « Straphos / Mancozeb », le fichier Excel cite Pyrical."]}},
+  {id:"f-bore-zinc", src:"votre note mensuelle", ctx:"Réservé aux clémentiniers par votre décision du 26 décembre 2026", type:"f", p:"base", a:1, b:2, j:"t", txt:"avant floraison", stade:"",
+   lignes:[L("Bore",null,"g"), L("zinc",null,"g")], cible:"", si:"", note:"Sur les clémentiniers seulement."},
+  {id:"f-acides-amines", src:"votre note mensuelle", ctx:"Sur tout le verger par votre décision du 26 décembre 2026", type:"f", p:"opt", a:1, b:2, j:"t", txt:"avant floraison", stade:"",
+   lignes:[L("Acides aminés",null,"ml")], cible:"",
+   si:"Utile surtout après un hiver froid ou un stress. C'est un stimulant, pas un aliment : premier apport à supprimer si le budget est serré.",
+   note:"Sur toutes les variétés, clémentiniers compris. Passage séparé du bore + zinc."},
+  {id:"t-mancozebe-avant-floraison", src:"votre note mensuelle (la dose de 250 g y est donnée pour avril)", ctx:"Retenu avant la floraison par votre décision du 26 décembre 2026", type:"t", p:"cond", a:1, b:2, j:"f", txt:"jusqu'à début mars", stade:"Avant floraison",
+   lignes:[L("Mancozeb",250,"g")], cible:"Anthracnose",
+   si:"Si la fin d'hiver est pluvieuse, ou si l'anthracnose a marqué le verger l'an dernier. En année sèche, le cuivre de janvier peut suffire."},
+  {id:"t-aliette", src:"votre note mensuelle", type:"t", p:"opt", a:1, b:2, j:"f", txt:"jusqu'à début mars", stade:"Avant floraison",
+   lignes:[L("Aliette (Lotus)",null,"g")], cible:"Non précisée dans la note ; ce produit vise habituellement la gommose",
+   si:"Seulement si de la gommose est visible : écoulements de gomme au collet ou sur le tronc. Pas tous les ans."},
+  {id:"f-202020-avant", src:"votre note mensuelle", type:"f", p:"opt", a:1, b:2, j:"f", txt:"avant floraison", stade:"",
+   lignes:[L("Engrais 20-20-20",null,"g")], cible:"", si:"", note:"Pas avec le calcium ni le magnésium.",
+   avis:"Fait double emploi avec l'engrais au sol, déjà au plus haut ce mois-ci."},
+  {id:"f-calcium-fevrier", src:"votre note mensuelle, où il porte un « ? »", type:"f", p:"opt", a:1, b:1, j:"f", txt:"", stade:"",
+   lignes:[L("Calcium",null,"g")], cible:"", si:"", note:"Marqué « ? » dans la note. Seul dans la cuve."},
+  {id:"f-zinc-manganese", src:"votre note mensuelle", srcQ:"votre note mensuelle : « aux deux tiers de la pousse, vers le 10 avril ? »", type:"f", p:"base", a:3, b:3, j:"d", txt:"vers le 10, aux deux tiers de la pousse", stade:"",
+   lignes:[L("Zinc",null,"g"), L("manganèse",null,"g"), L("acides aminés",null,"ml")], cible:"", si:"",
+   note:"En sol calcaire, le zinc et le manganèse passent mieux par la feuille que par la racine."},
+  {id:"t-gibberelline", src:"votre note mensuelle : 2,5 g pour 100 L, soit 15 à 25 mg/L", srcQ:"votre décision du 26 décembre 2026 (la note hésitait avec 50 % de floraison)", type:"t", p:"cond", a:3, b:3, j:"t", txt:"à la chute des pétales", stade:"50 à 80 % des fleurs ont perdu leurs pétales",
+   lignes:[L("Acide gibbérellique (matière active)",2.5,"g")], cible:"Nouaison", note:"Soit 25 mg/L. Plage notée : 15 à 25 mg/L.",
+   si:"Sur les clémentiniers, où la nouaison est la plus fragile.",
+   avis:"25 mg/L est une dose haute. Les essais sur clémentinier que j'ai trouvés utilisent 10 mg/L. À confirmer sur l'étiquette."},
+  {id:"t-mancozebe-chute-petales", src:"votre note mensuelle", type:"t", p:"base", a:3, b:3, j:"t", txt:"après la chute des pétales", stade:"",
+   lignes:[L("Mancozeb",250,"g")], cible:"Anthracnose et black spot", si:"",
+   note:"À Menzel Bouzelfa, zone de black spot, c'est aussi la première protection du jeune fruit : il reste sensible 4 à 6 mois après la chute des pétales."},
+  {id:"t-pucerons", src:"votre note mensuelle, sans nom de produit", type:"t", p:"cond", a:3, b:3, j:"t", txt:"après la chute des pétales", stade:"",
+   lignes:[L("Insecticide contre les pucerons",null,"ml")], cible:"Pucerons",
+   note:"Produit à choisir. Passage séparé du mancozeb, à quelques jours d'écart.",
+   si:"Si le contrôle trouve des colonies sur environ un quart des jeunes pousses ou plus (repère général), surtout sur jeunes arbres et clémentiniers."},
+  {id:"f-202020-apres", src:"votre note mensuelle", type:"f", p:"opt", a:3, b:3, j:"t", txt:"après la chute des pétales", stade:"",
+   lignes:[L("Engrais 20-20-20",null,"g")], cible:"", si:"", note:"Pas avec le calcium ni le magnésium.",
+   avis:"Fait double emploi avec l'engrais au sol, déjà au plus haut ce mois-ci."},
+  {id:"f-bore-zinc-second", src:"votre note mensuelle : « répéter avant la nouaison, fin avril »", type:"f", p:"opt", a:3, b:3, j:"f", txt:"avant la nouaison", stade:"",
+   lignes:[L("Bore",null,"g"), L("zinc",null,"g"), L("acides aminés",null,"ml","puis")], cible:"", si:"",
+   note:"Seconds passages : bore + zinc sur les clémentiniers, acides aminés sur tout le verger, en deux passages séparés.",
+   avis:"Le bore agit surtout avant la floraison : ce second passage est le moins utile des deux."},
+  {id:"t-abamectine", src:"votre note mensuelle", type:"t", p:"cond", a:3, b:4, j:"f", txt:"jusqu'à début mai", stade:"Nouaison",
+   lignes:[L("Abamectine",40,"ml")], cible:"Acariens",
+   si:"Si le contrôle trouve des acariens sous les feuilles.",
+   avis:"Votre programme le prévoit en préventif. Sans acariens constatés, ce passage n'est pas conseillé : il détruit les auxiliaires et favorise les résistances."},
+  {id:"t-soufre", src:"votre note mensuelle", srcQ:"votre décision du 26 décembre 2026, pour garder 3 semaines avant l'huile de juin", type:"t", p:"cond", a:4, b:4, j:"f", txt:"dernière semaine", stade:"Jeune fruit",
+   lignes:[L("Soufre mouillable",400,"g")], cible:"Acariens", note:"Seul dans la cuve.",
+   si:"Si des acariens sont présents et si moins de 30 °C sont annoncés pour le jour du traitement et les jours suivants. Sinon, ne pas le faire."},
+  {id:"f-calcium-juin", src:"votre note mensuelle", type:"f", p:"opt", a:5, b:5, j:"t", txt:"grossissement du fruit", stade:"",
+   lignes:[L("Calcium",null,"g")], cible:"", note:"Seul dans la cuve.",
+   si:"Si des fruits éclatés ou à peau fragile ont été constatés les années précédentes."},
+  {id:"t-mineuse", src:"ajout proposé, absent de vos données (repères UC IPM)", type:"t", p:"cond", a:5, b:9, j:"t", txt:"à chaque nouvelle pousse", stade:"Pousses d'été et d'automne",
+   lignes:[L("Abamectine",null,"ml"), L("huile blanche",null,"ml")], cible:"Mineuse des agrumes",
+   note:"Absente de vos données : ajout proposé. Produit à confirmer sur l'étiquette. Traiter tôt le matin.",
+   si:"Sur les jeunes arbres et les greffes récentes seulement, quand les nouvelles feuilles font 2 à 3 cm et que des galeries apparaissent. Pas sur les arbres adultes."},
+  {id:"t-cochenilles-juin", src:"votre note mensuelle", srcQ:"votre décision du 26 décembre 2026 (la note dit « mi-juin »)", type:"t", p:"base", a:5, b:5, j:"m", txt:"vers le 20", stade:"Grossissement",
+   lignes:[L("Applaud",null,"ml"), L("Proximo",null,"ml","ou"), L("huile blanche",null,"ml")], cible:"Cochenilles", si:"",
+   note:"Passage clé contre le pou de Californie. Au plus tôt 3 semaines après le soufre. Traiter tôt le matin, hors coup de chaleur."},
+  {id:"t-blackspot-juillet", src:"votre note mensuelle pour le cuivre et l'huile ; votre fichier Excel, feuille « prg TT 2027 » pour Sinstar et le mancozeb", srcQ:"votre décision du 26 décembre 2026 (la note dit « fin juin »)", type:"t", p:"base", a:6, b:6, j:"d", txt:"", stade:"Grossissement",
+   lignes:[L("Cuivre",200,"g"), L("huile blanche",400,"ml"), L("Sinstar",null,"ml","puis"), L("mancozeb (Zatest)",null,"g","puis")],
+   cible:"Black spot", si:"",
+   note:"Les trois temps se suivent à 10 jours d'intervalle. Traiter tôt le matin, hors coup de chaleur. Menzel Bouzelfa est un foyer connu de black spot : protection à maintenir.",
+   avis:"Les références protègent le fruit dès la chute des pétales, avec un passage toutes les 3 à 4 semaines. Trois passages en un mois à partir de juillet arrivent tard et serrés : répartition de mai à août à discuter avec le Centre technique des agrumes."},
+  {id:"t-cochenilles-juillet", src:"votre fichier Excel, feuille « prg TT 2027 » ; absent de la note", type:"t", p:"cond", a:6, b:6, j:"t", txt:"", stade:"Grossissement",
+   lignes:[L("Closer",null,"ml"), L("Movento",null,"ml","ou")], cible:"Cochenilles",
+   si:"Si le contrôle de juillet trouve encore des cochenilles vivantes après le passage de juin."},
+  {id:"t-blackspot-aout", src:"votre note mensuelle", type:"t", p:"cond", a:7, b:7, j:"t", txt:"", stade:"Grossissement",
+   lignes:[L("Pyrical",null,"ml"), L("Zatest",null,"g","ou")], cible:"Black spot",
+   si:"Si des taches de black spot ont déjà été vues dans le verger, ou s'il pleut en fin d'été."}
+];
+
+const CONTROLES = [
+  {m:[10,11,0,1,2], quand:"Novembre – mars, à la cueillette et à la taille", quoi:"Cochenilles, pou de Californie, anthracnose",
+   comment:"Examiner les fruits récoltés et les rameaux ; repérer le bois sec.",
+   positif:"Version renforcée du traitement de janvier. Couper et brûler le bois sec."},
+  {m:[2,3,4], quand:"Mars – mai, pousse de printemps", quoi:"Pucerons ; anthracnose après les pluies",
+   comment:"Inspecter chaque semaine les jeunes pousses de 20 à 30 arbres.",
+   positif:"Pucerons : insecticide après la chute des pétales. Anthracnose : voir sa fiche."},
+  {m:[3,4,5], quand:"De la chute des pétales à juin", quoi:"Cochenilles, pou de Californie (premières larves mobiles), acariens",
+   comment:"Tous les 15 jours : soulever le calice des jeunes fruits ; regarder le dessous des feuilles à la loupe ×10.",
+   positif:"Cochenilles : Applaud ou Proximo + huile blanche. Acariens : abamectine 60 ml pour 100 L."},
+  {m:[6,7,8], quand:"Juillet – septembre", quoi:"Acariens, cochenilles, black spot",
+   comment:"Même contrôle tous les 15 jours ; examiner les fruits.",
+   positif:"Acariens : abamectine 60 ml pour 100 L, ou spirodiclofène. Cochenilles : Closer ou Movento."},
+  {m:[5,6,7,8,9], quand:"Juin – octobre, à chaque nouvelle pousse", quoi:"Mineuse des agrumes, sur les jeunes arbres",
+   comment:"Regarder les jeunes feuilles de moins de 3 cm : galeries argentées en serpentin, feuilles qui se gaufrent et s'enroulent.",
+   positif:"Jeunes arbres et greffes récentes : abamectine + huile blanche à faible dose, tôt le matin. Arbres adultes : ne pas traiter."},
+  {m:[9,10], quand:"Octobre – novembre", quoi:"Black spot et cochenilles sur fruits ; anthracnose après les premières pluies",
+   comment:"Examiner les fruits avant la cueillette.",
+   positif:"Noter les parcelles touchées pour le traitement de janvier."}
+];
+
+const NPK0 = {
+  n:[32.5,130,130,130,97.5,65,32.5,32.5,0,0,0,0],
+  p:[0,15,15,15,15,10.4,4.5,4.5,7.5,10.4,10.4,0],
+  k:[0,60,60,90,90,60,120,90,30,0,0,0]
+};
+const NPK_NOM = {n:"Azote", p:"Phosphore", k:"Potasse"};
+
+/* Les mêmes quantités en granulés au pied de l'arbre : grammes d'azote puis de potasse, pour chaque catégorie */
+const GRAN_CATS = ["Adulte « ma7ali »","Adulte « malti »","Jeune A","Jeune B"];
+/* Le verger : superficie en hectares, production visée en tonnes, arbres du programme, arbres par catégorie (fichier Excel) */
+const V0 = {ha:1.5, t:30, nb:360, cats:[213,136,106,40]};
+const GRAN0 = {
+  0:{titre:"Les mêmes quantités en granulés au pied de l'arbre, pour janvier et février", v:[500,150, 250,75, 250,100, 200,50]},
+  2:{titre:"Les mêmes quantités en granulés au pied de l'arbre, pour mars et avril", v:[700,400, 350,200, 500,200, 250,100]}
+};
+const GRANULES_SUITE = {1:"janvier", 3:"mars"};
+
+/* cle : mots cherchés dans la cible des passages, pour relier chaque fiche au calendrier */
+const RAVAGEURS = [
+  {nom:"Anthracnose", type:"Maladie", m:[9,10,11,0,1,2,3,4], cle:["anthracnose"],
+   signes:"Rameaux qui sèchent depuis l'extrémité. Taches brunes à noires sur feuilles et rameaux, semées de petits points noirs. Chute de fleurs et de jeunes fruits après les pluies.",
+   prev:"Couper et brûler le bois sec.",
+   cur:"Blackpanter, dose à relever. Strobilurine après la récolte, selon le fichier Excel."},
+  {nom:"Black spot", type:"Maladie", m:[6,7,8,9,10], cle:["black spot"],
+   signes:"Sur les fruits en cours de maturation : petites taches rondes enfoncées, à centre gris clair et bord noir, avec des points noirs au centre.",
+   prev:"Menzel Bouzelfa est un foyer connu. Ramasser les fruits et les feuilles tombés.",
+   cur:"Un fruit déjà taché ne se rattrape pas : la protection se joue avant, sur le jeune fruit."},
+  {nom:"Pou de Californie", type:"Ravageur", m:[0,1,2,3,4,5,6,7,8,9,10,11], cle:["pou de californie","cochenille"],
+   signes:"Petits boucliers ronds, brun-rougeâtre, d'environ 2 mm, collés sur les fruits, les feuilles et les rameaux. Rameaux qui sèchent en cas de forte attaque.",
+   prev:"Examiner les fruits à la récolte : c'est là que les foyers se repèrent.",
+   cur:"Version renforcée du traitement de janvier."},
+  {nom:"Autres cochenilles", type:"Ravageur", m:[0,1,2,3,4,5,6,7,8,9,10,11], cle:["cochenille"],
+   signes:"Amas blancs cotonneux sous le calice et entre les fruits qui se touchent. Boucliers bruns ou noirs sur les rameaux. Miellat collant, fumagine noire, fourmis.",
+   prev:"",
+   cur:"Dès l'attaque, d'avril à juin : Applaud ou Proximo + huile blanche, sans attendre le passage de juin."},
+  {nom:"Acariens", type:"Ravageur", m:[3,4,5,6,7,8], cle:["acarien"],
+   signes:"Feuilles ponctuées de jaune, d'aspect terne, argenté ou bronzé. Fines toiles sous les feuilles. Fruits à peau rouille ou grisâtre.",
+   prev:"Pas de traitement sans acariens constatés.",
+   cur:"Abamectine 60 ml, ou spirodiclofène (dose à relever). Sans date fixe : après un contrôle positif, de mai à septembre."},
+  {nom:"Pucerons", type:"Ravageur", m:[2,3,4], cle:["puceron"],
+   signes:"Jeunes feuilles enroulées et crispées. Colonies vertes ou noires sur les pousses tendres. Miellat, fourmis.",
+   prev:"",
+   cur:""},
+  {nom:"Mineuse des agrumes", type:"Ravageur", m:[5,6,7,8,9], cle:["mineuse"],
+   signes:"Sur les jeunes feuilles : galeries argentées en serpentin, avec un fin trait sombre au milieu. Les feuilles se gaufrent et s'enroulent. Les pousses d'été et d'automne sont les plus touchées ; celle de printemps y échappe le plus souvent.",
+   prev:"Éviter ce qui provoque des pousses tendres en été : excès d'azote, taille tardive, arrosage irrégulier. Laisser en place les feuilles minées.",
+   cur:"Jeunes arbres et greffes récentes seulement, à renouveler à la pousse suivante. Arbres adultes : pas de traitement, la récolte n'en souffre pas."}
+];
+
+/* Cueillette : 16 créneaux, d'octobre à mai, comme dans la feuille Excel.
+   Largeur de chaque créneau en douzièmes de mois : oct 12 · nov 6+6 · déc 6+6 · janv 3×4 · févr 6+6 · mars 4×3 · avr 12 · mai 12 */
+const SLOT_W = [12,6,6,6,6,3,3,3,3,6,6,4,4,4,12,12];
+const SLOT_M = [9,10,10,11,11,0,0,0,0,1,1,2,2,2,3,4];
+const G_MOIS = ["Oct.","Nov.","Déc.","Janv.","Févr.","Mars","Avr.","Mai"];
+const CUEILLETTE = [
+  ["Oranges sanguines",[["Maltaise Ballerin",9,9],["Maltaise demi-sanguine",10,12],["Sakasli",8,11],["Chemi",9,13],["Double fine améliorée",11,13],["Moro",11,13],["Tarocco",11,13]]],
+  ["Oranges blondes",[["Maltaise blonde",5,8],["Maltaise douce",6,9],["Meski Arbi",5,12],["Meski Ansli",9,10],["Meski Sifi",11,13],["Valencia Late",14,15]]],
+  ["Oranges Navel",[["New Hall",2,3],["Navelina",2,4],["Thomson Navel",4,5],["Washington Navel",6,13],["Lanelate",13,14],["Navel Late",13,14]]],
+  ["Clémentines",[["Marisol",0,0],["Caffin",1,1],["Cassar",1,3],["Nules",2,4],["Hernandina",4,8],["Nour (MA3)",null,null]]],
+  ["Mandarines",[["Nova",4,8],["Minneola",7,9],["Tangerine",5,10],["Wilking",5,13],["Mandarinier commun",9,13],["Fortune",10,13],["Encore",11,13],["Ortanique",13,14]]],
+  ["Limes",[["Lime douce",5,15],["Lime Palestine",5,15]]],
+  ["Citronniers",[["Eureka",0,15],["Lunari",0,15],["Citron commun",0,14],["Femminello",5,14],["Interdonato",5,14],["Monachello",5,14],["Santa Tereza",5,14]]],
+  ["Pomelos",[["Ruby",0,8],["Marsh Seedless",0,10],["Star Ruby",1,15]]],
+  ["Cédratiers",[["Cédrat",5,14]]]
+];
+
+const ELEMS = ["N","P","K","Fe","Zn","Mn","Ca","Mg"];
+const ELEM_NOM = {N:"Azote (N)",P:"Phosphore (P)",K:"Potasse (K)",Fe:"Fer (Fe)",Zn:"Zinc (Zn)",Mn:"Manganèse (Mn)",Ca:"Calcium (Ca)",Mg:"Magnésium (Mg)"};
+const MATRICE = {
+  N:{P:"A",K:"A",Fe:"E",Ca:"S",Mg:"S"},
+  P:{N:"A",Fe:"A",Zn:"A",Mn:"A"},
+  K:{N:"A",Fe:"E",Zn:"A",Ca:"A",Mg:"E"},
+  Fe:{P:"A",Mn:"E",Ca:"A"},
+  Zn:{P:"A",K:"A",Fe:"E",Mg:"S",pH:"A"},
+  Mn:{P:"A",Fe:"E",Ca:"A",Mg:"S",pH:"A"},
+  Ca:{N:"S",K:"A",Fe:"E",Mn:"A"},
+  Mg:{N:"S",K:"A",Zn:"S",Mn:"S"}
+};
+
+const PRODUITS = [
+  ["cuivre","Cuivre"],["huile","Huile blanche"],["soufre","Soufre"],["calcium","Calcium"],
+  ["aa","Acides aminés"],["mancozeb","Mancozeb (fongicide)"],["insecticide","Insecticide"],
+  ["abamectine","Abamectine"],["npk","Engrais 20-20-20"],["magnesium","Magnésium"],["znmn","Zinc + manganèse foliaire"]
+];
+const REGLES = [
+  ["Calcium","Seul dans la cuve."],
+  ["Soufre","Seul dans la cuve."],
+  ["Cuivre","Seul dans la cuve, sauf avec l'huile blanche."],
+  ["Acides aminés","Jamais avec le calcium, le soufre, le cuivre ni un fongicide (mancozeb, ziram). À éviter en cas de carence en potassium."],
+  ["Insecticide","Pas avec un fongicide. En avril, le mancozeb et l'insecticide contre les pucerons se font en deux passages."],
+  ["Abamectine","Peut se mélanger à un insecticide."],
+  ["Engrais 20-20-20","Pas avec le calcium ni le magnésium."],
+  ["Eau de la cuve","300 g d'acide citrique pour 200 L d'eau, pour baisser le pH."]
+];
+
+/* identifiant, étiquette, texte : ne jamais renuméroter, ajouter à la fin */
+const OUVERTS = [
+  ["o1","Doses","Doses à relever sur les étiquettes : Applaud, Proximo, Brai, Aliette, spirodiclofène, Closer, Movento, Sinstar, Zatest. La dose de 50 ml notée pour Applaud et Proximo porte un « ? » ; les deux produits n'ont pas la même matière active (Applaud : buprofézine ; Proximo : pyriproxyfène)."],
+  ["o2","Produits","Produits à identifier : Straphos, Blackpanter et Pyrical. Pyrical est cité à la fois contre les cochenilles (150 ml en janvier) et contre le black spot (août)."],
+  ["o3","Produits","Pucerons : produit et dose à choisir. Le fichier Excel liste Mospilan, Acetin, Calypso et Karaté Zeon sans dose."],
+  ["o4","Dates","Calcium de fin février : marqué « ? » dans la note, dose non précisée."],
+  ["o5","Récolte","Traitement de janvier : délai avant récolte à vérifier pour les variétés cueillies de janvier à mars."],
+  ["o6","Fertilisation","Unités du programme NPK : kilos d'engrais ou kilos d'élément pur. 650 kg sur 1,5 hectare font environ 430 kg par hectare et 1,8 kg par arbre : cohérent pour de l'engrais, très élevé pour de l'azote pur."],
+  ["o7","Fertilisation","Le tableau des granulés compte 495 arbres (349 adultes et 146 jeunes), alors que le programme est donné pour environ 360 arbres. Les 360 sont-ils les seuls arbres adultes ? Indice : en granulés, l'apport de mars donne 259,7 kg d'azote pour 260 kg au programme (mars + avril), ce qui laisse penser que le programme est calculé pour les 495 arbres. Le nombre d'arbres se corrige dans l'onglet « Fertilisation »."],
+  ["o8","Fertilisation","Quantités d'oligo-éléments et d'apports foliaires pour 2027 (zinc, manganèse, magnésium, fer, bore, calcium, acides aminés, 20-20-20) : à définir. Celles du tableau de suivi du fichier Excel sont anciennes."],
+  ["o9","Hors données","Cératite (mouche méditerranéenne des fruits) : aucun traitement dans les données, alors que c'est un ravageur majeur des clémentines et des variétés précoces à l'automne."],
+  ["o10","Mineuse","Produit et dose contre la mineuse sur jeunes arbres : à confirmer sur l'étiquette et l'homologation."],
+  ["o11","Black spot","Des taches de black spot ont-elles déjà été vues sur vos fruits ? Et quel programme le Centre technique des agrumes recommande-t-il cette année ?"],
+  ["o12","Classement","Le classement indispensable / selon le cas / optionnel est une proposition, sauf pour l'Aliette et le mancozèbe : à valider passage par passage."],
+  ["o13","Homologation","La liste officielle des produits homologués en Tunisie n'a pas pu être consultée le 26 décembre 2026. Aucune dose n'a été vérifiée contre l'homologation."]
+];
+const REMARQUES = [
+  ["Soufre et huile par chaleur","La limite tient à la température le jour du traitement et les jours suivants, pas au mois. Soufre : aucun passage dès que 30 °C sont annoncés, donc rien de la mi-juin à septembre ; celui de fin mai dépend de la météo. Huile : possible en été à faible dose, tôt le matin, sur des arbres bien arrosés et hors coup de chaleur. La référence californienne fixe la limite à 35 °C à l'intérieur des terres et à 29 – 32 °C près de la côte.",
+   '<a href="https://ipm.ucanr.edu/agriculture/citrus/Precautions-for-Using-Petroleum-Oil-Sprays" target="_blank" rel="noopener">UC IPM, précautions pour les huiles</a>'],
+  ["Écart entre soufre et huile","Au moins deux semaines selon les références ; trois gardées par prudence. L'étiquette prime.",
+   '<a href="https://homegarden.cahnr.uconn.edu/factsheets/horticultural-oils" target="_blank" rel="noopener">Université du Connecticut, huiles horticoles</a>'],
+  ["Acide gibbérellique","25 mg/L est une dose haute : les essais sur clémentinier (Corse, Algérie) utilisent 10 mg/L, et un essai tunisien sur citronnier a vu la floraison suivante baisser d'un quart à 40 mg/L. Usage surtout justifié sur clémentiniers.",
+   '<a href="https://revues.cirad.fr/index.php/fruits/article/download/33874/33138/36403" target="_blank" rel="noopener">Revue Fruits (Cirad)</a>'],
+  ["Abamectine en préventif","Un acaricide sans acariens constatés coûte un passage, détruit les auxiliaires et favorise les résistances. Proposé : seulement après un contrôle positif.","Principe général de lutte raisonnée"],
+  ["Mancozèbe","Le programme en compte jusqu'à quatre par an (mars, avril, juillet, août). En zone de black spot, difficile de descendre sous deux ou trois ; l'alternance avec le cuivre et le Sinstar évite au moins de le répéter chaque mois. À vérifier aussi : il n'est plus autorisé dans l'Union européenne ; si des fruits partent à l'export, contrôler la limite de résidus.","Statut européen cité de mémoire, à vérifier"],
+  ["Black spot","Menzel Bouzelfa fait partie des communes où la maladie a été trouvée dès 2019, et de nouveau en 2021 ; la lutte y est obligatoire (arrêté du 27 novembre 2020). Ces passages ne sont donc pas optionnels. En revanche leur calendrier se discute : le fruit est sensible 4 à 6 mois à partir de la chute des pétales et les références espacent les passages de 3 à 4 semaines, alors que votre programme en groupe trois sur juillet. À faire valider par le Centre technique des agrumes ou le CRDA.",
+   '<a href="https://gd.eppo.int/taxon/GUIGCI/distribution/TN" target="_blank" rel="noopener">OEPP, situation en Tunisie</a> · <a href="https://www.ndrs.org.uk/article.php?id=041008" target="_blank" rel="noopener">premier signalement (2020)</a> · <a href="https://ask.ifas.ufl.edu/publication/CG123/pdf" target="_blank" rel="noopener">guide de Floride</a> · <a href="https://faolex.fao.org/docs/pdf/tun209482.pdf" target="_blank" rel="noopener">arrêté</a>'],
+  ["Mineuse des agrumes","Sur arbres adultes, les références déconseillent de traiter. Le traitement est réservé aux jeunes arbres, pousse par pousse.",
+   '<a href="https://ipm.ucanr.edu/PMG/r107303211.html" target="_blank" rel="noopener">UC IPM, mineuse des agrumes</a>'],
+  ["Engrais 20-20-20 foliaire","Il fait double emploi avec l'engrais au sol : février et avril sont déjà les mois les plus chargés en azote. Proposé : optionnel.","Lecture de votre propre programme"],
+  ["Azote de janvier","L'arbre absorbe peu d'azote en plein repos hivernal et la pluie peut l'emporter. L'apport en granulés de janvier gagnerait peut-être à glisser vers la mi-février : question à poser à votre conseiller, pas une correction.","Agronomie générale"],
+  ["Cératite","La mouche méditerranéenne des fruits est absente de vos données. À ajouter si elle touche vos clémentines et vos variétés précoces.","Hors données"]
+];
+const DECISIONS = [
+  ["Mancozeb et pucerons, en avril","Deux passages séparés. La règle « pas d'insecticide avec un fongicide » reste sans exception."],
+  ["Soufre et huile","Soufre la dernière semaine de mai. Cochenilles + huile vers le 20 juin, au plus tôt 3 semaines après. Cuivre + huile début juillet."],
+  ["Huile de janvier","1 L pour 100 L, 1,5 L en version renforcée."],
+  ["Acide gibbérellique","À la chute des pétales, quand 50 à 80 % des fleurs ont perdu leurs pétales."],
+  ["Fongicides anthracnose","Mancozeb 250 g avant la floraison ou après la chute des pétales, selon la pluie, et pas tous les mois. Le thiophanate-méthyl, interdit en Tunisie, est retiré du programme."],
+  ["Lieu du verger","Menzel Bouzelfa, gouvernorat de Nabeul : zone de black spot. Les passages contre cette maladie sont maintenus."],
+  ["Passages optionnels","Tous les passages ne sont pas obligatoires : l'Aliette est optionnelle, le mancozèbe ne se fait pas tous les mois."],
+  ["Mineuse des agrumes","Ajoutée : contrôle de juin à octobre, traitement réservé aux jeunes arbres."],
+  ["Bore, zinc et acides aminés","Bore + zinc réservés aux clémentiniers ; acides aminés sur toutes les variétés. Deux passages séparés, avant la floraison puis fin avril."],
+  ["Programme NPK 2027","Un seul programme : celui à 30 t (« PROGRAMME MBZ1 »), pour 1,5 hectare et environ 360 arbres. Les tableaux généraux de la feuille « Prg NPK » sont retirés."],
+  ["Ancien tableau de suivi","Feuille « prg TT 2027 », lignes 24 à 38 : non pris en compte, ses quantités de NPK et d'oligo-éléments sont anciennes."]
+];
+
+/* ---------- Outils ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Une valeur avec son infobulle. Le texte de l'infobulle dit d'où vient la valeur. */
+const tp = (txt, tip, focus) => `<span class="tip"${focus === false ? "" : ' tabindex="0"'} data-tip="${esc(tip)}">${esc(txt)}</span>`;
+const tpa = tip => ` data-tip="${esc(tip)}"`;
+let hideTip = () => {};
+function initTips(){
+  const box = $("tipbox"); let cur = null;
+  const show = el => {
+    cur = el; box.textContent = el.dataset.tip; box.hidden = false;
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - b.width / 2, innerWidth - b.width - 8));
+    const y = r.top - b.height - 8 < 8 ? r.bottom + 8 : r.top - b.height - 8;
+    box.style.left = x + "px"; box.style.top = y + "px";
+  };
+  hideTip = () => { cur = null; box.hidden = true; };
+  const find = e => e.target && e.target.closest ? e.target.closest("[data-tip]") : null;
+  document.addEventListener("mouseover", e => { const el = find(e); if (el) show(el); else if (cur) hideTip(); });
+  document.addEventListener("focusin", e => { const el = find(e); if (el) show(el); else hideTip(); });
+  document.addEventListener("click", e => { const el = find(e); if (el && el.isConnected) show(el); else hideTip(); });
+  /* au défilement : l'infobulle suit l'élément qui a le focus clavier, sinon elle se ferme */
+  addEventListener("scroll", () => { if (cur && cur.isConnected && document.activeElement === cur) show(cur); else hideTip(); }, {passive:true, capture:true});
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip(); });
+}
+const fmt = v => String(Math.round(v * 100) / 100).replace(".", ",");
+const num = v => { v = String(v).trim().replace(",", "."); return v === "" ? null : isNaN(+v) || +v < 0 ? undefined : +v; };
+const clone = o => JSON.parse(JSON.stringify(o));
+const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+const bas = m => MOIS[m].toLowerCase();
+const de = m => (/^[aeiouéâ]/i.test(MOIS[m]) ? "d'" : "de ") + bas(m);
+const now = new Date();
+let sel = now.getMonth(), sansOpt = false, draft = null, engDraft = null, moved = null;
+
+/* ---------- Ce qui s'affiche = programme d'origine + vos écarts ----------
+   Seuls les écarts sont enregistrés (base de données de la page) : passes/{id}, engrais/m{mois}, granules/g{mois}, points/{id}.
+   Rétablir une valeur, c'est effacer son écart. */
+const CHAMPS = ["lignes","a","b","j","txt","p","cible","si"];
+const OV = {passes:{}, engrais:{}, granules:{}, points:{}, verger:{}};
+let V = clone(V0);
+let PASSES = [];
+const NPK = {n:[], p:[], k:[]};
+let GRAN = {};
+function rebuild(){
+  PASSES = PASSES0.map((o, i) => {
+    const v = OV.passes[o.id] || {}, x = {...clone(o), _i:i, _o:o, off:!!v.off};
+    for (const c of CHAMPS) if (c in v) x[c] = clone(v[c]);
+    if (x.b < x.a) x.b = x.a;
+    return x;
+  });
+  let i = PASSES0.length;
+  for (const [id, v] of Object.entries(OV.passes)){
+    if (!v.neu || PASSES0.some(o => o.id === id)) continue;
+    const x = {id, type:v.type, p:"cond", a:0, b:0, j:"t", txt:"", stade:"", lignes:[L("",null,"g")], cible:"", si:"", _i:i++, _o:null, off:false, neu:true};
+    for (const c of CHAMPS) if (c in v) x[c] = clone(v[c]);
+    if (x.b < x.a) x.b = x.a;
+    PASSES.push(x);
+  }
+  const rg = OV.verger.reglages;
+  V = rg ? {ha:rg.ha, t:rg.t, nb:rg.nb, cats:rg.cats.slice()} : clone(V0);
+  for (const k of ["n","p","k"]) NPK[k] = NPK0[k].map((q, m) => { const v = OV.engrais["m" + m]; return v && typeof v[k] === "number" ? v[k] : q; });
+  GRAN = {};
+  for (const m of [0, 2]){ const v = OV.granules["g" + m]; GRAN[m] = v ? v.v.slice() : GRAN0[m].v.slice(); }
+}
+/* L'ordre dans l'année se déduit du mois et du moment : rien d'autre à tenir à jour quand un passage change de mois */
+const ordre = x => x.a * 30 + JOUR[x.j] + (x._i || 0) / 1000;
+const quand = x => { const deb = MOMENT[x.j][1] + (x.j === "t" ? MOIS[x.a] : bas(x.a)); return (x.b > x.a ? deb + " – " + bas(x.b) : deb) + (x.txt ? " · " + x.txt : ""); };
+const nom = x => x.lignes.map((l, i) => (i ? JOINT[l.lien] || " + " : "") + (l.n || "Produit à nommer") + (l.q === null ? "" : " " + fmt(l.q) + " " + l.u)).join("");
+const manque = x => x.lignes.some(l => l.q === null);
+const montre = x => !x.off && !(sansOpt && x.p === "opt");
+const actifs = () => PASSES.filter(montre).sort((x, y) => ordre(x) - ordre(y));
+const duMois = m => actifs().filter(x => m >= x.a && m <= x.b);   /* tout ce qui se pulvérise pendant le mois */
+const debute = m => actifs().filter(x => x.a === m);              /* ce qui commence ce mois-là (compté une seule fois) */
+const count = m => debute(m).length;
+/* ---------- Règle des infobulles ----------
+   Une infobulle n'existe que si elle répond à une question que l'écran ne règle pas à cet endroit :
+   1. d'où vient la valeur (la note, le fichier Excel, une décision, un ajout) ;
+   2. ce qu'elle était avant, et depuis quand, si vous l'avez modifiée ;
+   3. comment elle est calculée, ou ce qu'elle donne par hectare et par arbre ;
+   4. ce que représente un élément sans libellé (point, barre, trait, symbole, nombre nu dans une formule).
+   Jamais pour redire un libellé, une légende ou une définition déjà affichés. Une idée par ligne, trois lignes au plus. */
+const tipL = (...a) => a.filter(Boolean).join("\n");
+const jourTxt = iso => { const d = new Date(iso); return isNaN(d) ? "" : " le " + (d.getDate() === 1 ? "1er" : d.getDate()) + " " + bas(d.getMonth()); };
+const parVous = v => "Modifié par vous" + (v && v.maj ? jourTxt(v.maj) : "");
+const XLS_NPK = "votre fichier Excel, « PROGRAMME MBZ1 »", XLS_GRAN = "votre fichier Excel, tableau des granulés", DIT = "indiqué par vous le 26 décembre 2026";
+/* source d'une valeur simple : son origine, ou la modification avec la valeur d'avant */
+const srcVal = (v, v0, u, src, ecartDoc) => v === v0 ? "Source : " + src : tipL(parVous(ecartDoc), `Avant : ${fmt(v0)}${u} (${src})`);
+const prioPill = x => `<span class="pill ${x.p}"${x._o && x._o.p !== x.p ? tpa(tipL(parVous(OV.passes[x.id]), "Avant : " + PRIO[x._o.p])) : ""}>${PRIO[x.p]}</span>`;
+const dosePill = x => manque(x) ? ` <span class="pill warn"${tpa(tipL("Manque : " + x.lignes.filter(l => l.q === null).map(l => l.n).join(", "), "À relever sur l'étiquette, puis à saisir ici ou dans « À remplir et vérifier »"))}>quantité à saisir</span>` : "";
+const modTip = x => !x._o ? tipL("Ajouté par vous" + (OV.passes[x.id] && OV.passes[x.id].maj ? jourTxt(OV.passes[x.id].maj) : ""), "Absent du programme d'origine")
+  : tipL(parVous(OV.passes[x.id]), "Valeurs d'avant dans « Mes modifications », en bas de « L'année »");
+const tipLigne = (x, i) => {
+  const l = x.lignes[i], o = x._o, ol = o && o.lignes[i], v = OV.passes[x.id];
+  if (!o) return tipL("Saisi par vous" + (v && v.maj ? jourTxt(v.maj) : ""), "Absent du programme d'origine");
+  if (ol && same(ol, l)) return tipL("Source : " + o.src, o.ctx);
+  return tipL(parVous(v), ol ? `Avant : ${ol.n}${ol.q === null ? ", sans quantité" : " " + fmt(ol.q) + " " + ol.u}` : "Produit ajouté par vous", ol ? "Source d'origine : " + o.src : "");
+};
+/* Le nom d'un passage, chaque quantité portant son infobulle */
+const nomH = (x, focus) => x.lignes.map((l, i) => (i ? JOINT[l.lien] || " + " : "") + esc(l.n || "Produit à nommer") + (l.q === null ? "" : " " + tp(fmt(l.q) + " " + l.u, tipLigne(x, i), focus))).join("");
+/* la période : infobulle seulement si vous l'avez changée, ou si elle vient d'une décision */
+const quandH = (x, focus) => x._o && quand(x) !== quand(x._o) ? tp(quand(x), tipL(parVous(OV.passes[x.id]), "Avant : " + quand(x._o)), focus)
+  : x._o && x._o.srcQ ? tp(quand(x), "Date fixée par " + x._o.srcQ, focus) : esc(quand(x));
+const modifie = x => !x._o || !!OV.passes[x.id];
+const copie = x => { const {_o, ...r} = x; return {...clone(r), _o, w:x.b > x.a}; };
+/* ---------- Le verger et les calculs : chaque résultat est donné avec son opération ---------- */
+const catNom = i => `${GRAN_CATS[i]} (${fmt(V.cats[i])} arbre${V.cats[i] > 1 ? "s" : ""})`;
+const baseTxt = () => `pour ${fmt(V.ha)} hectare${V.ha >= 2 ? "s" : ""}, environ ${fmt(V.nb)} arbres et ${fmt(V.t)} tonnes de production`;
+const total = k => NPK[k].reduce((x, y) => x + y, 0);
+const granKg = (m, j) => V.cats.reduce((t, c, i) => t + c * GRAN[m][i * 2 + j], 0) / 1000;
+const srcG = (m, n) => srcVal(GRAN[m][n], GRAN0[m].v[n], " g", XLS_GRAN, OV.granules["g" + m]);
+const srcCat = i => srcVal(V.cats[i], V0.cats[i], "", XLS_GRAN, OV.verger.reglages);
+const srcNpk = (k, m) => srcVal(NPK[k][m], NPK0[k][m], " kg", XLS_NPK, OV.engrais["m" + m]);
+/* nombres nus dans une formule : ce qu'ils sont, puis leur source */
+const tipG = (m, i, j) => tipL(`${j ? "Potasse" : "Azote"} par arbre, ${GRAN_CATS[i]}`, srcG(m, i * 2 + j));
+const tipCat = i => tipL(`Nombre d'arbres, ${GRAN_CATS[i]}`, srcCat(i));
+const granOpH = (m, j) => "(" + V.cats.map((c, i) => `${tp(fmt(GRAN[m][i * 2 + j]) + " g", tipG(m, i, j))} × ${tp(fmt(c), tipCat(i))}`).join(" + ") + ") ÷ 1000";
+const granCell = (m, i, j) => { const g = GRAN[m][i * 2 + j]; return `<td class="r" tabindex="0"${tpa(tipL(srcG(m, i * 2 + j), `Soit ${fmt(g * V.cats[i] / 1000)} kg pour les ${fmt(V.cats[i])} arbres de cette catégorie`))}>${fmt(g)} g</td>`; };
+const tipMois = (k, m) => tipL(`${NPK_NOM[k]}, ${bas(m)}`, srcNpk(k, m));
+const tipSomme = k => "Calculé : " + (NPK[k].map((q, m) => q > 0 ? `${bas(m)} ${fmt(q)}` : null).filter(Boolean).join(" + ") || "aucun apport");
+const tipHa = () => tipL("Superficie du verger", srcVal(V.ha, V0.ha, " ha", DIT, OV.verger.reglages));
+const tipNb = () => tipL("Arbres du programme d'engrais", srcVal(V.nb, V0.nb, "", DIT, OV.verger.reglages));
+const tipT = () => tipL("Production visée", srcVal(V.t, V0.t, " t", DIT, OV.verger.reglages));
+/* engrais d'un mois : source, puis ce que cela donne par hectare et par arbre. nu : la valeur n'est pas écrite à cet endroit (barre du graphique) */
+const tipNpk = (k, m, nu) => { const q = NPK[k][m]; return tipL(nu ? `${NPK_NOM[k]}, ${bas(m)} : ${fmt(q)} kg` : "", srcNpk(k, m), q > 0 ? `Soit ${fmt(q / V.ha)} kg par hectare et ${Math.round(q / V.nb * 1000)} g par arbre` : ""); };
+function calculs(){
+  const ks = ["n","p","k"], rows = [], nomk = k => NPK_NOM[k].toLowerCase();
+  const tot = k => tp(fmt(total(k)) + " kg", tipSomme(k));
+  for (const k of ks) rows.push([`${NPK_NOM[k]}, total de l'année`, NPK[k].map((q, m) => q > 0 ? tp(fmt(q), tipMois(k, m)) : null).filter(Boolean).join(" + ") || "0",
+    esc(fmt(total(k)) + " kg")]);
+  for (const k of ks) rows.push([`${NPK_NOM[k]} par hectare`, `${tot(k)} ÷ ${tp(fmt(V.ha) + " ha", tipHa())}`, esc(fmt(total(k) / V.ha) + " kg/ha")]);
+  for (const k of ks) rows.push([`${NPK_NOM[k]} par arbre`, `${tot(k)} ÷ ${tp(fmt(V.nb) + " arbres", tipNb())}`, tp(fmt(total(k) / V.nb) + " kg", `Soit ${Math.round(total(k) / V.nb * 1000)} g par arbre`)]);
+  for (const k of ks) rows.push([`${NPK_NOM[k]} par tonne produite`, `${tot(k)} ÷ ${tp(fmt(V.t) + " t", tipT())}`, esc(fmt(total(k) / V.t) + " kg/t")]);
+  rows.push(["Rendement visé", `${tp(fmt(V.t) + " t", tipT())} ÷ ${tp(fmt(V.ha) + " ha", tipHa())}`, esc(fmt(V.t / V.ha) + " t/ha")]);
+  rows.push(["Arbres par hectare", `${tp(fmt(V.nb) + " arbres", tipNb())} ÷ ${tp(fmt(V.ha) + " ha", tipHa())}`, esc(fmt(V.nb / V.ha) + " arbres/ha")]);
+  rows.push(["Arbres, toutes catégories", V.cats.map((c, i) => tp(fmt(c), tipCat(i))).join(" + "), tp(fmt(V.cats.reduce((x, y) => x + y, 0)) + " arbres", "À comparer aux " + fmt(V.nb) + " arbres du programme d'engrais")]);
+  for (const m of [0, 2]) for (const [j, k] of [[0,"n"],[1,"k"]])
+    rows.push([`Granulés ${de(m)}, ${nomk(k)}`, granOpH(m, j),
+      esc(fmt(granKg(m, j)) + " kg") + ", pour "
+      + tp(fmt(NPK[k][m] + NPK[k][m + 1]) + " kg", tipL(`Calculé : ${bas(m)} ${fmt(NPK[k][m])} + ${bas(m + 1)} ${fmt(NPK[k][m + 1])} kg`, `L'apport en granulés ${de(m)} couvre ces deux mois`)) + " au programme"]);
+  return rows;
+}
+function renderCalc(){
+  $("calc").tBodies[0].innerHTML = calculs().map(r => `<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td class="r"><b>${r[2]}</b></td></tr>`).join("");
+  document.querySelectorAll(".basev").forEach(e => { e.textContent = baseTxt(); });
+}
+let vDraft = null;
+function renderVerger(){
+  const somme = V.cats.reduce((x, y) => x + y, 0);
+  let h;
+  if (!vDraft){
+    const tuile = (v, l, tip) => `<div tabindex="0"${tpa(tip)}><div class="v">${v}</div><div class="l">${l}</div></div>`;
+    const rg = OV.verger.reglages;
+    h = `<div class="vg num">` + tuile(fmt(V.ha) + " ha", "Superficie", tipL(srcVal(V.ha, V0.ha, " ha", DIT, rg), "Sert à : kilos par hectare, arbres par hectare"))
+      + tuile(fmt(V.t) + " t", "Production visée", tipL(srcVal(V.t, V0.t, " t", DIT, rg), "Sert à : kilos d'engrais par tonne, rendement par hectare"))
+      + tuile(fmt(V.nb), "Arbres du programme", tipL(srcVal(V.nb, V0.nb, "", DIT, rg), "Sert à : kilos et grammes par arbre"))
+      + GRAN_CATS.map((c, i) => tuile(fmt(V.cats[i]), c, tipL(srcCat(i), "Sert à : convertir les grammes par arbre en kilos de granulés"))).join("") + `</div>`
+      + (somme !== V.nb ? `<p class="note" style="margin-top:10px">Le programme est donné pour ${fmt(V.nb)} arbres, mais les quatre catégories en comptent ${fmt(somme)} (${V.cats.map(fmt).join(" + ")}). Corrigez le chiffre qui n'est pas le bon.</p>` : "")
+      + `<div class="tt" style="border:0;background:none;padding:0;margin-top:6px"><span class="foot"><span>${OV.verger.reglages ? '<span class="pill mod">modifié par vous</span>' : ""}</span>`
+      + (peutModifier() ? `<button type="button" class="lnk" data-vg="open">✎ Modifier le verger</button>` : "") + `</span></div>`;
+  } else {
+    const e = vDraft, champ = (lab, key, val) => `<div class="fld"><label for="vg-${key}">${lab}</label><input class="in num" id="vg-${key}" inputmode="decimal" data-vk="${key}" value="${fmt(val)}"></div>`;
+    h = `<div class="vg edv">` + champ("Superficie, en hectares", "ha", e.ha) + champ("Production visée, en tonnes", "t", e.t) + champ("Arbres du programme", "nb", e.nb)
+      + GRAN_CATS.map((c, i) => champ(c + ", nombre d'arbres", "c" + i, e.cats[i])).join("") + `</div>`
+      + `<div class="acts" style="margin-top:12px"><button type="button" class="btn pri" data-vg="save">Enregistrer</button><button type="button" class="btn" data-vg="cancel">Annuler</button><span class="sp"></span><button type="button" class="lnk" data-vg="reset">↺ Rétablir l'origine</button></div>`;
+  }
+  $("verger").innerHTML = h;
+  if ($("verger").dataset.on) return;
+  $("verger").dataset.on = "1";
+  $("verger").addEventListener("input", e => {
+    const k = e.target.dataset.vk, v = num(e.target.value);
+    if (!vDraft || !k || v === undefined || v === null) return;
+    if (k[0] === "c") vDraft.cats[+k.slice(1)] = v; else vDraft[k] = v;
+  });
+  $("verger").addEventListener("click", async e => {
+    const b = e.target.closest("[data-vg]"); if (!b || busy) return;
+    const a = b.dataset.vg;
+    if (a === "open") vDraft = clone(V);
+    else if (a === "cancel") vDraft = null;
+    else if (a === "reset") vDraft = clone(V0);
+    else if (a === "save"){
+      const d = vDraft;
+      if (!(d.ha > 0) || !(d.t > 0) || !(d.nb > 0)){ toast("La superficie, la production et le nombre d'arbres doivent être supérieurs à zéro."); return; }
+      if (!(await enregistrer("verger", "reglages", same(d, V0) ? null : {ha:d.ha, t:d.t, nb:d.nb, cats:d.cats.slice()}))) return;
+      vDraft = null; tout(); toast("Verger enregistré : les calculs sont à jour."); return;
+    }
+    renderVerger();
+  });
+}
+/* ---------- Vue simple ou avancée (préférence gardée sur cet appareil) ---------- */
+let avance = false;
+try { avance = localStorage.getItem("verger-vue") === "avancee"; } catch (e){}
+function setVue(v){
+  avance = !!v;
+  try { localStorage.setItem("verger-vue", avance ? "avancee" : "simple"); } catch (e){}
+  tout();
+}
+const aSaisir = () => PASSES.filter(x => !x.off).reduce((t, x) => t + x.lignes.filter(l => l.q === null).length, 0);
+
+/* ---------- Enregistrement ---------- */
+let db = null, etat = "charge", lent = false, busy = false;   /* etat : charge, pret, lecture, essai */
+const peutModifier = () => etat === "pret" || etat === "essai";
+const texte = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
+const nombre = v => typeof v === "number" && isFinite(v) && v >= 0 ? v : null;
+/* Ce qui revient de la base est relu champ par champ avant usage */
+function nettoyer(col, v){
+  const o = nettoyer0(col, v);
+  if (o && typeof v.maj === "string" && !isNaN(Date.parse(v.maj))) o.maj = v.maj.slice(0, 30);
+  return o;
+}
+function nettoyer0(col, v){
+  if (!v || typeof v !== "object") return null;
+  if (col === "passes"){
+    const o = {};
+    if (Array.isArray(v.lignes) && v.lignes.length) o.lignes = v.lignes.slice(0, 8).map(l => ({n:texte(l && l.n, 60), q:nombre(l && l.q), u:UNITS.includes(l && l.u) ? l.u : "g", lien:LIENS.includes(l && l.lien) ? l.lien : "+"}));
+    for (const c of ["a","b"]) if (Number.isInteger(v[c]) && v[c] >= 0 && v[c] <= 11) o[c] = v[c];
+    if (MOMENT[v.j]) o.j = v.j;
+    if (PRIO[v.p]) o.p = v.p;
+    for (const c of ["txt","cible","si"]) if (typeof v[c] === "string") o[c] = v[c].slice(0, 300);
+    if (v.off === true) o.off = true;
+    if (v.neu === true){ o.neu = true; o.type = v.type === "f" ? "f" : "t"; }
+    if (v.orig && typeof v.orig === "object") o.orig = clone(v.orig);
+    return Object.keys(o).length ? o : null;
+  }
+  if (col === "engrais"){
+    const o = {}; for (const k of ["n","p","k"]){ const q = nombre(v[k]); if (q === null) return null; o[k] = q; }
+    if (v.orig && typeof v.orig === "object") o.orig = clone(v.orig);
+    return o;
+  }
+  if (col === "granules"){
+    if (!Array.isArray(v.v) || v.v.length !== 8 || v.v.some(q => nombre(q) === null)) return null;
+    return {v:v.v.slice(), orig:Array.isArray(v.orig) ? v.orig.slice(0, 8) : null};
+  }
+  if (col === "points") return {fait:v.fait === true, reponse:texte(v.reponse, 400)};
+  if (col === "verger"){
+    if (!(nombre(v.ha) > 0) || !(nombre(v.t) > 0) || !(nombre(v.nb) > 0)) return null;
+    if (!Array.isArray(v.cats) || v.cats.length !== 4 || v.cats.some(q => nombre(q) === null)) return null;
+    return {ha:v.ha, t:v.t, nb:v.nb, cats:v.cats.slice()};
+  }
+  return null;
+}
+/* Les valeurs vides ne sont pas envoyées : une quantité inconnue est une clé absente */
+const sansVide = o => Array.isArray(o) ? o.map(sansVide) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => [k, sansVide(v)])) : o;
+let derniereErreur = "";
+/* Écrit, puis relit le document : « enregistré » n'est dit qu'après cette relecture */
+async function ecrire(col, id, data){
+  if (etat === "essai") return "";
+  if (!db) return "base absente";
+  try {
+    const ref = db.doc(col + "/" + id);
+    for (let essai = 0; ; essai++){
+      try {
+        if (data) await ref.set(sansVide(data)); else await ref.delete();
+        /* relecture : seule une réponse fraîche de la base qui contredit l'écriture compte comme un échec */
+        let snap = null;
+        try { snap = await ref.get(); } catch (e){}
+        const frais = snap && !(snap.metadata && snap.metadata.fromCache);
+        if (frais && (data ? !(snap.exists && snap.data().maj === data.maj) : snap.exists)) return "relecture différente";
+        return "";
+      } catch (e){
+        const code = String((e && (e.code || e.message)) || e).slice(0, 80);
+        if (code !== "unavailable" || essai >= 1) return code;
+        await new Promise(r => setTimeout(r, 600 + Math.random() * 600));
+      }
+    }
+  } catch (e){ return String((e && (e.code || e.message)) || e).slice(0, 80); }
+}
+/* Un seul enregistrement à la fois ; l'écran ne change qu'après la réponse de la base */
+async function enregistrer(col, id, data){
+  if (!peutModifier()) return false;
+  if (busy){ toast("Un enregistrement est déjà en cours. Réessayez dans un instant."); return false; }
+  if (!data && !OV[col][id]) return true;
+  busy = true; renderSync();
+  if (data) data = {...data, maj:new Date().toISOString()};
+  let err;
+  try { err = await ecrire(col, id, data); } catch (e){ err = String((e && e.message) || e).slice(0, 80); }
+  busy = false;
+  derniereErreur = err;
+  if (err){ renderSync(); toast(`Non enregistré (${err}). Réessayez ; si cela se répète, donnez-moi ce message.`); return false; }
+  if (data) OV[col][id] = data; else delete OV[col][id];
+  rebuild();
+  return true;
+}
+/* File d'attente : les saisies faites à la suite s'enregistrent l'une après l'autre, sans se marcher dessus */
+let file = Promise.resolve();
+const enFile = fn => { const p = file.then(fn); file = p.catch(() => {}); return p; };
+/* L'écart d'un passage par rapport à l'origine ; « orig » garde la valeur d'origine vue ce jour-là, pour signaler si elle change ensuite */
+function ecart(d){
+  const o = d._o, v = {};
+  if (!o){ v.neu = true; v.type = d.type; for (const c of CHAMPS) v[c] = d[c]; return v; }
+  for (const c of CHAMPS) if (!same(d[c], o[c])) v[c] = d[c];
+  if (Object.keys(v).length){ v.orig = {}; for (const c of CHAMPS) if (c in v) v.orig[c] = o[c]; }
+  if (d.off) v.off = true;
+  return v;
+}
+const sauverPasse = d => { const v = ecart(d); return enregistrer("passes", d.id, Object.keys(v).length ? clone(v) : null); };
+let reprise = {};
+
+/* ---------- Site autonome (GitHub Pages) ----------
+   Hors de Claude, les valeurs vivent dans un fichier du dépôt GitHub, sur une branche à part.
+   Tout le monde peut les lire ; pour écrire, il faut une clé GitHub, gardée dans ce navigateur. */
+const COLS = ["passes","engrais","granules","points","verger"], CLE = "verger-cle";
+let site = null;   /* {owner, repo} quand la page est servie par GitHub Pages */
+const GH = {branche:"donnees", fichier:"donnees.json", data:null, sha:null, cle:""};
+const b64 = t => { const b = new TextEncoder().encode(t); let r = ""; for (let i = 0; i < b.length; i += 0x8000) r += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(r); };
+const unb64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, "")), c => c.charCodeAt(0)));
+const ghErr = code => { const e = new Error(code); e.code = code; return e; };
+const ghUrl = () => `https://api.github.com/repos/${site.owner}/${site.repo}/contents/${GH.fichier}`;
+const ghHead = () => ({Accept:"application/vnd.github+json", ...(GH.cle ? {Authorization:"Bearer " + GH.cle} : {})});
+async function ghLire(){
+  const r = await fetch(`${ghUrl()}?ref=${GH.branche}`, {headers:ghHead(), cache:"no-store"});
+  if (r.status === 401) throw ghErr("clé refusée");
+  if (r.status === 404){ GH.data = {}; GH.sha = null; return; }
+  if (r.ok){ const j = await r.json(); GH.data = JSON.parse(unb64(j.content || "") || "{}"); GH.sha = j.sha; return; }
+  if (!GH.cle){   /* trop de lectures anonymes depuis cette connexion : copie publique, parfois en retard de quelques minutes */
+    const r2 = await fetch(`https://raw.githubusercontent.com/${site.owner}/${site.repo}/${GH.branche}/${GH.fichier}`, {cache:"no-store"});
+    if (r2.ok){ GH.data = await r2.json(); GH.sha = null; return; }
+  }
+  throw ghErr("GitHub " + r.status);
+}
+/* Une modification = un document changé dans le fichier. Si un autre appareil a écrit entre-temps, on relit et on rejoue. */
+async function ghEcrire(col, id, data){
+  if (!GH.cle) throw ghErr("clé absente");
+  if (!GH.data) throw ghErr("valeurs non chargées");
+  for (let essai = 0; essai < 3; essai++){
+    const d = clone(GH.data); d[col] = d[col] || {};
+    if (data) d[col][id] = data; else delete d[col][id];
+    const r = await fetch(ghUrl(), {method:"PUT", headers:{...ghHead(), "Content-Type":"application/json"}, body:JSON.stringify({message:`Calendrier : ${col}/${id}`, branch:GH.branche, content:b64(JSON.stringify(d, null, 1)), ...(GH.sha ? {sha:GH.sha} : {})})});
+    if (r.ok){ const j = await r.json(); GH.data = d; GH.sha = j.content.sha; return; }
+    if (r.status === 409 || r.status === 422){ await ghLire(); continue; }
+    throw ghErr(r.status === 401 ? "clé refusée" : r.status === 403 || r.status === 404 ? "clé sans droit d'écriture" : "GitHub " + r.status);
+  }
+  throw ghErr("conflit répété");
+}
+/* Même forme que la base de Claude, pour que le reste de la page ne voie pas la différence */
+const dbSite = {
+  doc(path){
+    const [col, id] = path.split("/"), lu = () => GH.data && GH.data[col] && GH.data[col][id];
+    return {set:d => ghEcrire(col, id, d), delete:() => ghEcrire(col, id, null), get:async () => ({exists:!!lu(), data:lu, metadata:{fromCache:false}})};
+  }
+};
+async function chargerSite(){
+  try { GH.cle = localStorage.getItem(CLE) || ""; } catch (e){}
+  const t = setTimeout(() => { lent = true; renderSync(); }, 10000);
+  try { await ghLire(); }
+  catch (e){
+    if (e.code === "clé refusée"){ GH.cle = ""; try { localStorage.removeItem(CLE); } catch (e2){} try { await ghLire(); } catch (e3){} }
+  }
+  clearTimeout(t); lent = false;
+  for (const c of COLS){
+    OV[c] = {};
+    for (const [id, d] of Object.entries((GH.data && GH.data[c]) || {})){ const v = nettoyer(c, d); if (v) OV[c][id] = v; }
+  }
+  if (GH.data && GH.cle){ db = dbSite; etat = "pret"; } else { db = null; etat = "lecture"; }
+  derniereErreur = "";
+  rebuild(); tout();
+}
+/* La clé : saisie par vous, gardée dans ce navigateur, jamais dans l'adresse de la page */
+function demanderCle(){
+  const dlg = $("cledlg");
+  $("clemsg").textContent = ""; $("cleinp").value = "";
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  $("cleinp").focus();
+}
+async function validerCle(){
+  const cle = $("cleinp").value.trim();
+  if (!cle){ $("clemsg").textContent = "Collez la clé dans la case."; return; }
+  $("clemsg").textContent = "Vérification…";
+  let r;
+  try { r = await fetch(`https://api.github.com/repos/${site.owner}/${site.repo}`, {headers:{Accept:"application/vnd.github+json", Authorization:"Bearer " + cle}, cache:"no-store"}); }
+  catch (e){ $("clemsg").textContent = "GitHub ne répond pas. Vérifiez la connexion."; return; }
+  if (!r.ok){ $("clemsg").textContent = r.status === 401 ? "GitHub refuse cette clé. Vérifiez qu'elle est complète et non expirée." : "Cette clé ne donne pas accès au dépôt du site."; return; }
+  try { localStorage.setItem(CLE, cle); } catch (e){}
+  $("cleinp").value = "";
+  $("cledlg").close ? $("cledlg").close() : $("cledlg").removeAttribute("open");
+  etat = "charge"; renderSync();
+  await chargerSite();
+  if (etat === "pret") toast("Clé enregistrée sur cet appareil. Vous pouvez modifier.");
+}
+function initCle(){
+  $("cleform").addEventListener("submit", e => { e.preventDefault(); validerCle(); });
+  $("cleno").addEventListener("click", () => { $("cleinp").value = ""; $("cledlg").close ? $("cledlg").close() : $("cledlg").removeAttribute("open"); });
+}
+function retirerCle(){
+  try { localStorage.removeItem(CLE); } catch (e){}
+  GH.cle = ""; db = null; etat = "lecture"; draft = null; tout();
+  toast("Clé retirée de cet appareil.");
+}
+
+async function charger(){
+  const hote = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
+  if (hote && !(self.claude && self.claude.use)){
+    site = {owner:hote[1], repo:location.pathname.split("/").filter(Boolean)[0] || hote[1] + ".github.io"};
+    await chargerSite(); return;
+  }
+  /* Fichier ouvert directement (ou aperçu local) : mode essai. Partout ailleurs, on attend l'arrivée de Claude avant de conclure. */
+  if (!(self.claude && self.claude.use)){
+    if (/^(file|claude-preview-page):$/.test(location.protocol)){ etat = "essai"; tout(); return; }
+    for (let i = 0; i < 80 && !(self.claude && self.claude.use); i++) await new Promise(r => setTimeout(r, 250));
+    if (!(self.claude && self.claude.use)){ etat = "lecture"; tout(); return; }
+  }
+  const t = setTimeout(() => { lent = true; renderSync(); }, 10000);
+  try {
+    const d = await self.claude.use("db");
+    if (!d) throw new Error("db");
+    const cols = ["passes","engrais","granules","points","verger"];
+    const snaps = await Promise.all(cols.map(c => d.collection(c).get()));
+    snaps.forEach((sn, i) => { for (const doc of sn.docs){ const v = nettoyer(cols[i], doc.data()); if (v) OV[cols[i]][doc.id] = v; } });
+    db = d; etat = "pret";
+  } catch (e){ etat = "lecture"; }
+  clearTimeout(t); lent = false;
+  rebuild();
+  if (peutModifier() && reprise.draft && reprise.draft.id){   /* une mise à jour de la page a rechargé l'écran : on rouvre la fiche en cours */
+    draft = {...reprise.draft, _o:PASSES0.find(o => o.id === reprise.draft.id) || null};
+    sel = Math.min(11, Math.max(0, draft.a | 0));
+  }
+  reprise = {};
+  tout();
+}
+function renderSync(){
+  const n = changes().length, f = aSaisir();
+  const [led, titre, sous] = busy ? ["wait","Enregistrement…",""]
+    : etat === "pret" && derniereErreur ? ["ko","Dernière saisie non enregistrée", `Message : ${derniereErreur}. Réessayez.`]
+    : etat === "pret" ? ["ok", draft || engDraft ? "Modification en cours" : "Vos modifications sont enregistrées", (n ? `${n} écart${n > 1 ? "s" : ""} avec le programme d'origine` : "Programme d'origine, sans modification") + (site ? " · conservé sur GitHub" : "")]
+    : site && etat === "lecture" && GH.data ? ["","Consultation","Pour modifier depuis cet appareil, entrez votre clé."]
+    : site && etat === "lecture" ? ["ko","Valeurs non chargées","GitHub n'a pas répondu : la page affiche le programme d'origine. Actualisez dans un instant."]
+    : etat === "charge" ? ["wait","Chargement de vos valeurs…", lent ? "L'enregistrement ne répond pas encore. La page affiche le programme d'origine." : ""]
+    : etat === "essai" ? ["ko","Mode essai : rien n'est enregistré","Cette page est ouverte hors de Claude. Ce que vous saisissez ici sera perdu à la fermeture."]
+    : ["ko","Lecture seule","Vos valeurs n'ont pas pu être chargées : la page affiche le programme d'origine et ne peut pas être modifiée ici."];
+  document.body.classList.toggle("avance", avance);
+  /* bandeau : l'état de l'enregistrement, et rien d'autre */
+  $("sync").classList.toggle("alerte", led === "ko");
+  $("sync").innerHTML = `<span class="led ${led}"></span><b>${titre}</b><span class="sub">${sous}</span>`
+    + (n ? `<button type="button" class="lnk" id="golog">Voir ${site && etat !== "pret" ? "les" : "mes"} modifications</button>` : "")
+    + (site && etat === "lecture" && GH.data ? `<button type="button" class="btn" id="gocle">Entrer ma clé</button>` : "")
+    + (site && etat === "pret" && !busy ? `<button type="button" class="lnk" id="nocle">Retirer la clé de cet appareil</button>` : "");
+  if (n) $("golog").onclick = () => $("logcard").scrollIntoView({behavior:"smooth", block:"start"});
+  if ($("gocle")) $("gocle").onclick = demanderCle;
+  if ($("nocle")) $("nocle").onclick = retirerCle;
+  $("nfill").textContent = f || "";
+  /* la bascule simple / avancée vit dans l'en-tête : elle vaut pour toute la page */
+  const sw = $("vuesw");
+  sw.innerHTML = `<span class="segv" role="group" aria-label="Niveau de détail"><button type="button" data-vue="0" aria-pressed="${!avance}">Vue simple</button><button type="button" data-vue="1" aria-pressed="${avance}">Vue avancée</button></span>`;
+  if (sw.dataset.on) return;
+  sw.dataset.on = "1";
+  sw.addEventListener("click", e => { const b = e.target.closest("[data-vue]"); if (b) setVue(b.dataset.vue === "1"); });
+}
+let toastT;
+function toast(msg, lab, fn){
+  const t = $("toast"); t.hidden = false;
+  t.innerHTML = `<span>${esc(msg)}</span>` + (lab ? `<button type="button">${esc(lab)}</button>` : "");
+  if (lab) t.querySelector("button").onclick = () => { t.hidden = true; fn(); };
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 7000);
+}
+
+/* ---------- Roue ---------- */
+const C = 200;
+function pol(r, deg){ const a = (deg - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; }
+function f(n){ return n.toFixed(2); }
+function sector(r0, r1, a0, a1){
+  const [x0,y0] = pol(r1,a0), [x1,y1] = pol(r1,a1), [x2,y2] = pol(r0,a1), [x3,y3] = pol(r0,a0);
+  const big = (a1 - a0) > 180 ? 1 : 0;
+  return `M${f(x0)} ${f(y0)}A${r1} ${r1} 0 ${big} 1 ${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}A${r0} ${r0} 0 ${big} 0 ${f(x3)} ${f(y3)}Z`;
+}
+function arc(r, a0, a1){
+  const [x0,y0] = pol(r,a0), [x1,y1] = pol(r,a1);
+  const big = (a1 - a0) > 180 ? 1 : 0;
+  return `M${f(x0)} ${f(y0)}A${r} ${r} 0 ${big} 1 ${f(x1)} ${f(y1)}`;
+}
+function drawWheel(){
+  const BANDES = {"--st-repos":"Repos hivernal : janvier", "--st-avant":"Avant floraison : fin février à mi-mars", "--st-fleur":"Floraison et chute des pétales : mi-mars à mi-avril", "--st-nouaison":"Nouaison : fin avril et mai", "--st-gross":"Grossissement du fruit : juin à septembre"};
+  const bands = [
+    ["--st-repos", 0, 30], ["--st-avant", 51, 79], ["--st-fleur", 79, 110],
+    ["--st-nouaison", 110, 150], ["--st-gross", 150, 270]
+  ];
+  const bouge = moved && PASSES.find(x => x.id === moved);
+  let s = `<circle class="fond" cx="${C}" cy="${C}" r="198"/>`;
+  for (const [c, a0, a1] of bands) s += `<path d="${arc(184, a0 + 1, a1 - 1)}" fill="none" stroke="var(${c})" stroke-width="14" stroke-linecap="round"${tpa(BANDES[c])}/>`;
+  for (let i = 0; i < 12; i++){
+    const a0 = i * 30 + 1.6, a1 = (i + 1) * 30 - 1.6, mid = i * 30 + 15;
+    const st = debute(i), n = st.length, nT = st.filter(x => x.type === "t").length, nF = n - nT;
+    const cls = n === 0 ? 0 : n <= 2 ? 1 : n <= 4 ? 2 : n <= 6 ? 3 : 4;
+    const [dx, dy] = pol(8, mid), [tx, ty] = pol(133, mid), [cx, cy] = pol(93, mid);
+    /* chaque quartier : le mois, et le nombre de passages qui y débutent */
+    s += `<g class="seg c${cls}${i === sel ? " sel" : ""}" data-m="${i}" role="button" tabindex="0" aria-pressed="${i === sel}" aria-label="${MOIS[i]}, ${nT} traitement${nT > 1 ? "s" : ""} et ${nF} apport${nF > 1 ? "s" : ""} foliaire${nF > 1 ? "s" : ""}"${tpa(tipL(n ? `${nT} traitement${nT > 1 ? "s" : ""} et ${nF} apport${nF > 1 ? "s" : ""} foliaire${nF > 1 ? "s" : ""} débutent en ${bas(i)}` : `Aucun passage ne débute en ${bas(i)}`, `Engrais : azote ${fmt(NPK.n[i])} · phosphore ${fmt(NPK.p[i])} · potasse ${fmt(NPK.k[i])} kg`))} style="--dx:${f(dx - C)}px;--dy:${f(dy - C)}px">`
+       + `<path d="${sector(50, 164, a0, a1)}"/>`
+       + `<text x="${f(tx)}" y="${f(ty)}" text-anchor="middle" dominant-baseline="central">${ABR[i]}</text>`
+       + `<text class="ct${bouge && bouge.a === i ? " moved" : ""}" x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="central">${n || "–"}</text></g>`;
+  }
+  const start = new Date(now.getFullYear(), 0, 1);
+  const ang = (now - start) / 864e5 / 365 * 360;
+  const [n0x, n0y] = pol(166, ang), [n1x, n1y] = pol(198, ang);
+  s += `<line class="today"${tpa("Aujourd'hui, " + (now.getDate() === 1 ? "1er" : now.getDate()) + " " + bas(now.getMonth()))} x1="${f(n0x)}" y1="${f(n0y)}" x2="${f(n1x)}" y2="${f(n1y)}"/>`;
+  const nb = count(sel);
+  s += `<circle class="hub" cx="${C}" cy="${C}" r="44"/><text class="hubn" id="hubn" x="${C}" y="${C - 6}" text-anchor="middle" dominant-baseline="central">${ABR[sel]}</text>`
+     + `<text class="hubt" id="hubt" x="${C}" y="${C + 16}" text-anchor="middle">${nb} ${nb > 1 ? "PASSAGES" : "PASSAGE"}</text>`;
+  const w = $("wheel");
+  w.innerHTML = s;
+  if (w.dataset.on) return;
+  w.dataset.on = "1";
+  w.addEventListener("click", e => { const g = e.target.closest(".seg"); if (g) select(+g.dataset.m); });
+  w.addEventListener("keydown", e => {
+    const g = e.target.closest(".seg"); if (!g) return;
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); select(+g.dataset.m, true); }
+    if (e.key === "ArrowRight" || e.key === "ArrowDown"){ e.preventDefault(); select((sel + 1) % 12, true); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp"){ e.preventDefault(); select((sel + 11) % 12, true); }
+  });
+}
+
+/* ---------- Panneau du mois ---------- */
+function harvestOf(m){
+  const out = [];
+  for (const [, vars] of CUEILLETTE) for (const [nom, a, b] of vars){
+    if (a === null) continue;
+    for (let sIdx = a; sIdx <= b; sIdx++) if (SLOT_M[sIdx] === m){ out.push(nom); break; }
+  }
+  return out;
+}
+/* Fiche en lecture. Tout ce qui vient d'un passage est échappé : ces valeurs peuvent avoir été saisies. */
+function sprayCard(x, m){
+  const suite = x.a !== m ? ` <span class="pill plain">fenêtre ouverte depuis ${bas(x.a)}</span>` : "";
+  const o = x._o, stade = x.stade && (!o || (o.a === x.a && o.b === x.b)) ? " · " + esc(x.stade) : "";
+  const fol = x.type === "f";
+  return `<div class="tt ${fol ? "fol" : ""}"><span class="when"><span class="pill ${fol ? "ok" : "acc"}">${fol ? "Apport foliaire" : "Traitement"}</span> ${prioPill(x)} ${quandH(x)}${stade}${suite}</span>`
+    + `<span class="dose">${nomH(x)}${manque(x) ? "" : ' <span class="unit">pour 100 L d\'eau</span>'}${dosePill(x)}</span>`
+    + (x.cible ? `<span class="target"><b>Cible :</b> ${esc(x.cible)}</span>` : "")
+    + (x.si ? `<span class="si"><b>Quand le faire :</b> ${esc(x.si)}</span>` : "")
+    + (x.note ? `<span class="note">${esc(x.note)}</span>` : "")
+    + (x.plus ? `<span class="note">${esc(x.plus.titre)}</span><ul class="note">${x.plus.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "")
+    + (x.avis ? `<span class="avis"><b>À vérifier :</b> ${esc(x.avis)}</span>` : "")
+    + `<span class="foot"><span>${modifie(x) ? `<span class="pill mod"${tpa(modTip(x))}>${x._o ? "modifié par vous" : "ajouté par vous"}</span>` : ""}</span>`
+    + (peutModifier() ? `<button type="button" class="lnk" data-edit="${esc(x.id)}">✎ Modifier</button>` : "") + `</span></div>`;
+}
+/* Fiche en modification, sur place */
+function editor(){
+  const d = draft;
+  const rows = d.lignes.map((l, i) => !avance
+    ? `<div class="comp sim"><span class="nmtxt">${i ? esc((JOINT[l.lien] || " + ").replace(",", "").trim()) + " " : ""}<b>${esc(l.n || "Produit à nommer")}</b></span>`
+      + `<div class="qty"><button type="button" data-step="-1" data-i="${i}" aria-label="Diminuer">−</button><input class="in num" inputmode="decimal" data-f="q" data-i="${i}" value="${l.q === null ? "" : fmt(l.q)}" placeholder="—" aria-label="Quantité de ${esc(l.n)}"><button type="button" data-step="1" data-i="${i}" aria-label="Augmenter">+</button></div>`
+      + `<select class="in" data-f="u" data-i="${i}" aria-label="Unité de ${esc(l.n)}">${UNITS.map(u => `<option${u === l.u ? " selected" : ""}>${u}</option>`).join("")}</select></div><p class="orig" id="orig${i}" hidden></p>`
+    : `<div class="comp">`
+    + (i ? `<select class="in" data-f="lien" data-i="${i}" aria-label="Lien avec le produit précédent">${LIENS.map(k => `<option${k === l.lien ? " selected" : ""}>${k}</option>`).join("")}</select>` : `<span></span>`)
+    + `<input class="in nm" data-f="n" data-i="${i}" value="${esc(l.n)}" placeholder="Produit" maxlength="60" aria-label="Produit ${i + 1}">`
+    + `<div class="qty"><button type="button" data-step="-1" data-i="${i}" aria-label="Diminuer">−</button><input class="in num" inputmode="decimal" data-f="q" data-i="${i}" value="${l.q === null ? "" : fmt(l.q)}" placeholder="—" aria-label="Quantité, produit ${i + 1}"><button type="button" data-step="1" data-i="${i}" aria-label="Augmenter">+</button></div>`
+    + `<select class="in" data-f="u" data-i="${i}" aria-label="Unité, produit ${i + 1}">${UNITS.map(u => `<option${u === l.u ? " selected" : ""}>${u}</option>`).join("")}</select>`
+    + (d.lignes.length > 1 ? `<button type="button" class="x" data-del="${i}" aria-label="Retirer ce produit">×</button>` : "<span></span>") + `</div>`
+    + `<p class="orig" id="orig${i}" hidden></p>`).join("");
+  const mois = ABR.map((l, i) => { const on = i >= d.a && i <= d.b; return `<button type="button" data-mo="${i}" class="${on ? "on" : ""}${on && i > d.a && i < d.b ? " mid" : ""}" aria-pressed="${on}" aria-label="${MOIS[i]}">${l}</button>`; }).join("");
+  return `<div class="tt ed ${d.type === "f" ? "fol" : ""}" id="editor"><h4>${d._o || !d.neu ? "Modifier ce passage" : d.type === "f" ? "Nouvel apport foliaire" : "Nouveau traitement"}</h4>`
+    + `<div class="fld"><span class="lab">Produits et quantités, pour 100 L d'eau</span>${rows}<div class="adv"><button type="button" class="lnk" data-add="1">+ Ajouter un produit</button></div>`
+    + `<p class="note">Laissez la quantité vide si vous ne la connaissez pas encore.</p></div>`
+    + `<div class="fld"><span class="lab">Mois</span><div class="months" role="group" aria-label="Mois du passage">${mois}</div>`
+    + `<div class="segm" role="group" aria-label="Durée"><button type="button" data-w="0" aria-pressed="${!d.w}">Un seul mois</button><button type="button" data-w="1" aria-pressed="${!!d.w}">Fenêtre sur plusieurs mois</button></div>`
+    + `<p class="note">${d.w ? "Touchez le premier puis le dernier mois de la fenêtre." : "Touchez un mois : le passage s'y déplace."}</p></div>`
+    + `<div class="duo"><div class="fld"><span class="lab">Moment ${de(d.a)}</span><div class="segm" role="group" aria-label="Moment du mois">${Object.keys(MOMENT).map(j => `<button type="button" data-j="${j}" aria-pressed="${d.j === j}">${MOMENT[j][0]}</button>`).join("")}</div></div>`
+    + `<div class="fld"><label for="ftxt">Précision (date, stade)</label><input class="in" id="ftxt" data-f="txt" value="${esc(d.txt)}" maxlength="120" placeholder="ex. vers le 20, à la chute des pétales"></div></div>`
+    + `<p class="prev" id="prev"></p><div class="guard" id="guard" hidden></div>`
+    + `<div class="fld adv"><span class="lab">Nécessité</span><div class="segm" role="group" aria-label="Nécessité">${Object.keys(PRIO).map(p => `<button type="button" data-p="${p}" aria-pressed="${d.p === p}">${PRIO[p]}</button>`).join("")}</div></div>`
+    + `<div class="duo adv"><div class="fld"><label for="fcible">Cible</label><input class="in" id="fcible" data-f="cible" value="${esc(d.cible)}" maxlength="200"></div>`
+    + `<div class="fld"><label for="fsi">Quand le faire (condition)</label><textarea class="in" id="fsi" data-f="si" maxlength="300">${esc(d.si)}</textarea></div></div>`
+    + `<div class="acts"><button type="button" class="btn pri" data-save="1">Enregistrer</button><button type="button" class="btn" data-cancel="1">Annuler</button><span class="sp"></span>`
+    + (d._o ? `<button type="button" class="lnk" data-revert="1">↺ Tout rétablir</button>` : "")
+    + (d._o || !d.neu ? `<button type="button" class="btn dan adv" data-off="1">Retirer ce passage</button>` : "") + `</div>`
+    + (avance ? "" : `<div><button type="button" class="lnk" data-vue="1">Plus de réglages (produits, nécessité, cible, retrait) : vue avancée</button></div>`) + `</div>`;
+}
+/* Alertes : elles préviennent sans bloquer, et ne remplacent pas l'étiquette */
+const contient = (x, re) => x.lignes.some(l => re.test(l.n));
+function gardes(d){
+  const g = [], soufre = contient(d, /soufre/i), huile = contient(d, /huile/i);
+  if (soufre && d.b >= 5 && d.a <= 8) g.push("Soufre entre juin et septembre : au-delà de 30 °C, il brûle le feuillage.");
+  if (soufre !== huile){
+    const autre = PASSES.find(x => !x.off && x.id !== d.id && contient(x, soufre ? /huile/i : /soufre/i) && Math.abs(ordre(x) - ordre(d)) < 15);
+    if (autre) g.push(`Moins de deux semaines d'écart avec « ${nom(autre)} » (${quand(autre)}) : risque de brûlure entre soufre et huile.`);
+  } else if (soufre) g.push("Soufre et huile dans la même cuve : votre règle veut le soufre seul.");
+  if (d.type === "t" && contient(d, /abamectine|insecticide|applaud|proximo|closer|movento|brai|spirodiclof/i) && ((d.a === 2 && d.j === "f") || (d.a === 3 && (d.j === "d" || d.j === "m"))))
+    g.push("Insecticide ou acaricide en pleine floraison : à éviter, pour protéger les abeilles.");
+  if (d._o) for (const l of d.lignes){
+    const o = d._o.lignes.find(k => k.n === l.n);
+    if (o && o.q && l.q !== null && o.u === l.u && (l.q > o.q * 2 || l.q < o.q / 2)) g.push(`${l.n} : ${fmt(l.q)} ${l.u}, contre ${fmt(o.q)} ${o.u} à l'origine. Vérifiez l'étiquette.`);
+  }
+  return g;
+}
+/* Mise à jour sans redessiner la fiche, pour ne pas perdre le curseur pendant la saisie */
+function live(){
+  if (!draft || !$("editor")) return;
+  const d = draft, o = d._o;
+  d.lignes.forEach((l, i) => {
+    const el = $("orig" + i), ol = o && o.lignes[i];
+    const diff = ol && !same(ol, l);
+    el.hidden = !diff;
+    if (diff) el.innerHTML = `Valeur d'origine : ${esc(ol.n)}${ol.q === null ? ", sans quantité" : " " + fmt(ol.q) + " " + ol.u} <button type="button" class="lnk" data-orig="${i}">↺ Rétablir</button>`;
+  });
+  const liste = PASSES.filter(x => !x.off && x.id !== d.id).concat([d]).sort((x, y) => ordre(x) - ordre(y)).filter(x => x.a === d.a);
+  const pos = liste.indexOf(d) + 1;
+  $("prev").innerHTML = `<b>Sur le calendrier :</b> « ${esc(quand(d))} », ${pos}${pos === 1 ? "er" : "e"} passage ${de(d.a)} sur ${liste.length}.`
+    + (d.b > d.a ? ` Reste affiché jusqu'en ${bas(d.b)}.` : "") + (o && o.a !== d.a ? ` <b>Quitte ${bas(o.a)}.</b>` : "");
+  const g = gardes(d);
+  $("guard").hidden = !g.length;
+  $("guard").innerHTML = g.map(t => `<span><b>À vérifier :</b> ${esc(t)}</span>`).join("") + (g.length ? "<span>Vous pouvez enregistrer quand même.</span>" : "");
+}
+/* Engrais du mois : kilos, et grammes par arbre les mois où l'apport se fait en granulés */
+function engraisBlock(m){
+  const ks = ["n","p","k"], g0 = GRAN0[m];
+  const change = !!OV.engrais["m" + m] || !!OV.granules["g" + m];
+  let h = `<div class="block"><h3>Engrais au sol</h3>`;
+  if (!engDraft){
+    h += `<div class="npk num">${ks.map(k => `<div class="${k}" tabindex="0"${tpa(tipNpk(k, m))}><div class="v">${fmt(NPK[k][m])} kg</div><div class="l">${NPK_NOM[k]}</div></div>`).join("")}</div>`
+       + `<p class="note">${esc(baseTxt().replace(/^p/, "P"))}.</p>`
+       + `<p class="note adv"><b>Par hectare :</b> ${ks.map(k => `${NPK_NOM[k].toLowerCase()} ${tp(fmt(NPK[k][m]), tipMois(k, m))} ÷ ${tp(fmt(V.ha), tipHa())} = ${fmt(NPK[k][m] / V.ha)} kg`).join(" · ")}.</p>`;
+    if (g0) h += `<div class="tt fol"><span class="when">${g0.titre}</span><div class="tablebox"><table class="num"><thead><tr><th>Arbre</th><th class="r">Azote</th><th class="r">Potasse</th></tr></thead><tbody>`
+              + GRAN_CATS.map((c, i) => `<tr><td>${esc(catNom(i))}</td>${granCell(m, i, 0)}${granCell(m, i, 1)}</tr>`).join("")
+              + `</tbody></table></div><span class="note">Continuer en granulés s'il pleut.</span>`
+              + `<span class="note adv"><b>Total en granulés :</b> azote ${granOpH(m, 0)} = ${fmt(granKg(m, 0))} kg ; potasse ${granOpH(m, 1)} = ${fmt(granKg(m, 1))} kg. Au programme pour ${bas(m)} et ${bas(m + 1)} : azote ${fmt(NPK.n[m] + NPK.n[m + 1])} kg, potasse ${fmt(NPK.k[m] + NPK.k[m + 1])} kg.</span></div>`;
+    if (GRANULES_SUITE[m]) h += `<p class="note">En granulés, l'azote et la potasse de ce mois sont déjà couverts par l'apport de ${GRANULES_SUITE[m]}.</p>`;
+    h += `<div class="tt" style="border:0;background:none;padding:0"><span class="foot"><span>${change ? '<span class="pill mod">modifié par vous</span>' : ""}</span>`
+       + (peutModifier() ? `<button type="button" class="lnk" data-eng="open">✎ Modifier l'engrais</button>` : "") + `</span></div>`;
+  } else {
+    const e = engDraft;
+    h += `<div class="tt ed fol" id="engform"><h4>Engrais ${de(m)}</h4><div class="npk edn num">${ks.map(k => `<div class="${k}"><div class="l">${NPK_NOM[k]}, en kg</div>`
+       + `<div class="qty"><button type="button" data-estep="-1" data-k="${k}" aria-label="Diminuer">−</button><input class="in" inputmode="decimal" data-ek="${k}" value="${fmt(e[k])}" aria-label="${NPK_NOM[k]} en kg"><button type="button" data-estep="1" data-k="${k}" aria-label="Augmenter">+</button></div>`
+       + `<p class="orig" id="eorig${k}" hidden></p></div>`).join("")}</div>`;
+    if (e.v) h += `<div class="fld"><span class="lab">En granulés au pied de l'arbre, en grammes</span><div class="tablebox"><table class="num"><thead><tr><th>Arbre</th><th class="r">Azote</th><th class="r">Potasse</th></tr></thead><tbody>`
+       + GRAN_CATS.map((c, i) => `<tr><td>${esc(catNom(i))}</td>` + [0, 1].map(j => `<td class="r"><input class="in gin" inputmode="decimal" data-gi="${i * 2 + j}" value="${fmt(e.v[i * 2 + j])}" aria-label="${j ? "Potasse" : "Azote"}, ${esc(c)}"></td>`).join("") + `</tr>`).join("")
+       + `</tbody></table></div><p class="note">Les kilos et les grammes ne se recalculent pas l'un à partir de l'autre : tenez les deux d'accord.</p></div>`;
+    h += `<p class="prev" id="etot"></p><div class="acts"><button type="button" class="btn pri" data-eng="save">Enregistrer</button><button type="button" class="btn" data-eng="cancel">Annuler</button><span class="sp"></span><button type="button" class="lnk" data-eng="reset">↺ Rétablir ${bas(m)}</button></div></div>`;
+  }
+  return h + `</div>`;
+}
+function liveEng(){
+  if (!engDraft || !$("engform")) return;
+  const m = sel, e = engDraft, tot = (o, k) => o[k].reduce((x, y) => x + y, 0);
+  for (const k of ["n","p","k"]){
+    const el = $("eorig" + k), diff = e[k] !== NPK0[k][m];
+    el.hidden = !diff; if (diff) el.textContent = "Origine : " + fmt(NPK0[k][m]) + " kg";
+  }
+  $("etot").innerHTML = "<b>Total de l'année :</b> " + ["n","p","k"].map(k => { const t = tot(NPK, k) - NPK[k][m] + e[k], t0 = tot(NPK0, k); return `${NPK_NOM[k].toLowerCase()} ${fmt(t)} kg` + (Math.abs(t - t0) > 0.001 ? ` (origine ${fmt(t0)})` : ""); }).join(" · ") + ".";
+}
+function renderMonth(){
+  const m = sel;
+  const its = duMois(m);
+  const cts = CONTROLES.filter(c => c.m.includes(m));
+  const hv = harvestOf(m);
+  let h = `<div class="mhead"><h2>${MOIS[m]}</h2><div class="stages">${STADES[m].map(s => `<span class="pill plain">${s}</span>`).join("")}</div>`
+        + `<div class="mnav"><button type="button" data-nav="-1" aria-label="Mois précédent">←</button><button type="button" data-nav="1" aria-label="Mois suivant">→</button></div></div>`;
+  const cartes = its.map(x => draft && draft.id === x.id ? editor() : sprayCard(x, m));
+  if (draft && !its.some(x => x.id === draft.id)) cartes.push(editor());
+  h += `<div class="block"><h3>À pulvériser</h3>${cartes.length ? cartes.join("") : '<p class="empty">Rien à pulvériser ce mois-ci.</p>'}`
+     + (peutModifier() && !draft ? `<div class="acts adv"><button type="button" class="btn" data-new="t">+ Ajouter un traitement</button><button type="button" class="btn" data-new="f">+ Ajouter un apport foliaire</button></div>` : "") + `</div>`;
+  h += engraisBlock(m);
+  h += `<div class="block"><h3>Contrôles à faire</h3>${cts.length ? cts.map(c =>
+        `<div class="tt ctl"><span class="when">${c.quand}</span><span class="dose">${c.quoi}</span><span>${c.comment}</span><span class="target"><b>Si le contrôle est positif :</b> ${c.positif}</span></div>`).join("")
+        : '<p class="empty">Aucun contrôle prévu ce mois-ci.</p>'}</div>`;
+  h += `<div class="block"><h3>Cueillette en cours</h3>${hv.length ? `<div class="chips">${hv.map(v => `<span class="chip">${v}</span>`).join("")}</div>` : '<p class="empty">Aucune variété en cueillette.</p>'}</div>`;
+  $("month").innerHTML = h;
+  live(); liveEng();
+}
+/* Changer de mois ferme une fiche en cours sans l'enregistrer */
+function select(m, focus){
+  if (m !== sel){ draft = null; engDraft = null; moved = null; }
+  sel = m;
+  document.querySelectorAll("#wheel .seg").forEach(g => {
+    const on = +g.dataset.m === m;
+    g.classList.toggle("sel", on);
+    g.setAttribute("aria-pressed", on);
+    if (on && focus) g.focus();
+  });
+  const n = count(m);
+  $("hubn").textContent = ABR[m];
+  $("hubt").textContent = n + (n > 1 ? " PASSAGES" : " PASSAGE");
+  renderMonth();
+  document.querySelectorAll("#chart .grp").forEach(g => g.classList.toggle("sel", +g.dataset.m === m));
+  readout(); renderSync(); noter();
+}
+
+/* ---------- Gestes dans le panneau du mois ---------- */
+const pas = l => l.u === "L" || l.u === "kg" ? 0.1 : (l.q || 0) >= 100 ? 25 : 5;
+async function sauverBrouillon(){
+  const d = draft; if (!d) return;
+  d.lignes = d.lignes.filter(l => l.n.trim() !== "" || l.q !== null);
+  if (!d.lignes.length){ d.lignes = [L("", null, "g")]; toast("Indiquez au moins un produit."); return; }
+  d.lignes.forEach(l => { l.n = l.n.trim() || "Produit à nommer"; });
+  d.lignes[0].lien = "+";
+  if (d.b < d.a) d.b = d.a;
+  for (const c of ["txt","cible","si"]) d[c] = d[c].trim();
+  const avant = PASSES.find(x => x.id === d.id), mAvant = avant ? avant.a : null;
+  if (!(await sauverPasse(d))) return;
+  draft = null;
+  if ((mAvant !== null && d.a !== mAvant) || sel < d.a || sel > d.b){
+    moved = d.id; tout();
+    toast(`Enregistré. Le passage est maintenant en ${bas(d.a)}.`, "Voir " + bas(d.a), () => { const id = d.id; select(d.a); moved = id; drawWheel(); });
+  } else { tout(); toast("Enregistré."); }
+}
+async function retirer(){
+  const d = draft, x = PASSES.find(p => p.id === d.id);
+  if (!x) { draft = null; return; }
+  if (!x._o){ if (!(await enregistrer("passes", x.id, null))) return; draft = null; tout(); toast("Passage supprimé."); return; }
+  const v = copie(x); v.off = true;
+  if (!(await sauverPasse(v))) return;
+  draft = null; tout();
+  toast("Passage retiré du calendrier.", "Annuler", async () => { const y = PASSES.find(p => p.id === x.id); if (!y) return; const r = copie(y); r.off = false; if (await sauverPasse(r)) tout(); });
+}
+async function sauverEngrais(){
+  const m = sel, e = engDraft;
+  const v = {n:e.n, p:e.p, k:e.k}, o = {n:NPK0.n[m], p:NPK0.p[m], k:NPK0.k[m]};
+  if (!(await enregistrer("engrais", "m" + m, same(v, o) ? null : {...v, orig:o}))) return;
+  if (e.v && !(await enregistrer("granules", "g" + m, same(e.v, GRAN0[m].v) ? null : {v:e.v.slice(), orig:GRAN0[m].v.slice()}))) return;
+  engDraft = null; tout(); toast("Engrais " + de(m) + " enregistré.");
+}
+function initMonth(){
+  const mo = $("month");
+  mo.addEventListener("input", e => {
+    const t = e.target, d = draft, ds = t.dataset;
+    if (engDraft && ds.ek){ const v = num(t.value); if (v !== undefined && v !== null) engDraft[ds.ek] = v; liveEng(); return; }
+    if (engDraft && ds.gi){ const v = num(t.value); if (v !== undefined && v !== null) engDraft.v[+ds.gi] = v; return; }
+    if (!d || !ds.f) return;
+    const i = +ds.i;
+    if (ds.f === "q"){ const v = num(t.value); if (v !== undefined) d.lignes[i].q = v; }
+    else if (ds.f === "n" || ds.f === "u" || ds.f === "lien") d.lignes[i][ds.f] = t.value;
+    else d[ds.f] = t.value;
+    live();
+  });
+  mo.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b || busy) return;
+    const ds = b.dataset, d = draft;
+    if (ds.nav){ select((sel + +ds.nav + 12) % 12); return; }
+    if (ds.vue){ setVue(ds.vue === "1"); return; }
+    if (ds.edit){ const x = PASSES.find(p => p.id === ds.edit); if (!x) return; engDraft = null; draft = copie(x); }
+    else if (ds.new){ engDraft = null; draft = {id:"u-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type:ds.new === "f" ? "f" : "t", p:"cond", a:sel, b:sel, j:"t", txt:"", stade:"", lignes:[L("", null, "g")], cible:"", si:"", _o:null, neu:true, w:false}; }
+    else if (ds.eng === "open"){ draft = null; engDraft = {n:NPK.n[sel], p:NPK.p[sel], k:NPK.k[sel], v:GRAN0[sel] ? GRAN[sel].slice() : null}; }
+    else if (ds.eng === "cancel") engDraft = null;
+    else if (ds.eng === "reset") engDraft = {n:NPK0.n[sel], p:NPK0.p[sel], k:NPK0.k[sel], v:GRAN0[sel] ? GRAN0[sel].v.slice() : null};
+    else if (ds.eng === "save"){ await sauverEngrais(); return; }
+    else if (ds.estep && engDraft) engDraft[ds.k] = Math.max(0, Math.round((engDraft[ds.k] + ds.estep * 2.5) * 10) / 10);
+    else if (!d) return;
+    else if (ds.step){ const l = d.lignes[+ds.i]; l.q = Math.max(0, Math.round(((l.q || 0) + ds.step * pas(l)) * 100) / 100); }
+    else if (ds.del) d.lignes.splice(+ds.del, 1);
+    else if (ds.add){ if (d.lignes.length < 8) d.lignes.push(L("", null, "g")); }
+    else if (ds.orig) d.lignes[+ds.orig] = clone(d._o.lignes[+ds.orig]);
+    else if (ds.mo){ const i = +ds.mo; if (!d.w) d.a = d.b = i; else if (i < d.a) d.a = i; else d.b = i; }
+    else if (ds.w){ d.w = ds.w === "1"; d.b = d.w ? Math.min(11, Math.max(d.b, d.a + 1)) : d.a; }
+    else if (ds.j) d.j = ds.j;
+    else if (ds.p) d.p = ds.p;
+    else if (ds.revert){ const o = d._o; for (const c of CHAMPS) d[c] = clone(o[c]); d.w = d.b > d.a; }
+    else if (ds.cancel) draft = null;
+    else if (ds.off){ await retirer(); return; }
+    else if (ds.save){ await sauverBrouillon(); if (draft) renderMonth(); return; }
+    renderMonth(); renderSync();
+  });
+}
+
+/* ---------- Prochain passage ---------- */
+function renderNext(){
+  const cur = now.getMonth();
+  let best = null;
+  for (let k = 0; k < 12 && !best; k++){
+    const m = (cur + k) % 12;
+    const t = debute(m)[0];
+    if (t) best = {t, m, k};
+  }
+  if (!best){ $("next").innerHTML = `<span class="lab">Prochain passage</span><span class="what">Aucun passage au calendrier</span>`; return; }
+  const lab = best.k === 0 ? "Ce mois-ci" : "Prochain passage";
+  $("next").innerHTML = `<span class="lab">${lab}</span><span class="what">${esc(quand(best.t))} : ${esc(nom(best.t))}${manque(best.t) ? "" : " pour 100 L"}</span>`
+    + `<button type="button" id="gonext">Voir ${bas(best.m)}</button>`;
+  $("gonext").onclick = () => { select(best.m); $("month").scrollIntoView({behavior:"smooth", block:"nearest"}); };
+}
+
+/* ---------- Liste de l'année ---------- */
+function renderRows(){
+  $("allrows").innerHTML = MOIS.map((nomMois, m) => {
+    const its = debute(m);
+    const list = its.length
+      ? its.map(x => `<span class="it ${x.type} ${x.p}"><b>${nomH(x, false)}</b> ${prioPill(x)}${dosePill(x)}${modifie(x) ? ` <span class="pill mod"${tpa(modTip(x))}>modifié</span>` : ""} <span class="t">· ${quandH(x, false)}${x.type === "t" && x.cible ? " · " + esc(x.cible) : ""}</span></span>`).join("")
+      : `<span class="t">Rien à pulvériser</span>`;
+    const npk = NPK.n[m] + NPK.p[m] + NPK.k[m] > 0
+      ? ["n","p","k"].map(k => `<span${tpa(tipNpk(k, m))}>${NPK_NOM[k]} ${fmt(NPK[k][m])} kg</span>`).join("")
+      : `Pas d'engrais au sol`;
+    return `<button type="button" class="row" data-m="${m}"><span class="w">${nomMois}</span><span class="items">${list}</span><span class="npkline num">${npk}</span></button>`;
+  }).join("");
+  if ($("allrows").dataset.on) return;
+  $("allrows").dataset.on = "1";
+  $("allrows").addEventListener("click", e => {
+    const r = e.target.closest(".row"); if (!r) return;
+    select(+r.dataset.m); $("wheel").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+}
+
+/* ---------- Filtre : avec ou sans les passages optionnels ---------- */
+function renderFilter(){
+  const tous = PASSES.filter(x => !x.off), nOpt = tous.filter(x => x.p === "opt").length;
+  $("pfilter").innerHTML = `<button type="button" data-v="0" aria-pressed="${!sansOpt}">Tout le programme (${tous.length} passages)</button>`
+    + `<button type="button" data-v="1" aria-pressed="${sansOpt}">Sans les ${nOpt} optionnels</button>`;
+}
+function initFilter(){
+  $("pfilter").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    sansOpt = b.dataset.v === "1";
+    renderFilter(); drawWheel(); renderRows(); renderNext(); select(sel);
+  });
+}
+
+/* ---------- Mes modifications : chaque écart, rétablissable ---------- */
+function changes(){
+  const out = [];
+  for (const x of PASSES){
+    const o = x._o, v = OV.passes[x.id] || {};
+    const perime = !!(o && v.orig && CHAMPS.some(c => c in v.orig && !same(v.orig[c], o[c])));
+    const add = (tag, txt, champs) => out.push({tag, txt, perime, undo:() => retablir(x.id, champs)});
+    if (!o){ add("Ajout", `${nom(x)}, ${quand(x)}`, null); continue; }
+    if (x.off){ add("Retiré", `${nom(o)}, ${quand(o)}`, ["off"]); continue; }
+    if (!same(x.lignes, o.lignes)) add("Quantité", `${nom(o)} → ${nom(x)}`, ["lignes"]);
+    if (quand(x) !== quand(o)) add("Période", `${nom(x)} : ${quand(o)} → ${quand(x)}`, ["a","b","j","txt"]);
+    if (x.p !== o.p) add("Nécessité", `${nom(x)} : ${PRIO[o.p]} → ${PRIO[x.p]}`, ["p"]);
+    if (x.si !== o.si || x.cible !== o.cible) add("Texte", `${nom(x)} : cible ou condition réécrite`, ["si","cible"]);
+  }
+  if (OV.verger.reglages){
+    const d = [["Superficie", V0.ha, V.ha, " ha"], ["Production", V0.t, V.t, " t"], ["Arbres du programme", V0.nb, V.nb, ""]].concat(GRAN_CATS.map((c, i) => [c, V0.cats[i], V.cats[i], " arbres"]))
+      .filter(r => r[1] !== r[2]).map(r => `${r[0].toLowerCase()} ${fmt(r[1])} → ${fmt(r[2])}${r[3]}`);
+    out.push({tag:"Verger", txt:d.join(", ") || "valeurs d'origine", undo:async () => { if (await enregistrer("verger", "reglages", null)){ vDraft = null; tout(); toast("Valeur d'origine rétablie."); } }});
+  }
+  for (let m = 0; m < 12; m++){
+    if (OV.engrais["m" + m]){
+      const d = ["n","p","k"].filter(k => NPK[k][m] !== NPK0[k][m]).map(k => `${NPK_NOM[k].toLowerCase()} ${fmt(NPK0[k][m])} → ${fmt(NPK[k][m])} kg`);
+      out.push({tag:"Engrais", txt:`${MOIS[m]} : ${d.join(", ") || "valeurs d'origine"}`, undo:async () => { if (await enregistrer("engrais", "m" + m, null)){ tout(); toast("Valeur d'origine rétablie."); } }});
+    }
+    if (OV.granules["g" + m]) out.push({tag:"Granulés", txt:`Grammes par arbre, apport ${de(m)}`, undo:async () => { if (await enregistrer("granules", "g" + m, null)){ tout(); toast("Valeur d'origine rétablie."); } }});
+  }
+  return out;
+}
+async function retablir(id, champs){
+  const x = PASSES.find(p => p.id === id); if (!x) return;
+  let ok;
+  if (!champs) ok = await enregistrer("passes", id, null);
+  else { const d = copie(x); for (const c of champs){ if (c === "off") d.off = false; else d[c] = clone(x._o[c]); } ok = await sauverPasse(d); }
+  if (ok){ draft = null; tout(); toast(champs ? "Valeur d'origine rétablie." : "Passage supprimé."); }
+}
+let journal = [];
+function renderLog(){
+  journal = changes();
+  $("log").innerHTML = journal.length
+    ? journal.map((c, i) => `<li><span><span class="pill mod">${c.tag}</span></span><span>${esc(c.txt)}${c.perime ? ' <span class="pill warn">le programme d\'origine a changé depuis</span>' : ""}</span>`
+        + (peutModifier() ? `<button type="button" class="btn" data-undo="${i}">${c.tag === "Ajout" ? "Supprimer" : "Rétablir"}</button>` : "<span></span>") + `</li>`).join("")
+    : `<li style="display:block" class="note">Aucune modification : le calendrier affiché est le programme d'origine.</li>`;
+  if ($("log").dataset.on) return;
+  $("log").dataset.on = "1";
+  $("log").addEventListener("click", e => { const b = e.target.closest("[data-undo]"); if (b && !busy && journal[+b.dataset.undo]) journal[+b.dataset.undo].undo(); });
+}
+
+/* ---------- Quantités à saisir, à la suite ---------- */
+function renderFill(){
+  const rows = [];
+  for (const x of PASSES.filter(x => !x.off).sort((x, y) => ordre(x) - ordre(y))) x.lignes.forEach((l, i) => { if (l.q === null) rows.push({x, l, i}); });
+  $("fillh").textContent = rows.length ? `Quantités à saisir (${rows.length})` : "Quantités à saisir";
+  $("fill").innerHTML = rows.length ? `<ul class="fill">` + rows.map(({x, l, i}) =>
+      `<li data-id="${esc(x.id)}" data-i="${i}"><span><b>${esc(l.n || "Produit à nommer")}</b><span class="note">${esc(quand(x))}${x.cible ? " · " + esc(x.cible) : ""}</span></span>`
+      + (peutModifier() ? `<input class="in num" inputmode="decimal" placeholder="qté" aria-label="Quantité de ${esc(l.n)}, ${esc(quand(x))}">`
+        + `<select class="in" aria-label="Unité">${UNITS.map(u => `<option${u === l.u ? " selected" : ""}>${u}</option>`).join("")}</select>`
+        + `<button type="button" class="btn" data-fill="1">Enregistrer</button>` : "") + `</li>`).join("") + `</ul>`
+      + (peutModifier() ? `<p class="note" style="margin-top:10px">Chaque quantité s'enregistre dès que vous quittez sa case ou appuyez sur Entrée : le bouton passe à « ✓ Enregistré ».</p>` : "")
+    : `<p class="note" style="margin-top:8px">Toutes les quantités sont saisies.</p>`;
+  if ($("fill").dataset.on) return;
+  $("fill").dataset.on = "1";
+  /* La liste n'est pas redessinée après une saisie : on garde le curseur et les cases déjà tapées */
+  const sauver = li => enFile(async () => {
+    const inp = li.querySelector("input"), btn = li.querySelector("[data-fill]"), q = num(inp.value);
+    if (q === null) return;
+    if (q === undefined){ btn.textContent = "✕ Nombre attendu"; return; }
+    const x = PASSES.find(p => p.id === li.dataset.id), i = +li.dataset.i;
+    if (!x || !x.lignes[i]) return;
+    const u = li.querySelector("select").value;
+    if (x.lignes[i].q === q && x.lignes[i].u === u){ btn.textContent = "✓ Enregistré"; return; }
+    const d = copie(x); d.lignes[i].q = q; d.lignes[i].u = u;
+    btn.textContent = "…";
+    const ok = await sauverPasse(d);
+    btn.textContent = ok ? "✓ Enregistré" : "✕ Réessayer";
+    li.classList.toggle("fait", ok);
+    if (ok){ toast(`${x.lignes[i].n} : ${fmt(q)} ${u} enregistré.`); tout(true); const f = aSaisir(); $("fillh").textContent = f ? `Quantités à saisir (${f})` : "Quantités à saisir"; }
+  });
+  $("fill").addEventListener("change", e => { const li = e.target.closest("li"); if (li) sauver(li); });
+  $("fill").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input")){ e.preventDefault(); const li = e.target.closest("li"), suiv = li.nextElementSibling; sauver(li); if (suiv) suiv.querySelector("input").focus(); } });
+  $("fill").addEventListener("click", e => { const b = e.target.closest("[data-fill]"); if (b){ const li = b.closest("li"); if (num(li.querySelector("input").value) === null) toast("Saisissez d'abord un nombre."); else sauver(li); } });
+}
+
+/* ---------- Tout redessiner après un changement ---------- */
+function tout(sansListe){
+  hideTip(); drawWheel(); renderFilter(); renderRows(); renderNext();
+  renderMonth(); drawChart(); readout(); renderGran(); renderFoliar(); renderPests();
+  if (!sansListe) renderFill(); renderLists(); renderLog(); renderVerger(); renderCalc(); renderSync();
+  document.querySelectorAll("#chart .grp").forEach(g => g.classList.toggle("sel", +g.dataset.m === sel));
+}
+
+/* ---------- Fiches : les passages du calendrier qui visent chaque ennemi s'y affichent tels qu'ils sont aujourd'hui ---------- */
+function renderPests(){
+  $("pests").innerHTML = RAVAGEURS.map(p => {
+    const lies = PASSES.filter(x => !x.off && x.cible && p.cle.some(k => x.cible.toLowerCase().includes(k))).sort((x, y) => ordre(x) - ordre(y));
+    return `<article class="card pest"><div><span class="pill plain">${p.type}</span><h3 style="margin-top:6px">${p.nom}</h3></div>`
+    + `<dl><div><dt>Signes de présence</dt><dd>${p.signes}</dd></div>`
+    + `<div><dt>Mois de contrôle</dt><dd><div class="strip" aria-label="${p.m.map(i => MOIS[i]).join(", ")}">${INI.map((l, i) => `<span class="${p.m.includes(i) ? "on" : ""}"${tpa(MOIS[i] + (p.m.includes(i) ? " : contrôle à faire" : " : pas de contrôle"))}>${l}</span>`).join("")}</div></dd></div>`
+    + `<div><dt>Dans votre calendrier</dt><dd>${lies.length ? `<ul class="liens">${lies.map(x => `<li><b>${nomH(x)}</b>${dosePill(x)} · ${quandH(x)} ${prioPill(x)}</li>`).join("")}</ul>` : "Aucun passage du calendrier ne vise cet ennemi."}</dd></div>`
+    + (p.prev ? `<div><dt>À faire en plus</dt><dd>${p.prev}</dd></div>` : "")
+    + (p.cur ? `<div><dt>Si l'attaque est là</dt><dd>${p.cur}</dd></div>` : "") + `</dl></article>`;
+  }).join("");
+}
+
+/* ---------- Graphique NPK ---------- */
+function drawChart(){
+  const W = 720, H = 250, LG = 40, T = 12, B = 30, plotH = H - T - B, gw = (W - LG - 8) / 12, max = Math.max(140, ...NPK.n, ...NPK.p, ...NPK.k);
+  const y = v => T + plotH - v / max * plotH;
+  let s = "";
+  for (const v of [0, 50, 100]) s += `<line class="grid" x1="${LG}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${LG - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  s += `<text class="ax" x="${LG - 6}" y="${T + 2}" text-anchor="end">kg</text>`;
+  for (let m = 0; m < 12; m++){
+    const x0 = LG + m * gw, bw = (gw - 14) / 3;
+    s += `<g class="grp" data-m="${m}" role="button" tabindex="0" aria-label="${MOIS[m]} : azote ${fmt(NPK.n[m])} kg, phosphore ${fmt(NPK.p[m])} kg, potasse ${fmt(NPK.k[m])} kg">`
+       + `<rect class="hit" x="${x0 + 1}" y="${T}" width="${gw - 2}" height="${plotH + B - 4}" rx="6"/>`;
+    [["bn", NPK.n[m]], ["bp", NPK.p[m]], ["bk", NPK.k[m]]].forEach(([c, v], i) => {
+      if (v > 0) s += `<rect class="bar ${c}"${tpa(tipNpk(["n","p","k"][i], m, true))} x="${f(x0 + 7 + i * bw)}" y="${f(y(v))}" width="${f(bw - 2)}" height="${f(T + plotH - y(v))}" rx="2"/>`;
+    });
+    s += `<text class="ml" x="${f(x0 + gw / 2)}" y="${H - 10}" text-anchor="middle">${ABR[m]}</text></g>`;
+  }
+  const ch = $("chart");
+  ch.innerHTML = s;
+  if (ch.dataset.on) return;
+  ch.dataset.on = "1";
+  const pick = e => { const g = e.target.closest(".grp"); if (g) select(+g.dataset.m); };
+  ch.addEventListener("click", pick);
+  ch.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(e); } });
+}
+function readout(){
+  const m = sel;
+  $("readout").innerHTML = `<b>${MOIS[m]}</b>`
+    + `<span class="key num"${tpa(tipNpk("n", m))}><i style="background:var(--c-n)"></i> Azote ${fmt(NPK.n[m])} kg</span>`
+    + `<span class="key num"${tpa(tipNpk("p", m))}><i style="background:var(--c-p)"></i> Phosphore ${fmt(NPK.p[m])} kg</span>`
+    + `<span class="key num"${tpa(tipNpk("k", m))}><i style="background:var(--c-k)"></i> Potasse ${fmt(NPK.k[m])} kg</span>`
+    + `<span class="note">Total de l'année : ${["n","p","k"].map(k => tp(fmt(total(k)), tipSomme(k))).join(" · ")} kg</span>`;
+  $("tot").innerHTML = "Sur l'année : " + ["n","p","k"].map(k => `${tp(fmt(total(k)) + " kg", tipSomme(k))} ${k === "n" ? "d'azote" : k === "p" ? "de phosphore" : "de potasse"}`).join(", ") + ".";
+}
+function renderFoliar(){
+  const fs = PASSES.filter(x => !x.off && x.type === "f").sort((x, y) => ordre(x) - ordre(y));
+  $("foliar").tBodies[0].innerHTML = fs.map(x => `<tr><td>${quandH(x)}</td><td><b>${nomH(x)}</b>${dosePill(x)}</td><td>${prioPill(x)}</td><td>${esc([x.note, x.si, x.avis].filter(Boolean).join(" "))}</td></tr>`).join("");
+}
+function renderGran(){
+  $("gran").innerHTML = GRAN_CATS.map((c, i) => `<tr><td>${esc(catNom(i))}</td>` + [0, 2].map(m => `${granCell(m, i, 0)}${granCell(m, i, 1)}`).join("") + `</tr>`).join("");
+}
+function renderMatrix(){
+  const sym = {A:"✕", E:"!", S:"+"}, lab = {A:"antagonisme", E:"gêne en cas d'excès", S:"synergie"};
+  let h = `<thead><tr><th></th>${ELEMS.map(e => `<th scope="col">${e}</th>`).join("")}<th scope="col">pH élevé</th></tr></thead><tbody>`;
+  for (const r of ELEMS){
+    h += `<tr><th scope="row">${ELEM_NOM[r]}</th>`;
+    for (const c of [...ELEMS, "pH"]){
+      const v = MATRICE[r][c];
+      h += r === c ? `<td class="note">·</td>` : v ? `<td class="${v}" tabindex="0" data-tip="${ELEM_NOM[r]} et ${c === "pH" ? "pH élevé" : ELEM_NOM[c]} : ${lab[v]}" aria-label="${lab[v]}">${sym[v]}</td>` : `<td></td>`;
+    }
+    h += `</tr>`;
+  }
+  $("matrix").innerHTML = h + "</tbody>";
+}
+
+/* ---------- Mélanges ---------- */
+let picked = ["cuivre", "huile"];
+function mix(a, b){
+  const has = x => a === x || b === x, pair = (x, y) => has(x) && has(y);
+  if (pair("cuivre","huile")) return ["oui","Oui","Le programme associe le cuivre à l'huile blanche, en janvier et début juillet. C'est la seule exception à la règle « cuivre seul »."];
+  if (has("calcium")) return ["non","Non","Le calcium s'utilise seul dans la cuve."];
+  if (has("soufre")) return ["non","Non","Le soufre s'utilise seul dans la cuve." + (has("huile") ? " Compter au moins deux semaines, trois par prudence, entre un traitement au soufre et un traitement à l'huile." : "")];
+  if (has("cuivre")) return ["non","Non","Le cuivre s'utilise seul dans la cuve, sauf avec l'huile blanche."];
+  if (pair("aa","mancozeb")) return ["non","Non","Les acides aminés ne se mélangent jamais à un fongicide."];
+  if (pair("insecticide","mancozeb")) return ["non","Non","Pas d'insecticide avec un fongicide : faire deux passages séparés, à quelques jours d'écart."];
+  if (pair("abamectine","mancozeb")) return ["non","Non","Votre règle interdit de mélanger un pesticide et un fongicide ; l'abamectine est concernée."];
+  if (pair("abamectine","insecticide")) return ["oui","Oui","L'abamectine peut se mélanger à un insecticide."];
+  if (pair("insecticide","huile")) return ["oui","Oui","Le programme associe Applaud ou Proximo à l'huile blanche contre les cochenilles."];
+  if (pair("npk","magnesium")) return ["non","Non","L'engrais 20-20-20 ne se mélange ni au calcium ni au magnésium."];
+  if (pair("aa","znmn")) return ["oui","Oui","Le programme applique le zinc et le manganèse foliaires avec les acides aminés, vers le 10 avril."];
+  return ["nsp","Non précisé","Vos règles ne disent rien sur ce mélange. Lire les deux étiquettes avant de mélanger."];
+}
+function renderPicker(){
+  $("picker").innerHTML = PRODUITS.map(([id, nom]) => `<button type="button" data-id="${id}" aria-pressed="${picked.includes(id)}">${nom}</button>`).join("");
+  const v = $("verdict");
+  if (picked.length < 2){
+    v.className = "verdict";
+    v.innerHTML = `<span>Choisissez ${picked.length ? "un second produit" : "deux produits"}.</span>`;
+  } else {
+    const [cls, big, why] = mix(picked[0], picked[1]);
+    const nom = id => PRODUITS.find(p => p[0] === id)[1];
+    v.className = "verdict " + cls;
+    v.innerHTML = `<span class="big">${big}</span><span style="flex:1 1 260px"><b>${nom(picked[0])} + ${nom(picked[1])}.</b> ${why}</span>`;
+  }
+}
+function initPicker(){
+  $("picker").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const id = b.dataset.id;
+    if (picked.includes(id)) picked = picked.filter(x => x !== id);
+    else { picked.push(id); if (picked.length > 2) picked.shift(); }
+    renderPicker();
+  });
+  $("rules").innerHTML = REGLES.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("");
+  renderPicker();
+}
+
+/* ---------- Cueillette ---------- */
+let gfilter = "Tous";
+function renderGantt(){
+  const DEB = ["début octobre","début novembre","mi-novembre","début décembre","mi-décembre","début janvier","la 2e semaine de janvier","la 3e semaine de janvier","la 4e semaine de janvier","début février","mi-février","début mars","mi-mars","la dernière décade de mars","début avril","début mai"];
+  const FIN = ["fin octobre","mi-novembre","fin novembre","mi-décembre","fin décembre","la fin de la 1re semaine de janvier","mi-janvier","la fin de la 3e semaine de janvier","fin janvier","mi-février","fin février","au 10 mars","au 20 mars","fin mars","fin avril","fin mai"];
+  const off = []; let acc = 0; for (const w of SLOT_W){ off.push(acc); acc += w; }
+  const gm = [9,10,11,0,1,2,3,4].indexOf(now.getMonth());
+  const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const nowPct = gm < 0 ? null : (gm + (now.getDate() - 0.5) / dim) / 8 * 100;
+  let h = `<div class="ghead"><span></span><div class="gmonths">${G_MOIS.map(m => `<span>${m}</span>`).join("")}</div></div>`;
+  for (const [g, vars] of CUEILLETTE){
+    if (gfilter !== "Tous" && gfilter !== g) continue;
+    h += `<div class="ggroup">${g}</div>`;
+    for (const [nom, a, b] of vars){
+      const line = nowPct === null ? "" : `<span class="nowline" style="left:${nowPct.toFixed(2)}%"></span>`;
+      const bar = a === null ? `<span class="na">période non renseignée</span>`
+        : `<span class="bar" tabindex="0"${tpa(`${nom} : cueillette de ${DEB[a]} à ${FIN[b]}`)} style="left:${(off[a] / 96 * 100).toFixed(3)}%;width:${((off[b] + SLOT_W[b] - off[a]) / 96 * 100).toFixed(3)}%"></span>`;
+      h += `<div class="grow"><span class="name">${nom}</span><div class="track">${bar}${line}</div></div>`;
+    }
+  }
+  $("gantt").innerHTML = h;
+  $("gfilters").innerHTML = ["Tous", ...CUEILLETTE.map(x => x[0])].map(g => `<button type="button" aria-pressed="${g === gfilter}">${g}</button>`).join("");
+}
+function initGantt(){
+  $("gfilters").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; gfilter = b.textContent; renderGantt(); });
+  renderGantt();
+}
+
+/* ---------- À vérifier : remarques, points ouverts à cocher, décisions ---------- */
+function renderLists(){
+  $("open").innerHTML = OUVERTS.map(([id, tag, t]) => {
+    const v = OV.points[id] || {};
+    return `<li class="${v.fait ? "fait" : ""}" data-id="${id}"><span><span class="pill ${v.fait ? "ok" : "warn"}">${v.fait ? "Réglé" : tag}</span></span><span><span class="t">${t}</span>`
+      + (v.reponse ? `<span class="rep"><b>Votre réponse :</b> ${esc(v.reponse)}</span>` : "")
+      + (peutModifier() ? `<span class="acts"><input class="in" maxlength="400" placeholder="Votre réponse (facultatif)" value="${esc(v.reponse || "")}" aria-label="Votre réponse"><button type="button" class="btn" data-pt="save">Enregistrer</button><button type="button" class="btn" data-pt="tog">${v.fait ? "Rouvrir" : "Marquer comme réglé"}</button></span>` : "")
+      + `</span></li>`;
+  }).join("");
+  $("remarks").innerHTML = REMARQUES.map(([a, b, src]) => `<li><b>${a}</b><span>${b}<span class="src">Source : ${src}</span></span></li>`).join("");
+  $("decided").innerHTML = DECISIONS.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("");
+  if ($("open").dataset.on) return;
+  $("open").dataset.on = "1";
+  $("open").addEventListener("click", async e => {
+    const b = e.target.closest("[data-pt]"); if (!b || busy) return;
+    const li = b.closest("li"), id = li.dataset.id, v = OV.points[id] || {};
+    const fait = b.dataset.pt === "tog" ? !v.fait : !!v.fait, reponse = li.querySelector("input").value.trim().slice(0, 400);
+    if (await enregistrer("points", id, fait || reponse ? {fait, reponse} : null)){ renderLists(); toast(b.dataset.pt === "tog" ? (fait ? "Point marqué comme réglé." : "Point rouvert.") : "Réponse enregistrée."); }
+  });
+}
+
+/* ---------- Navigation ---------- */
+const VUES = ["annee","ravageurs","fertilisation","melanges","cueillette","a-completer"];
+/* L'endroit où l'on se trouve (onglet, mois, filtre, hauteur dans la page) est retenu sur cet appareil,
+   pour y revenir après une actualisation. Passé deux heures, la page repart de l'accueil et du mois en cours. */
+const LIEU = "verger-lieu";
+let lieu = {}, vueOuverte = "annee", pret = false;
+try { const o = JSON.parse(localStorage.getItem(LIEU) || "{}"); if (o && typeof o === "object" && Date.now() - o.t < 2 * 3600e3) lieu = o; } catch (e){}
+function noter(){
+  if (!pret) return;
+  try { localStorage.setItem(LIEU, JSON.stringify({vue:vueOuverte, mois:sel, sansOpt, y:Math.round(scrollY), t:Date.now()})); } catch (e){}
+}
+let noterT;
+addEventListener("scroll", () => { clearTimeout(noterT); noterT = setTimeout(noter, 250); }, {passive:true});
+function route(){
+  const h = location.hash.slice(1), v = VUES.includes(h) ? h : !h && VUES.includes(lieu.vue) ? lieu.vue : "annee";
+  vueOuverte = lieu.vue = v;
+  for (const id of VUES) $("v-" + id).hidden = id !== v;
+  document.querySelectorAll("nav.menu a").forEach(a => {
+    if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  noter();
+}
+addEventListener("hashchange", () => { route(); scrollTo({top:0}); });
+
+/* ---------- Démarrage ----------
+   La page s'affiche d'abord avec le programme d'origine, puis charge vos écarts.
+   Si une mise à jour recharge la page pendant une saisie, la fiche en cours est reprise. */
+let lance = false;
+function start(d){
+  if (lance) return; lance = true;
+  reprise = d && typeof d === "object" ? d : {};
+  if (Number.isInteger(lieu.mois) && lieu.mois >= 0 && lieu.mois < 12) sel = lieu.mois;
+  if (Number.isInteger(reprise.sel) && reprise.sel >= 0 && reprise.sel < 12) sel = reprise.sel;
+  sansOpt = "sansOpt" in reprise ? reprise.sansOpt === true : lieu.sansOpt === true;
+  rebuild();
+  renderMatrix(); initPicker(); initGantt(); initFilter(); initMonth(); initTips();
+  tout(); route();
+  /* retour à la hauteur où l'on était, puis l'endroit est noté à chaque changement */
+  const y = lieu.y > 0 ? lieu.y : 0;
+  requestAnimationFrame(() => { if (y) scrollTo({top:y}); pret = true; });
+  initCle();
+  charger();
+}
+const hot = self.claude && self.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({sel, sansOpt, draft:draft ? (({_o, ...r}) => r)(draft) : null}));
+if (hot && hot.ready){ hot.ready(start); setTimeout(() => start({}), 1500); } else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
