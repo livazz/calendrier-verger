@@ -114,15 +114,17 @@ main{padding:24px 0 56px}
 .cuvebar.ed{align-items:flex-end;justify-content:flex-start}
 .cuvebar.ed .fld{flex:1 1 220px;max-width:320px}
 .suite{border-top:1px solid var(--line);padding-top:10px}
-.rq{font-family:var(--body);font-size:.78rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--accent-text);background:none;border:1px dashed var(--line);border-radius:999px;padding:2px 9px;margin-left:8px;cursor:pointer;vertical-align:middle;white-space:nowrap}
-.rq:hover{border-color:var(--accent-text)}
-.rq-off .rq{display:none}
-.rqz{margin:6px 0 8px;display:flex;flex-direction:column;gap:6px;max-width:68ch}
-.rqz[hidden]{display:none}
-.rqt{background:var(--warn-bg);color:var(--ink);border-left:4px solid var(--warn);border-radius:8px;padding:8px 12px;white-space:pre-wrap;font-size:.95rem;font-family:var(--body);font-weight:400}
-.rql{font-size:.84rem;font-weight:700;color:var(--muted)}
-.rqz textarea,.rap textarea{min-height:76px;resize:vertical;font:inherit;width:100%}
-.rap textarea{border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;margin-bottom:8px}
+.rqn{margin:6px 0 8px;max-width:68ch;display:flex;flex-direction:column;gap:2px;font-family:var(--body);font-weight:400;letter-spacing:0;text-transform:none}
+.rqn textarea{width:100%;min-height:34px;resize:none;overflow:hidden;font:inherit;font-size:.9rem;line-height:1.35;color:var(--ink);background:var(--warn-bg);border:1px dashed var(--warn);border-radius:8px;padding:6px 10px}
+.rqn textarea::placeholder{color:var(--muted);opacity:.9}
+.rqn textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-style:solid}
+.rqn .rqs{font-size:.76rem;color:var(--muted);min-height:0}
+.rqn .rqs.loc{color:var(--warn);font-weight:700}
+.rq-off .rqn{display:none}
+.rqroot{position:relative}
+.rq-cote main .wrap{max-width:1384px;padding-right:264px}
+.rq-cote .rqn.cote{position:absolute;width:224px;margin:0;max-width:none}
+.rap textarea{width:100%;min-height:76px;resize:vertical;font:inherit;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;margin-bottom:8px}
 .rap .rqliste{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px;max-height:40vh;overflow:auto}
 .rap .rqliste li{border-top:1px solid var(--line);padding-top:8px}
 .rap label.chk{display:flex;gap:8px;align-items:center;margin:0 0 12px}
@@ -1486,6 +1488,7 @@ function renderSync(){
   /* la bascule simple / avancée vit dans l'en-tête : elle vaut pour toute la page */
   const sw = $("vuesw");
   sw.innerHTML = `<button type="button" class="btn" id="gorq">Remarques</button><button type="button" class="btn" id="gorap">Rappels</button><span class="segv" role="group" aria-label="Niveau de détail"><button type="button" data-vue="0" aria-pressed="${!avance}">Vue simple</button><button type="button" data-vue="1" aria-pressed="${avance}">Vue avancée</button></span>`;
+  rqCompte();
   if (sw.dataset.on) return;
   sw.dataset.on = "1";
   sw.addEventListener("click", e => { const b = e.target.closest("[data-vue]"); if (b) setVue(b.dataset.vue === "1"); else if (e.target.closest("#gorap")) ouvrirRappels(); else if (e.target.closest("#gorq")) ouvrirRemarques(); });
@@ -1812,34 +1815,59 @@ function cuveBar(){
   return peutModifier() ? `<div class="cuvebar"><span class="note">Indiquez la taille de votre cuve : chaque passage affichera la quantité de produit à y mettre.</span><button type="button" class="btn" data-cuve="open">Indiquer ma cuve</button></div>` : "";
 }
 
-/* ---------- Remarques : une note par section, pendant les essais ----------
-   Un bouton « ✎ Remarque » à côté de chaque titre. Le texte est gardé sur l'appareil pendant la frappe,
-   puis enregistré avec le reste (collection « remarques ») quand la page peut écrire. */
-const RQ = {cle:"verger-remarques", ouvert:null, avant:null, loc:{}, visible:true};
+/* ---------- Remarques : un espace d'écriture à côté de chaque section, pendant les essais ----------
+   Toujours visible : dans la marge de droite sur grand écran, sous le titre sinon.
+   Le texte est gardé sur l'appareil pendant la frappe, puis enregistré avec le reste (collection « remarques »)
+   dès qu'on quitte la case, si la page peut écrire. */
+const RQ = {cle:"verger-remarques", loc:{}, visible:true, actif:null, pos:0, large:1100, pret:false};
 try { RQ.loc = JSON.parse(localStorage.getItem(RQ.cle) || "{}") || {}; } catch (e){}
 try { RQ.visible = localStorage.getItem("verger-remarques-vues") !== "non"; } catch (e){}
 const rqGarder = () => { try { localStorage.setItem(RQ.cle, JSON.stringify(RQ.loc)); } catch (e){} };
 const rqSlug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
-const rqTexte = k => RQ.loc[k] ? RQ.loc[k].t : OV.remarques[k] ? OV.remarques[k].t : "";
-const rqLocale = k => !!RQ.loc[k] && (!OV.remarques[k] || OV.remarques[k].t !== RQ.loc[k].t);
-const rqToutes = () => [...new Set(Object.keys(OV.remarques).concat(Object.keys(RQ.loc)))].filter(k => rqTexte(k)).map(k => ({k, t:rqTexte(k), ou:(RQ.loc[k] || OV.remarques[k]).ou || k, loc:rqLocale(k)})).sort((a, b) => a.k < b.k ? -1 : 1);
-function rqZone(z, k, ou){
-  const t = rqTexte(k);
-  z.dataset.ou = ou;
-  if (RQ.ouvert === k){
-    z.hidden = false;
-    if (z.dataset.etat === "ed") return;   /* ne rien réécrire pendant la frappe */
-    z.dataset.etat = "ed";
-    z.innerHTML = `<label class="rql" for="rq-${k}">Remarque sur « ${esc(ou)} »</label><textarea class="in" id="rq-${k}" rows="3" maxlength="1000" data-rqt="${k}">${esc(t)}</textarea>`
-      + `<div class="acts"><button type="button" class="btn pri" data-rqok="${k}">Enregistrer</button><button type="button" class="btn" data-rqnon="${k}">Annuler</button>${t ? `<button type="button" class="lnk" data-rqdel="${k}">Supprimer</button>` : ""}</div>`;
-    return;
+const rqSauve = k => OV.remarques[k] ? OV.remarques[k].t : "";
+const rqTexte = k => RQ.loc[k] ? RQ.loc[k].t : rqSauve(k);
+const rqLocale = k => !!RQ.loc[k] && RQ.loc[k].t.trim() !== rqSauve(k);
+const rqToutes = () => [...new Set(Object.keys(OV.remarques).concat(Object.keys(RQ.loc)))].filter(k => rqTexte(k).trim()).map(k => ({k, t:rqTexte(k).trim(), ou:(RQ.loc[k] || OV.remarques[k]).ou || k, loc:rqLocale(k)})).sort((a, b) => a.k < b.k ? -1 : 1);
+function rqEtat(z, k){
+  const e = z.querySelector(".rqs"), t = rqTexte(k).trim(), loc = rqLocale(k);
+  e.textContent = !t && !loc ? "" : loc ? (peutModifier() ? "pas encore enregistrée" : "gardée sur cet appareil seulement") : "✓ enregistrée";
+  e.className = "rqs" + (loc ? " loc" : "");
+}
+function rqCompte(){ const n = rqToutes().length, b = $("gorq"); if (b) b.textContent = "Remarques" + (n ? " (" + n + ")" : ""); }
+/* Place une case : dans la marge si la section touche le bord droit de la page, sous le titre sinon */
+function rqPlacer(h, hote, z, cote){
+  const ta = z.firstChild, racine = h.closest(".block, .card, article") || hote.parentElement;
+  let ok = false, haut = 0, dec = 0;
+  if (cote && hote.offsetParent !== null){
+    const wrap = h.closest(".wrap"), bord = wrap.getBoundingClientRect().right - parseFloat(getComputedStyle(wrap).paddingRight);
+    const rr = racine.getBoundingClientRect(), par = racine.parentElement, pcs = getComputedStyle(par);
+    const grille = pcs.display.includes("grid") && pcs.gridTemplateColumns.split(" ").length > 1 && !par.classList.contains("year");
+    ok = !grille && Math.abs(bord - rr.right) < 60;
+    haut = Math.max(0, Math.round(hote.getBoundingClientRect().top - rr.top)); dec = Math.round(bord - rr.right + 20);
   }
-  z.dataset.etat = "";
-  z.innerHTML = t ? `<p class="rqt">${esc(t)}${rqLocale(k) ? ' <span class="pill warn">gardée sur cet appareil seulement</span>' : ""}</p>` : "";
-  z.hidden = !t;
+  z.classList.toggle("cote", ok);
+  racine.classList.toggle("rqroot", ok || racine.classList.contains("rqroot") && !!racine.querySelector(".rqn.cote"));
+  z.style.left = ok ? `calc(100% + ${dec}px)` : ""; z.style.top = ok ? haut + "px" : "";
+  z.dataset.haut = haut;
+  ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px";
+}
+/* Dans la marge, deux cases qui se touchent : la seconde descend juste sous la première */
+function rqEmpiler(){
+  let bas = -1e9;
+  const l = [...document.querySelectorAll(".rqn.cote")].filter(z => z.offsetParent !== null);
+  for (const z of l) z.style.top = z.dataset.haut + "px";
+  for (const z of l.map(z => ({z, r:z.getBoundingClientRect()})).sort((a, b) => a.r.top - b.r.top)){
+    const d = bas + 6 - z.r.top;
+    if (d > 0) z.z.style.top = (+z.z.dataset.haut + d) + "px";
+    bas = z.r.bottom + Math.max(d, 0);
+  }
 }
 function poserRemarques(){
+  const cote = RQ.visible && innerWidth >= RQ.large;
   document.body.classList.toggle("rq-off", !RQ.visible);
+  document.body.classList.toggle("rq-cote", cote);
+  rqCompte(); rqEcoutes();
+  if (!RQ.visible) return;
   for (const h of document.querySelectorAll("main h2, main h3")){
     let k = h.dataset.rq;
     if (!k){
@@ -1848,49 +1876,61 @@ function poserRemarques(){
       k = h.dataset.rq = rqSlug((vue ? vue.id.slice(2) : "page") + "-" + (mois ? "mois-" : "") + ou);
       h.dataset.rqOu = ou;
     }
-    if (!h.querySelector(".rq")) h.insertAdjacentHTML("beforeend", ` <button type="button" class="rq" data-rqk="${k}" aria-label="Écrire une remarque sur : ${esc(h.dataset.rqOu)}">✎ Remarque</button>`);
     const cs = getComputedStyle(h.parentElement), hote = /flex/.test(cs.display) && cs.flexDirection.startsWith("row") ? h.parentElement : h;
     let z = hote.nextElementSibling;
-    if (!z || !z.classList.contains("rqz") || z.dataset.rqz !== k){ hote.insertAdjacentHTML("afterend", `<div class="rqz" data-rqz="${k}" hidden></div>`); z = hote.nextElementSibling; }
-    rqZone(z, k, h.dataset.rqOu);
+    if (!z || !z.classList.contains("rqn") || z.dataset.rqz !== k){
+      hote.insertAdjacentHTML("afterend", `<div class="rqn" data-rqz="${k}"><textarea rows="1" maxlength="1000" data-rqt="${k}" placeholder="Remarque : ${esc(h.dataset.rqOu)}" aria-label="Remarque sur : ${esc(h.dataset.rqOu)}"></textarea><span class="rqs"></span></div>`);
+      z = hote.nextElementSibling; z.dataset.ou = h.dataset.rqOu; z.firstChild.value = rqTexte(k);
+    } else if (document.activeElement !== z.firstChild && z.firstChild.value !== rqTexte(k)) z.firstChild.value = rqTexte(k);
+    rqEtat(z, k);
+    rqPlacer(h, hote, z, cote);
   }
-  const n = rqToutes().length, b = $("gorq");
-  if (b) b.textContent = "Remarques" + (n ? " (" + n + ")" : "");
-  if (document.body.dataset.rqOn) return;
-  document.body.dataset.rqOn = "1";
+  rqEmpiler();
+  if (RQ.actif){   /* un réaffichage a pu remplacer la case en cours de frappe : on y revient */
+    const t = document.querySelector(`.rqn [data-rqt="${RQ.actif}"]`);
+    if (t && document.activeElement !== t){ t.focus({preventScroll:true}); try { t.setSelectionRange(RQ.pos, RQ.pos); } catch (e){} }
+  }
+}
+function rqEcoutes(){
+  if (RQ.pret) return;
+  RQ.pret = true;
+  document.addEventListener("focusin", e => { const k = e.target.dataset && e.target.dataset.rqt; if (k && e.target.closest(".rqn")) RQ.actif = k; });
+  /* la case en cours n'est oubliée que si l'on va ailleurs : un réaffichage qui la remplace ne compte pas */
+  document.addEventListener("focusout", e => { if (e.target.dataset && e.target.dataset.rqt && e.relatedTarget) RQ.actif = null; });
+  document.addEventListener("pointerdown", e => { if (!(e.target.closest && e.target.closest(".rqn"))) RQ.actif = null; }, true);
   document.addEventListener("input", e => {
     const k = e.target.dataset && e.target.dataset.rqt; if (!k) return;
-    const z = e.target.closest(".rqz");
-    RQ.loc[k] = {t:e.target.value.slice(0, 1000), ou:z ? z.dataset.ou : "Remarque générale"}; rqGarder();
+    const z = e.target.closest(".rqn"), v = e.target.value.slice(0, 1000);
+    if (v.trim() === rqSauve(k)) delete RQ.loc[k]; else RQ.loc[k] = {t:v, ou:z ? z.dataset.ou : "Remarque générale"};
+    rqGarder(); RQ.pos = e.target.selectionStart || 0; if (z) RQ.actif = k;
+    if (z){ rqEtat(z, k); e.target.style.height = "auto"; e.target.style.height = (e.target.scrollHeight + 2) + "px"; rqEmpiler(); }
+    rqCompte();
+  });
+  /* on quitte la case : la remarque s'enregistre */
+  document.addEventListener("change", async e => {
+    const k = e.target.dataset && e.target.dataset.rqt, z = e.target.closest && e.target.closest(".rqn"); if (!k || !z) return;
+    await rqEnvoyer(k, e.target.value.trim(), z.dataset.ou, true);
+    const z2 = document.querySelector(`.rqn[data-rqz="${k}"]`); if (z2) rqEtat(z2, k);
+    rqCompte(); renderSync();
   });
   document.addEventListener("click", async e => {
-    const b = e.target.closest && e.target.closest("[data-rqk],[data-rqok],[data-rqnon],[data-rqdel]"); if (!b) return;
-    e.preventDefault(); e.stopPropagation();
-    const d = b.dataset, k = d.rqk || d.rqok || d.rqnon || d.rqdel;
-    if (d.rqk){
-      RQ.ouvert = k; RQ.avant = RQ.loc[k] ? {...RQ.loc[k]} : null; poserRemarques();
-      const t = document.getElementById("rq-" + k); if (t){ t.focus(); t.scrollIntoView({block:"nearest"}); }
-      return;
-    }
-    const z = b.closest(".rqz"), ou = z ? z.dataset.ou : "Remarque générale";
-    if (d.rqnon){ if (RQ.avant) RQ.loc[k] = RQ.avant; else delete RQ.loc[k]; rqGarder(); }
-    else { const ta = document.querySelector(`[data-rqt="${k}"]`); await rqEnvoyer(k, d.rqdel ? "" : ta ? ta.value.trim() : "", ou); }
-    RQ.ouvert = null;
-    if (z) z.dataset.etat = "";
-    poserRemarques();
-    if ($("rqdlg").open) ouvrirRemarques();
+    const b = e.target.closest && e.target.closest("[data-rqok]"); if (!b) return;
+    const k = b.dataset.rqok, ta = document.querySelector(`#rqdlg [data-rqt="${k}"]`);
+    await rqEnvoyer(k, ta ? ta.value.trim() : "", "Remarque générale", false);
+    renderSync(); poserRemarques(); if ($("rqdlg").open) ouvrirRemarques();
   });
+  let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(poserRemarques, 150); });
 }
-/* Enregistre une remarque ; sans droit d'écriture, elle reste sur l'appareil et le dit */
-async function rqEnvoyer(k, t, ou){
+/* Enregistre une remarque ; sans droit d'écriture, elle reste sur l'appareil et la case le dit */
+async function rqEnvoyer(k, t, ou, discret){
+  if (t === rqSauve(k)){ delete RQ.loc[k]; rqGarder(); return true; }
   if (!peutModifier()){
     if (t) RQ.loc[k] = {t, ou}; else delete RQ.loc[k];
     rqGarder();
-    toast(t ? "Remarque gardée sur cet appareil. Entrez votre clé pour qu'elle soit enregistrée." : "Remarque retirée de cet appareil.");
+    if (!discret) toast(t ? "Remarque gardée sur cet appareil. Entrez votre clé pour qu'elle soit enregistrée." : "Remarque retirée de cet appareil.");
     return false;
   }
-  if (!t && !OV.remarques[k]){ delete RQ.loc[k]; rqGarder(); return true; }
-  if (await enregistrer("remarques", k, t ? {t, ou} : null)){ delete RQ.loc[k]; rqGarder(); toast(t ? "Remarque enregistrée." : "Remarque supprimée."); return true; }
+  if (await enFile(() => enregistrer("remarques", k, t ? {t, ou} : null))){ delete RQ.loc[k]; rqGarder(); if (!discret) toast(t ? "Remarque enregistrée." : "Remarque supprimée."); return true; }
   if (t){ RQ.loc[k] = {t, ou}; rqGarder(); }
   return false;
 }
@@ -1898,8 +1938,8 @@ function ouvrirRemarques(){
   const dlg = $("rqdlg"), l = rqToutes(), loc = l.filter(r => r.loc), gen = rqTexte("general");
   const tout = l.map(r => r.ou + " : " + r.t).join("\n\n");
   $("rqcorps").innerHTML = `<h3 id="rqh">Vos remarques</h3>`
-    + `<p>Un bouton « ✎ Remarque » se trouve à côté de chaque titre de la page. Ce que vous écrivez est enregistré avec le reste, et je le lis ensuite.${site ? " Comme le site, ces remarques sont publiques." : ""}</p>`
-    + `<label class="chk"><input type="checkbox" id="rqvoir"${RQ.visible ? " checked" : ""}> Afficher les boutons « ✎ Remarque » dans la page</label>`
+    + `<p>Une case jaune se trouve à côté de chaque section de la page : écrivez-y directement. La remarque s'enregistre quand vous quittez la case, et je la lis ensuite.${site ? " Comme le site, ces remarques sont publiques." : ""}</p>`
+    + `<label class="chk"><input type="checkbox" id="rqvoir"${RQ.visible ? " checked" : ""}> Afficher les cases de remarque dans la page</label>`
     + `<h4>Remarque générale</h4><textarea id="rq-general" rows="3" maxlength="1000" data-rqt="general" aria-label="Remarque générale">${esc(gen)}</textarea>`
     + `<div class="acts" style="justify-content:flex-start;margin-bottom:8px"><button type="button" class="btn" data-rqok="general">Enregistrer la remarque générale</button></div>`
     + `<h4>${l.length ? l.length + " remarque" + (l.length > 1 ? "s" : "") : "Aucune remarque pour l'instant"}</h4>`
@@ -1908,7 +1948,7 @@ function ouvrirRemarques(){
   $("rqfin").onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute("open");
   $("rqvoir").onchange = e => { RQ.visible = e.target.checked; try { localStorage.setItem("verger-remarques-vues", RQ.visible ? "oui" : "non"); } catch (e2){} poserRemarques(); };
   if ($("rqcop")) $("rqcop").onclick = async () => { try { await navigator.clipboard.writeText(tout); $("rqcop").textContent = "✓ Copié"; } catch (e){ toast("La copie est refusée ici : sélectionnez le texte de la liste."); } };
-  if ($("rqenv")) $("rqenv").onclick = async () => { for (const r of loc) if (!(await rqEnvoyer(r.k, r.t, r.ou))) break; poserRemarques(); ouvrirRemarques(); };
+  if ($("rqenv")) $("rqenv").onclick = async () => { for (const r of loc) if (!(await rqEnvoyer(r.k, r.t, r.ou, true))) break; poserRemarques(); ouvrirRemarques(); };
   if (!dlg.open){ if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
 }
 
@@ -2378,6 +2418,7 @@ function route(){
     if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   noter();
+  if (RQ.pret) poserRemarques();
 }
 addEventListener("hashchange", () => { route(); scrollTo({top:0}); });
 
