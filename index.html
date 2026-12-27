@@ -205,6 +205,10 @@ svg.wheel{width:100%;height:auto;max-width:420px;margin:0 auto;display:block;ove
 .pill.acc{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent-text)}
 .tt table{margin-top:6px;font-size:.9rem}
 .tt ul{margin:4px 0 0;padding-left:20px}
+.tt details.det > :not(summary){display:block;margin-top:5px}
+.tt details.det > summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(--muted);width:max-content;padding:3px 0}
+.tt details.det[open] > summary{color:var(--ink)}
+.tt details.det.av > summary{color:var(--warn)}
 .empty{color:var(--muted);font-style:italic}
 .npk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .npk > div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -508,7 +512,7 @@ footer p{max-width:75ch}
         <p class="note">Superficie, production visée et nombre d'arbres : tous les calculs de la page en partent.</p>
         <div id="verger"></div>
       </div>
-      <div class="card">
+      <div class="card adv">
         <h3>Les calculs et leurs formules</h3>
         <p class="note">Chaque résultat se recalcule dès qu'une valeur change. La colonne du milieu montre l'opération, avec vos chiffres.</p>
         <div class="tablebox"><table class="num" id="calc"><thead><tr><th>Calcul</th><th>Formule</th><th class="r">Résultat</th></tr></thead><tbody></tbody></table></div>
@@ -1675,6 +1679,12 @@ function harvestOf(m){
   return out;
 }
 /* Fiche en lecture. Tout ce qui vient d'un passage est échappé : ces valeurs peuvent avoir été saisies. */
+/* Vue simple : quoi, quand, combien, contre quoi. Le reste (sources, remarques, points à vérifier) se déplie.
+   Vue avancée : tout est affiché. */
+const DET = new Set();
+const detailsH = (x, h) => !h ? "" : avance ? h
+  : `<details class="det${x.avis ? " av" : ""}" data-det="${esc(x.id)}"${DET.has(x.id) ? " open" : ""}><summary>${x.avis || propos(x).length ? "Détails et points à vérifier" : "Détails"}</summary>${h}</details>`;
+document.addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.det){ if (d.open) DET.add(d.dataset.det); else DET.delete(d.dataset.det); if (RQ.pret) poserRemarques(); } }, true);
 function sprayCard(x, m){
   const suite = x.a !== m ? ` <span class="pill plain">fenêtre ouverte depuis ${bas(x.a)}</span>` : "";
   const o = x._o, stade = x.stade && (!o || (o.a === x.a && o.b === x.b)) ? " · " + esc(x.stade) : "";
@@ -1684,10 +1694,10 @@ function sprayCard(x, m){
     + cuveH(x)
     + (x.cible ? `<span class="target"><b>Cible :</b> ${esc(x.cible)}</span>` : "")
     + (x.si ? `<span class="si"><b>Quand le faire :</b> ${esc(x.si)}</span>` : "")
-    + propoH(x)
-    + (x.note ? `<span class="note">${esc(x.note)}</span>` : "")
-    + (x.plus ? `<span class="note">${esc(x.plus.titre)}</span><ul class="note">${x.plus.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "")
-    + (x.avis ? `<span class="avis"><b>À vérifier :</b> ${esc(x.avis)}</span>` : "")
+    + detailsH(x, propoH(x)
+      + (x.note ? `<span class="note">${esc(x.note)}</span>` : "")
+      + (x.plus ? `<span class="note">${esc(x.plus.titre)}</span><ul class="note">${x.plus.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "")
+      + (x.avis ? `<span class="avis"><b>À vérifier :</b> ${esc(x.avis)}</span>` : ""))
     + `<span class="foot"><span>${modifie(x) ? `<span class="pill mod"${tpa(modTip(x))}>${x._o ? "modifié par vous" : "ajouté par vous"}</span>` : ""}</span>`
     + (peutModifier() ? `<button type="button" class="lnk" data-edit="${esc(x.id)}">✎ Modifier</button>` : "") + `</span></div>`;
 }
@@ -2107,7 +2117,7 @@ function meteoH(){
     return `<div class="mj ${a.ok ? "" : "non"}"><span class="j">${JS[new Date(y, m - 1, j).getDay()]} ${j}</span><span class="v">${a.txt}</span>`
       + `<span class="d">${fmt(Math.round(d.tmax))} °C · ${d.pluie >= 0.1 ? fmt(Math.round(d.pluie * 10) / 10) + " mm" : "sec"}</span><span class="d">vent ${d.vent === null ? "inconnu" : fmt(Math.round(d.vent)) + " km/h"}</span>`
       + (a.chaud ? `<span class="d ch">pas de soufre ; huile tôt le matin</span>` : "") + `</div>`;
-  }).join("") + `</div><p class="note">Météo du secteur (prévision Open-Meteo). « Favorable » pour pulvériser : moins de ${METEO.pluie} mm de pluie et moins de ${METEO.risque} % de risque de pluie dans la journée, vent du matin (6 h à 10 h) de ${METEO.vent} km/h au plus. À partir de ${METEO.chaud} °C : pas de soufre, et l'huile seulement tôt le matin. Le vent se vérifie aussi sur place avant de remplir la cuve.</p>`;
+  }).join("") + `</div><p class="note adv">Météo du secteur (prévision Open-Meteo). « Favorable » pour pulvériser : moins de ${METEO.pluie} mm de pluie et moins de ${METEO.risque} % de risque de pluie dans la journée, vent du matin (6 h à 10 h) de ${METEO.vent} km/h au plus. À partir de ${METEO.chaud} °C : pas de soufre, et l'huile seulement tôt le matin. Le vent se vérifie aussi sur place avant de remplir la cuve.</p>`;
 }
 
 /* ---------- À faire maintenant : les trois semaines à venir et ce qui est en cours ---------- */
