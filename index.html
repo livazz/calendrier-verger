@@ -114,6 +114,16 @@ main{padding:24px 0 56px}
 .cuvebar.ed{align-items:flex-end;justify-content:flex-start}
 .cuvebar.ed .fld{flex:1 1 220px;max-width:320px}
 .suite{border-top:1px solid var(--line);padding-top:10px}
+.meteo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mj{background:var(--surface-2);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;border-top:4px solid var(--ok);min-width:0}
+.mj.non{border-top-color:var(--bad)}
+.mj .j{font-size:.84rem;font-weight:700;color:var(--muted)}
+.mj .v{font-weight:700;color:var(--ok)}
+.mj.non .v{color:var(--bad)}
+.mj .d{font-size:.8rem;color:var(--muted)}
+.mj .ch{color:var(--warn);font-weight:700}
+@media (max-width:820px){.meteo{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:480px){.meteo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.af li{grid-template-columns:minmax(0,1fr)}.af .acts{justify-content:flex-start}}
 
 /* Roue + panneau du mois */
@@ -1775,6 +1785,44 @@ function cuveBar(){
   return peutModifier() ? `<div class="cuvebar"><span class="note">Indiquez la taille de votre cuve : chaque passage affichera la quantité de produit à y mettre.</span><button type="button" class="btn" data-cuve="open">Indiquer ma cuve</button></div>` : "";
 }
 
+/* ---------- Météo : les sept jours à venir, pour choisir le jour du traitement ----------
+   Prévision Open-Meteo pour le secteur (coordonnées arrondies au dixième de degré). Rien n'est enregistré.
+   La page ouverte dans Claude n'a pas accès à ce service : la météo ne s'affiche que sur le site. */
+const METEO = {lat:36.7, lon:10.6, vent:19, pluie:1, risque:50, chaud:30, jours:null, etat:""};
+async function chargerMeteo(){
+  if (METEO.etat) return;
+  METEO.etat = "charge";
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${METEO.lat}&longitude=${METEO.lon}&hourly=temperature_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,precipitation_sum,precipitation_probability_max&timezone=Africa%2FTunis&forecast_days=7`, {signal:ctl.signal});
+    clearTimeout(t);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(), H = j.hourly, D = j.daily;
+    METEO.jours = D.time.map((jour, i) => {
+      const v = H.time.map((h, k) => h.startsWith(jour) && +h.slice(11, 13) >= 6 && +h.slice(11, 13) <= 10 ? H.wind_speed_10m[k] : null).filter(x => typeof x === "number");
+      return {jour, tmax:D.temperature_2m_max[i], pluie:D.precipitation_sum[i] || 0, risque:D.precipitation_probability_max[i] || 0, vent:v.length ? Math.max(...v) : null};
+    }).filter(d => typeof d.tmax === "number");
+    METEO.etat = METEO.jours.length ? "ok" : "ko";
+  } catch (e){ METEO.etat = "ko"; }
+  renderNext();
+}
+function avisMeteo(d){
+  const non = [];
+  if (d.pluie >= METEO.pluie || d.risque >= METEO.risque) non.push("pluie");
+  if (d.vent !== null && d.vent > METEO.vent) non.push("vent");
+  return {ok:!non.length, txt:non.length ? non.join(" et ").replace(/^./, c => c.toUpperCase()) : "Favorable", chaud:d.tmax >= METEO.chaud};
+}
+function meteoH(){
+  if (METEO.etat !== "ok") return METEO.etat === "ko" && site ? `<p class="note">Météo indisponible pour l'instant.</p>` : "";
+  const JS = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+  return `<div class="meteo" role="group" aria-label="Météo des sept jours à venir">` + METEO.jours.map(d => {
+    const [y, m, j] = d.jour.split("-").map(Number), a = avisMeteo(d);
+    return `<div class="mj ${a.ok ? "" : "non"}"><span class="j">${JS[new Date(y, m - 1, j).getDay()]} ${j}</span><span class="v">${a.txt}</span>`
+      + `<span class="d">${fmt(Math.round(d.tmax))} °C · ${d.pluie >= 0.1 ? fmt(Math.round(d.pluie * 10) / 10) + " mm" : "sec"}</span><span class="d">vent ${d.vent === null ? "inconnu" : fmt(Math.round(d.vent)) + " km/h"}</span>`
+      + (a.chaud ? `<span class="d ch">pas de soufre ; huile tôt le matin</span>` : "") + `</div>`;
+  }).join("") + `</div><p class="note">Météo du secteur (prévision Open-Meteo). « Favorable » pour pulvériser : moins de ${METEO.pluie} mm de pluie et moins de ${METEO.risque} % de risque de pluie dans la journée, vent du matin (6 h à 10 h) de ${METEO.vent} km/h au plus. À partir de ${METEO.chaud} °C : pas de soufre, et l'huile seulement tôt le matin. Le vent se vérifie aussi sur place avant de remplir la cuve.</p>`;
+}
+
 /* ---------- À faire maintenant : les trois semaines à venir et ce qui est en cours ---------- */
 function aFaire(){
   const t0 = jour0(), t1 = new Date(t0); t1.setDate(t1.getDate() + VUE_JOURS);
@@ -1816,7 +1864,8 @@ function afLigne(it){
 function renderNext(){
   const el = $("afaire"), t0 = jour0(), t1 = new Date(t0); t1.setDate(t1.getDate() + VUE_JOURS);
   const its = aFaire(), cts = CONTROLES.filter(c => c.m.includes(t0.getMonth()));
-  let h = `<div class="hd"><h2>À faire maintenant</h2><span class="note">Du ${dateTxt(t0)} au ${dateTxt(t1)}, et ce qui est en cours</span></div>`;
+  if (!METEO.etat && etat !== "charge" && !(self.claude && self.claude.use)) chargerMeteo();
+  let h = `<div class="hd"><h2>À faire maintenant</h2><span class="note">Du ${dateTxt(t0)} au ${dateTxt(t1)}, et ce qui est en cours</span></div>` + meteoH();
   const lignes = its.map(afLigne).concat(cts.map(c => `<li><span class="qd">Ce mois-ci<small>contrôle au verger</small></span><span><span class="quoi">${c.quoi}</span><span class="dt">${c.comment}</span></span><div class="acts"><button type="button" class="btn" data-voir="${t0.getMonth()}">Voir ${bas(t0.getMonth())}</button></div></li>`));
   h += lignes.length ? `<ul class="af">${lignes.join("")}</ul>` : `<p class="empty">Rien à faire dans les trois semaines à venir.</p>`;
   if (!its.some(o => o.x)){
