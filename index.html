@@ -206,9 +206,13 @@ svg.wheel{width:100%;height:auto;max-width:420px;margin:0 auto;display:block;ove
 .tt table{margin-top:6px;font-size:.9rem}
 .tt ul{margin:4px 0 0;padding-left:20px}
 .tt details.det > :not(summary){display:block;margin-top:5px}
-.tt details.det > summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(--muted);width:max-content;padding:3px 0}
-.tt details.det[open] > summary{color:var(--ink)}
-.tt details.det.av > summary{color:var(--warn)}
+details.det > summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(--muted);width:max-content;max-width:100%;padding:3px 0}
+details.det[open] > summary{color:var(--ink)}
+details.det.av > summary{color:var(--warn)}
+.pest details.det > dl{margin-top:8px}
+.todo li.plie{display:block;padding:6px 0}
+.todo li.plie details.det > summary{font-size:1rem;color:var(--ink);width:auto}
+.todo li.plie details.det > div{margin:4px 0 8px 18px}
 .empty{color:var(--muted);font-style:italic}
 .npk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .npk > div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -2541,14 +2545,15 @@ function tout(sansListe){
 
 /* ---------- Fiches : les passages du calendrier qui visent chaque ennemi s'y affichent tels qu'ils sont aujourd'hui ---------- */
 function renderPests(){
-  $("pests").innerHTML = RAVAGEURS.map(p => {
+  $("pests").innerHTML = RAVAGEURS.map((p, n) => {
+    const plus = (p.prev ? `<div><dt>À faire en plus</dt><dd>${p.prev}</dd></div>` : "") + (p.cur ? `<div><dt>Si l'attaque est là</dt><dd>${p.cur}</dd></div>` : "");
     const lies = PASSES.filter(x => !x.off && x.cible && p.cle.some(k => x.cible.toLowerCase().includes(k))).sort((x, y) => ordre(x) - ordre(y));
     return `<article class="card pest"><div><span class="pill plain">${p.type}</span><h3 style="margin-top:6px">${p.nom}</h3></div>`
     + `<dl><div><dt>Signes de présence</dt><dd>${p.signes}</dd></div>`
     + `<div><dt>Mois de contrôle</dt><dd><div class="strip" aria-label="${p.m.map(i => MOIS[i]).join(", ")}">${INI.map((l, i) => `<span class="${p.m.includes(i) ? "on" : ""}"${tpa(MOIS[i] + (p.m.includes(i) ? " : contrôle à faire" : " : pas de contrôle"))}>${l}</span>`).join("")}</div></dd></div>`
     + `<div><dt>Dans votre calendrier</dt><dd>${lies.length ? `<ul class="liens">${lies.map(x => `<li><b>${nomH(x)}</b>${dosePill(x)} · ${quandH(x)} ${prioPill(x)}</li>`).join("")}</ul>` : "Aucun passage du calendrier ne vise cet ennemi."}</dd></div>`
-    + (p.prev ? `<div><dt>À faire en plus</dt><dd>${p.prev}</dd></div>` : "")
-    + (p.cur ? `<div><dt>Si l'attaque est là</dt><dd>${p.cur}</dd></div>` : "") + `</dl></article>`;
+    + (avance ? plus : "") + `</dl>`
+    + (!avance && plus ? `<details class="det" data-det="pest-${n}"${DET.has("pest-" + n) ? " open" : ""}><summary>${p.prev && p.cur ? "À faire en plus, et si l'attaque est là" : p.prev ? "À faire en plus" : "Si l'attaque est là"}</summary><dl>${plus}</dl></details>` : "") + `</article>`;
   }).join("");
 }
 
@@ -2685,8 +2690,10 @@ function renderLists(){
       + (peutModifier() ? `<span class="acts"><input class="in" maxlength="400" placeholder="Votre réponse (facultatif)" value="${esc(v.reponse || "")}" aria-label="Votre réponse"><button type="button" class="btn" data-pt="save">Enregistrer</button><button type="button" class="btn" data-pt="tog">${v.fait ? "Rouvrir" : "Marquer comme réglé"}</button></span>` : "")
       + `</span></li>`;
   }).join("");
-  $("remarks").innerHTML = REMARQUES.map(([a, b, src]) => `<li><b>${a}</b><span>${b}<span class="src">Source : ${src}</span></span></li>`).join("");
-  $("decided").innerHTML = DECISIONS.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("");
+  const plie = (cle, a, corps) => avance ? `<li><b>${a}</b><span>${corps}</span></li>`
+    : `<li class="plie"><details class="det" data-det="${cle}"${DET.has(cle) ? " open" : ""}><summary>${a}</summary><div>${corps}</div></details></li>`;
+  $("remarks").innerHTML = REMARQUES.map(([a, b, src], i) => plie("rem-" + i, a, `${b}<span class="src">Source : ${src}</span>`)).join("");
+  $("decided").innerHTML = DECISIONS.map(([a, b], i) => plie("dec-" + i, a, b)).join("");
   if ($("open").dataset.on) return;
   $("open").dataset.on = "1";
   $("open").addEventListener("click", async e => {
