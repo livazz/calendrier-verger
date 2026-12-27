@@ -97,6 +97,24 @@ main{padding:24px 0 56px}
 .next .lab{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;opacity:.75;font-weight:700}
 .next .what{font-family:var(--display);font-size:1.15rem;font-weight:700;flex:1 1 280px}
 .next button{background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+.afaire{display:flex;flex-direction:column;gap:10px;border-left:6px solid var(--accent)}
+.afaire .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.af{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.af li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px 16px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.af .qd{font-weight:700}
+.af .qd small{display:block;font-weight:400;font-size:.88rem;color:var(--muted)}
+.af .quoi{font-family:var(--display);font-weight:700;font-size:1.1rem;line-height:1.25}
+.af .unit{font-family:var(--body);font-size:.84rem;font-weight:400;color:var(--muted)}
+.af .dt{display:block;font-size:.92rem;color:var(--muted);margin-top:3px}
+.af li.ok .quoi{opacity:.65}
+.af .acts{justify-content:flex-end;align-items:flex-end}
+.af .acts .fld{width:170px}
+.cuve{display:block;font-size:.95rem;background:var(--surface-2);border-radius:8px;padding:6px 10px;margin-top:5px}
+.cuvebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;border-top:1px solid var(--line);padding-top:10px}
+.cuvebar.ed{align-items:flex-end;justify-content:flex-start}
+.cuvebar.ed .fld{flex:1 1 220px;max-width:320px}
+.suite{border-top:1px solid var(--line);padding-top:10px}
+@media (max-width:720px){.af li{grid-template-columns:minmax(0,1fr)}.af .acts{justify-content:flex-start}}
 
 /* Roue + panneau du mois */
 .year{display:grid;grid-template-columns:minmax(280px,420px) minmax(0,1fr);gap:26px;align-items:start}
@@ -393,7 +411,7 @@ footer p{max-width:75ch}
 
     <section class="view" id="v-annee">
       <div class="sync" id="sync" role="status"></div>
-      <div class="next" id="next"></div>
+      <div class="card afaire" id="afaire"></div>
       <div class="prio">
         <div class="filters" id="pfilter" role="group" aria-label="Passages affichés"></div>
         <div class="legend">
@@ -427,6 +445,11 @@ footer p{max-width:75ch}
         <p class="intro">Chaque mois : ce qu'il faut pulvériser (traitements et apports foliaires), avec son degré de nécessité, et l'engrais à apporter au sol. Les doses de traitement sont données pour 100 L d'eau ; l'engrais est en kilos <span class="basev"></span>.</p>
       </div>
       <div class="card rows" id="allrows"></div>
+      <div class="card" id="regcard">
+        <h3>Registre : ce qui a été fait</h3>
+        <p class="note" id="regnote"></p>
+        <div id="reg"></div>
+      </div>
       <div class="card" id="logcard">
         <h3>Mes modifications</h3>
         <p class="note">Tout ce qui diffère du programme d'origine. Chaque ligne se rétablit d'un geste : la valeur d'origine n'est jamais perdue. Une valeur que vous modifiez n'est vérifiée par personne tant que je ne l'ai pas relue.</p>
@@ -880,7 +903,15 @@ let sel = now.getMonth(), sansOpt = false, draft = null, engDraft = null, moved 
    Seuls les écarts sont enregistrés (base de données de la page) : passes/{id}, engrais/m{mois}, granules/g{mois}, points/{id}.
    Rétablir une valeur, c'est effacer son écart. */
 const CHAMPS = ["lignes","a","b","j","txt","p","cible","si"];
-const OV = {passes:{}, engrais:{}, granules:{}, points:{}, verger:{}};
+const OV = {passes:{}, engrais:{}, granules:{}, points:{}, verger:{}, faits:{}};
+/* Cuve et registre : CUVE = {l: litres, n: cuves pour tout le verger ou null} ; un « fait » = {p: passage, an: année, d: date, quoi} */
+const VUE_JOURS = 21;
+let CUVE = null, faitDraft = null, cuveDraft = null;
+const jour0 = () => new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dateTxt = d => `${d.getDate() === 1 ? "1er" : d.getDate()} ${bas(d.getMonth())}`;
+const isoTxt = t => { const [y, m, j] = t.split("-").map(Number); return `${j === 1 ? "1er" : j} ${bas(m - 1)} ${y}`; };
+const faitsDe = (cle, an) => Object.entries(OV.faits).filter(([, v]) => v.p === cle && v.an === an).map(([id, v]) => ({id, ...v})).sort((a, b) => a.d < b.d ? 1 : -1);
 let V = clone(V0);
 let PASSES = [];
 const NPK = {n:[], p:[], k:[]};
@@ -902,6 +933,8 @@ function rebuild(){
   }
   const rg = OV.verger.reglages;
   V = rg ? {ha:rg.ha, t:rg.t, nb:rg.nb, cats:rg.cats.slice()} : clone(V0);
+  const cv = OV.verger.cuve;
+  CUVE = cv && cv.l > 0 ? {l:cv.l, n:cv.n > 0 ? cv.n : null} : null;
   for (const k of ["n","p","k"]) NPK[k] = NPK0[k].map((q, m) => { const v = OV.engrais["m" + m]; return v && typeof v[k] === "number" ? v[k] : q; });
   GRAN = {};
   for (const m of [0, 2]){ const v = OV.granules["g" + m]; GRAN[m] = v ? v.v.slice() : GRAN0[m].v.slice(); }
@@ -1075,7 +1108,15 @@ function nettoyer0(col, v){
     return {v:v.v.slice(), orig:Array.isArray(v.orig) ? v.orig.slice(0, 8) : null};
   }
   if (col === "points") return {fait:v.fait === true, reponse:texte(v.reponse, 400)};
+  if (col === "faits"){
+    if (typeof v.p !== "string" || !v.p || !Number.isInteger(v.an) || !/^\d{4}-\d{2}-\d{2}$/.test(v.d || "")) return null;
+    const o = {p:v.p.slice(0, 80), an:v.an, d:v.d, quoi:texte(v.quoi, 300)};
+    if (typeof v.cible === "string" && v.cible) o.cible = v.cible.slice(0, 200);
+    if (nombre(v.cuve) > 0) o.cuve = v.cuve;
+    return o;
+  }
   if (col === "verger"){
+    if (v.ha === undefined && nombre(v.l) > 0) return nombre(v.n) > 0 ? {l:v.l, n:v.n} : {l:v.l};   /* la cuve */
     if (!(nombre(v.ha) > 0) || !(nombre(v.t) > 0) || !(nombre(v.nb) > 0)) return null;
     if (!Array.isArray(v.cats) || v.cats.length !== 4 || v.cats.some(q => nombre(q) === null)) return null;
     return {ha:v.ha, t:v.t, nb:v.nb, cats:v.cats.slice()};
@@ -1143,7 +1184,7 @@ let reprise = {};
 /* ---------- Site autonome (GitHub Pages) ----------
    Hors de Claude, les valeurs vivent dans un fichier du dépôt GitHub, sur une branche à part.
    Tout le monde peut les lire ; pour écrire, il faut une clé GitHub, gardée dans ce navigateur. */
-const COLS = ["passes","engrais","granules","points","verger"], CLE = "verger-cle";
+const COLS = ["passes","engrais","granules","points","verger","faits"], CLE = "verger-cle";
 let site = null;   /* {owner, repo} quand la page est servie par GitHub Pages */
 const GH = {branche:"donnees", fichier:"donnees.json", data:null, sha:null, cle:""};
 const b64 = t => { const b = new TextEncoder().encode(t); let r = ""; for (let i = 0; i < b.length; i += 0x8000) r += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(r); };
@@ -1259,7 +1300,7 @@ function evenements(){
     if (x.off || x.p === "opt") continue;
     for (const an of [debut.getFullYear(), debut.getFullYear() + 1]){
       const d = jourDe(x, an);
-      if (d < debut || d >= fin) continue;
+      if (d < debut || d >= fin || faitsDe(x.id, an).length) continue;
       const corps = ["Période : " + quand(x)]
         .concat(x.lignes.map(l => "• " + (l.n || "Produit à nommer") + " : " + (l.q === null ? "dose à relever sur l'étiquette" : fmt(l.q) + " " + l.u + " pour 100 L d'eau")))
         .concat(x.cible ? ["Cible : " + x.cible] : [], x.si ? ["Condition : " + x.si] : [], x.note ? [x.note] : [], x.avis ? ["À vérifier : " + x.avis] : [], [PRIO[x.p] + "."], lien ? [lien] : []);
@@ -1273,6 +1314,7 @@ function evenements(){
   for (let d = new Date(debut); d < fin; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)){
     const m = d.getMonth();
     if (!(NPK.n[m] || NPK.p[m] || NPK.k[m]) && !GRAN[m]) continue;
+    if (faitsDe("engrais-m" + m, d.getFullYear()).length) continue;
     ev.push({uid:`engrais-${d.getFullYear()}-${m + 1}`, d, titre:`Engrais ${/^[aeiouyéèh]/.test(bas(m)) ? "d'" : "de "}${bas(m)} : azote ${fmt(NPK.n[m])} · phosphore ${fmt(NPK.p[m])} · potasse ${fmt(NPK.k[m])} kg`,
       corps:[`Quantités ${baseTxt()}.`].concat(GRAN[m] ? ["Granulés au pied des arbres ce mois-ci : le détail par catégorie d'arbres est sur la page, onglet Fertilisation."] : [], lien ? [lien] : [])});
   }
@@ -1369,8 +1411,8 @@ async function charger(){
   try {
     const d = await self.claude.use("db");
     if (!d) throw new Error("db");
-    const cols = ["passes","engrais","granules","points","verger"];
-    const snaps = await Promise.all(cols.map(c => d.collection(c).get()));
+    const cols = ["passes","engrais","granules","points","verger","faits"];
+    const snaps = await Promise.all(cols.map(c => d.collection(c).get().catch(e => { if (c === "faits") return {docs:[]}; throw e; })));
     snaps.forEach((sn, i) => { for (const doc of sn.docs){ const v = nettoyer(cols[i], doc.data()); if (v) OV[cols[i]][doc.id] = v; } });
     db = d; etat = "pret";
   } catch (e){ etat = "lecture"; }
@@ -1489,6 +1531,7 @@ function sprayCard(x, m){
   const fol = x.type === "f";
   return `<div class="tt ${fol ? "fol" : ""}"><span class="when"><span class="pill ${fol ? "ok" : "acc"}">${fol ? "Apport foliaire" : "Traitement"}</span> ${prioPill(x)} ${quandH(x)}${stade}${suite}</span>`
     + `<span class="dose">${nomH(x)}${manque(x) ? "" : ' <span class="unit">pour 100 L d\'eau</span>'}${dosePill(x)}</span>`
+    + cuveH(x)
     + (x.cible ? `<span class="target"><b>Cible :</b> ${esc(x.cible)}</span>` : "")
     + (x.si ? `<span class="si"><b>Quand le faire :</b> ${esc(x.si)}</span>` : "")
     + (x.note ? `<span class="note">${esc(x.note)}</span>` : "")
@@ -1715,19 +1758,130 @@ function initMonth(){
 }
 
 /* ---------- Prochain passage ---------- */
-function renderNext(){
-  const cur = now.getMonth();
-  let best = null;
-  for (let k = 0; k < 12 && !best; k++){
-    const m = (cur + k) % 12;
-    const t = debute(m)[0];
-    if (t) best = {t, m, k};
+/* ---------- Cuve : la dose pour 100 L ramenée à la cuve ---------- */
+const qte = (q, u) => u === "g" && q >= 1000 ? fmt(q / 1000) + " kg" : u === "ml" && q >= 1000 ? fmt(q / 1000) + " L" : fmt(q) + " " + u;
+const parCuve = (x, k) => x.lignes.map((l, i) => (i ? JOINT[l.lien] || " + " : "") + (l.n || "Produit à nommer") + " " + (l.q === null ? "(dose à saisir)" : qte(l.q * k, l.u))).join("");
+function cuveH(x){
+  if (!CUVE || x.lignes.every(l => l.q === null)) return "";
+  const k = CUVE.l / 100;
+  return `<span class="cuve" tabindex="0"${tpa(tipL("Calcul : dose pour 100 L × " + fmt(CUVE.l) + " L ÷ 100", CUVE.n ? "Tout le verger : × " + fmt(CUVE.n) + " cuves" : ""))}><b>Dans la cuve de ${fmt(CUVE.l)} L :</b> ${esc(parCuve(x, k))}`
+    + (CUVE.n ? `<br><b>Pour tout le verger (${fmt(CUVE.n)} cuves) :</b> ${esc(parCuve(x, k * CUVE.n))}` : "") + `</span>`;
+}
+function cuveBar(){
+  if (cuveDraft) return `<div class="cuvebar ed"><div class="fld"><label for="cv-l">Taille de la cuve, en litres</label><input class="in num" id="cv-l" inputmode="decimal" data-cv="l" value="${esc(cuveDraft.l)}"></div>`
+    + `<div class="fld"><label for="cv-n">Cuves pour tout le verger (facultatif)</label><input class="in num" id="cv-n" inputmode="decimal" data-cv="n" value="${esc(cuveDraft.n)}"></div>`
+    + `<div class="acts"><button type="button" class="btn pri" data-cuve="save">Enregistrer</button><button type="button" class="btn" data-cuve="cancel">Annuler</button>${CUVE ? '<button type="button" class="lnk" data-cuve="del">Retirer la cuve</button>' : ""}</div></div>`;
+  if (CUVE) return `<div class="cuvebar"><span><b>Cuve de ${fmt(CUVE.l)} L</b>${CUVE.n ? ` · ${fmt(CUVE.n)} cuves pour tout le verger, soit ${fmt(Math.round(CUVE.l * CUVE.n / V.ha))} L d'eau par hectare` : ""}</span>${peutModifier() ? '<button type="button" class="lnk" data-cuve="open">✎ Modifier la cuve</button>' : ""}</div>`;
+  return peutModifier() ? `<div class="cuvebar"><span class="note">Indiquez la taille de votre cuve : chaque passage affichera la quantité de produit à y mettre.</span><button type="button" class="btn" data-cuve="open">Indiquer ma cuve</button></div>` : "";
+}
+
+/* ---------- À faire maintenant : les trois semaines à venir et ce qui est en cours ---------- */
+function aFaire(){
+  const t0 = jour0(), t1 = new Date(t0); t1.setDate(t1.getDate() + VUE_JOURS);
+  const out = [];
+  for (const x of actifs()) for (const an of [t0.getFullYear(), t0.getFullYear() + 1]){
+    const d = jourDe(x, an), fin = new Date(an, x.b + 1, 0);
+    if (d <= t1 && fin >= t0) out.push({cle:x.id, an, d, fin, x});
   }
-  if (!best){ $("next").innerHTML = `<span class="lab">Prochain passage</span><span class="what">Aucun passage au calendrier</span>`; return; }
-  const lab = best.k === 0 ? "Ce mois-ci" : "Prochain passage";
-  $("next").innerHTML = `<span class="lab">${lab}</span><span class="what">${esc(quand(best.t))} : ${esc(nom(best.t))}${manque(best.t) ? "" : " pour 100 L"}</span>`
-    + `<button type="button" id="gonext">Voir ${bas(best.m)}</button>`;
-  $("gonext").onclick = () => { select(best.m); $("month").scrollIntoView({behavior:"smooth", block:"nearest"}); };
+  for (const d of [new Date(t0.getFullYear(), t0.getMonth(), 1), new Date(t1.getFullYear(), t1.getMonth(), 1)]){
+    const m = d.getMonth(), an = d.getFullYear();
+    if (out.some(o => o.cle === "engrais-m" + m && o.an === an)) continue;
+    if (NPK.n[m] || NPK.p[m] || NPK.k[m] || GRAN[m]) out.push({cle:"engrais-m" + m, an, d, fin:new Date(an, m + 1, 0), m});
+  }
+  return out.sort((a, b) => a.d - b.d || (a.x ? 0 : 1) - (b.x ? 0 : 1));
+}
+const quoiFait = it => it.x ? nom(it.x) + (manque(it.x) ? "" : " pour 100 L d'eau") : `Engrais ${de(it.m)} : azote ${fmt(NPK.n[it.m])} · phosphore ${fmt(NPK.p[it.m])} · potasse ${fmt(NPK.k[it.m])} kg`;
+function afLigne(it){
+  const t0 = jour0(), n = Math.round((it.d - t0) / 864e5), fs = faitsDe(it.cle, it.an), m = it.x ? it.x.a : it.m;
+  const qd = fs.length ? `<span class="pill ok">✓ Fait</span><small>le ${isoTxt(fs[0].d)}</small>`
+    : n > 1 ? `Dans ${n} jours<small>${dateTxt(it.d)}</small>` : n === 1 ? `Demain<small>${dateTxt(it.d)}</small>`
+    : n === 0 ? `Aujourd'hui<small>${dateTxt(it.d)}</small>` : `En cours<small>jusqu'au ${dateTxt(it.fin)}</small>`;
+  let corps;
+  if (it.x){
+    const x = it.x;
+    corps = `<span class="quoi">${esc(nom(x))}${manque(x) ? "" : ' <span class="unit">pour 100 L d\'eau</span>'}</span> ${prioPill(x)}${dosePill(x)}` + cuveH(x)
+      + (x.p !== "base" && x.si ? `<span class="dt"><b>Seulement si :</b> ${esc(x.si)}</span>` : "")
+      + (x.cible ? `<span class="dt"><b>Cible :</b> ${esc(x.cible)}</span>` : "");
+  } else {
+    corps = `<span class="quoi">Engrais ${de(m)}, au sol</span>`
+      + `<span class="dt">Azote ${fmt(NPK.n[m])} kg · phosphore ${fmt(NPK.p[m])} kg · potasse ${fmt(NPK.k[m])} kg, ${baseTxt()}.${GRAN[m] ? " Granulés au pied des arbres ce mois-ci : le détail est dans l'onglet Fertilisation." : ""}</span>`;
+  }
+  const cle = esc(it.cle + "|" + it.an);
+  const act = faitDraft && faitDraft.cle === it.cle && faitDraft.an === it.an
+    ? `<div class="fld"><label for="fd">Fait le</label><input type="date" class="in" id="fd" value="${esc(faitDraft.d)}" max="${iso(t0)}"></div><button type="button" class="btn pri" data-fait-ok="1">Enregistrer</button><button type="button" class="btn" data-fait-non="1">Annuler</button>`
+    : `<button type="button" class="btn" data-voir="${m}">Voir ${bas(m)}</button>`
+      + (peutModifier() ? fs.length ? `<button type="button" class="lnk" data-fait="${cle}">+ Autre date</button>` : `<button type="button" class="btn pri" data-fait="${cle}">Fait</button>` : "");
+  return `<li class="${fs.length ? "ok" : ""}"><span class="qd">${qd}</span><span>${corps}</span><div class="acts">${act}</div></li>`;
+}
+function renderNext(){
+  const el = $("afaire"), t0 = jour0(), t1 = new Date(t0); t1.setDate(t1.getDate() + VUE_JOURS);
+  const its = aFaire(), cts = CONTROLES.filter(c => c.m.includes(t0.getMonth()));
+  let h = `<div class="hd"><h2>À faire maintenant</h2><span class="note">Du ${dateTxt(t0)} au ${dateTxt(t1)}, et ce qui est en cours</span></div>`;
+  const lignes = its.map(afLigne).concat(cts.map(c => `<li><span class="qd">Ce mois-ci<small>contrôle au verger</small></span><span><span class="quoi">${c.quoi}</span><span class="dt">${c.comment}</span></span><div class="acts"><button type="button" class="btn" data-voir="${t0.getMonth()}">Voir ${bas(t0.getMonth())}</button></div></li>`));
+  h += lignes.length ? `<ul class="af">${lignes.join("")}</ul>` : `<p class="empty">Rien à faire dans les trois semaines à venir.</p>`;
+  if (!its.some(o => o.x)){
+    let best = null;
+    for (let k = 1; k <= 12 && !best; k++){ const m = (t0.getMonth() + k) % 12, t = debute(m)[0]; if (t) best = {t, m}; }
+    if (best) h += `<p class="suite"><b>Prochain passage :</b> ${esc(quand(best.t))} : ${esc(nom(best.t))}${manque(best.t) ? "" : " pour 100 L"} <button type="button" class="lnk" data-voir="${best.m}">Voir ${bas(best.m)}</button></p>`;
+  }
+  el.innerHTML = h + cuveBar();
+  if (el.dataset.on) return;
+  el.dataset.on = "1";
+  el.addEventListener("input", e => {
+    if (e.target.id === "fd" && faitDraft) faitDraft.d = e.target.value;
+    if (e.target.dataset.cv && cuveDraft) cuveDraft[e.target.dataset.cv] = e.target.value;
+  });
+  el.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || !e.target.matches("input")) return;
+    e.preventDefault();
+    const b = el.querySelector(e.target.id === "fd" ? "[data-fait-ok]" : '[data-cuve="save"]'); if (b) b.click();
+  });
+  el.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const d = b.dataset;
+    if (d.voir !== undefined){ select(+d.voir); $("month").scrollIntoView({behavior:"smooth", block:"start"}); return; }
+    if (d.fait){ const [cle, an] = d.fait.split("|"); faitDraft = {cle, an:+an, d:iso(jour0())}; cuveDraft = null; renderNext(); if ($("fd")) $("fd").focus(); return; }
+    if (d.faitNon){ faitDraft = null; renderNext(); return; }
+    if (d.faitOk){
+      const f = faitDraft; if (!f) return;
+      const v = f.d, it = aFaire().find(o => o.cle === f.cle && o.an === f.an);
+      if (!it || !/^\d{4}-\d{2}-\d{2}$/.test(v)){ toast("Indiquez la date du passage."); return; }
+      if (v > iso(jour0())){ toast("La date ne peut pas être dans le futur."); return; }
+      const data = {p:f.cle, an:f.an, d:v, quoi:quoiFait(it).slice(0, 300)};
+      if (it.x && it.x.cible) data.cible = it.x.cible.slice(0, 200);
+      if (it.x && CUVE) data.cuve = CUVE.l;
+      if (!(await enregistrer("faits", f.cle + "-" + v.replace(/-/g, ""), data))) return;
+      faitDraft = null; tout(); toast("Noté au registre."); return;
+    }
+    if (d.cuve === "open"){ cuveDraft = CUVE ? {l:fmt(CUVE.l), n:CUVE.n ? fmt(CUVE.n) : ""} : {l:"", n:""}; faitDraft = null; renderNext(); $("cv-l").focus(); return; }
+    if (d.cuve === "cancel"){ cuveDraft = null; renderNext(); return; }
+    if (d.cuve === "del"){ if (await enregistrer("verger", "cuve", null)){ cuveDraft = null; tout(); toast("Cuve retirée."); } return; }
+    if (d.cuve === "save"){
+      const l = num(cuveDraft.l), n = num(cuveDraft.n);
+      if (!(l > 0) || l > 20000){ toast("Indiquez la taille de la cuve en litres, par exemple 600."); return; }
+      if (n === undefined || (n !== null && !(n > 0))){ toast("Le nombre de cuves doit être supérieur à zéro, ou rester vide."); return; }
+      if (!(await enregistrer("verger", "cuve", n ? {l, n} : {l}))) return;
+      cuveDraft = null; tout(); toast("Cuve enregistrée : la quantité par cuve s'affiche sur chaque passage."); return;
+    }
+  });
+}
+/* ---------- Registre : ce qui a été fait, avec la date et les doses de ce jour-là ---------- */
+function renderReg(){
+  const fs = Object.entries(OV.faits).map(([id, v]) => ({id, ...v})).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : a.id < b.id ? -1 : 1);
+  $("regnote").textContent = "Le bouton « Fait » d'un passage l'inscrit ici, avec sa date et les doses de ce jour-là. Ce qui est noté fait n'est plus rappelé dans le calendrier."
+    + (site ? " Ce registre est visible par toute personne qui ouvre le site." : "");
+  $("reg").innerHTML = fs.length ? `<ul class="log">` + fs.map(v => `<li><span class="num"><b>${isoTxt(v.d)}</b></span><span>${esc(v.quoi)}${v.cuve ? ` · cuve de ${fmt(v.cuve)} L` : ""}${v.cible ? `<br><span class="note">Cible : ${esc(v.cible)}</span>` : ""}</span>`
+      + (peutModifier() ? `<button type="button" class="lnk" data-defait="${esc(v.id)}">Retirer</button>` : "<span></span>") + `</li>`).join("") + `</ul>`
+    : `<p class="empty">Rien n'est encore noté.</p>`;
+  if ($("reg").dataset.on) return;
+  $("reg").dataset.on = "1";
+  $("reg").addEventListener("click", async e => {
+    const b = e.target.closest("[data-defait]"); if (!b) return;
+    const id = b.dataset.defait, v = OV.faits[id]; if (!v) return;
+    if (!(await enregistrer("faits", id, null))) return;
+    tout();
+    toast("Retiré du registre.", "Rétablir", async () => { const {maj, ...d} = v; if (await enregistrer("faits", id, d)) tout(); });
+  });
 }
 
 /* ---------- Liste de l'année ---------- */
@@ -1850,7 +2004,7 @@ function renderFill(){
 function tout(sansListe){
   hideTip(); drawWheel(); renderFilter(); renderRows(); renderNext();
   renderMonth(); drawChart(); readout(); renderGran(); renderFoliar(); renderPests();
-  if (!sansListe) renderFill(); renderLists(); renderLog(); renderVerger(); renderCalc(); renderSync();
+  if (!sansListe) renderFill(); renderLists(); renderLog(); renderReg(); renderVerger(); renderCalc(); renderSync();
   document.querySelectorAll("#chart .grp").forEach(g => g.classList.toggle("sel", +g.dataset.m === sel));
 }
 
