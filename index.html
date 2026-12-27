@@ -598,7 +598,7 @@ footer p{max-width:75ch}
       </div>
       <div class="card"><h3>Ce que je remets en question</h3><p class="note" style="margin-bottom:6px">Repères d'agronomie générale, avec leur source. Ils ne remplacent ni l'étiquette ni l'avis d'un conseiller qui connaît le verger.</p><ul class="todo" id="remarks"></ul></div>
       <div class="card"><h3>Points ouverts</h3><p class="note" style="margin-bottom:6px">Notez votre réponse et marquez le point comme réglé : je la relirai.</p><ul class="todo" id="open"></ul></div>
-      <div class="card"><h3>Décisions prises le 26 décembre 2026</h3><ul class="todo" id="decided"></ul></div>
+      <div class="card"><h3>Décisions prises</h3><ul class="todo" id="decided"></ul></div>
       <div class="card">
         <h3>Choix retenus par défaut</h3>
         <p class="note" style="margin-bottom:10px">À corriger s'ils ne conviennent pas.</p>
@@ -657,6 +657,7 @@ const STADES = [
    moment j (d début, m milieu, f fin, t tout le mois), précision libre txt, lignes produit + quantité + unité.
    q: null = quantité encore inconnue. src : d'où vient la dose ; srcQ : d'où vient la date, quand elle a été tranchée ; ctx : décision qui s'y rattache. Les identifiants servent de clé d'enregistrement : ne jamais les renommer. */
 const UNITS = ["g","ml","L","kg"];
+const BOUILLIE = 1100;   /* litres de bouillie par passage pour tout le verger, confirmé le 27 décembre 2026 */
 const LIENS = ["+","ou","puis"];
 const JOINT = {"+":" + ", "ou":" ou ", "puis":", puis "};
 const PRIO = {base:"Indispensable", cond:"Selon le cas", opt:"Optionnel"};
@@ -674,10 +675,10 @@ const PASSES0 = [
      "ou huile à 1 L + Applaud ou Proximo 50 ml, dose marquée « ? » ;",
      "ou huile à 1 L + un produit à 150 ml, dose marquée « ? » : la note cite « Straphos / Mancozeb », le fichier Excel cite Pyrical."]}},
   {id:"f-bore-zinc", src:"votre note mensuelle", ctx:"Réservé aux clémentiniers par votre décision du 26 décembre 2026", type:"f", p:"base", a:1, b:2, j:"t", txt:"avant floraison", stade:"",
-   lignes:[L("Zinc + bore (produit « Zn B »)",180,"g")], pr:{0:"votre fichier Excel : 2 kg de « Zn B » en février pour tout le verger, soit 180 g pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Repères pour des produits séparés : bore à 20 % 70 à 140 g (université de Floride), sulfate de zinc 150 g (NSW DPI, Australie)"}, cible:"", si:"", note:"Sur les clémentiniers seulement.",
+   lignes:[L("Zinc + bore (produit « Zn B »)",180,"g")], pr:{0:"votre fichier Excel : 2 kg de « Zn B » en février pour tout le verger, soit 180 g pour 100 L sur 1 100 L de bouillie par passage, volume confirmé par vous (calcul de Claude). Repères pour des produits séparés : bore à 20 % 70 à 140 g (université de Floride), sulfate de zinc 150 g (NSW DPI, Australie)"}, cible:"", si:"", note:"Sur les clémentiniers seulement.",
    avis:"Le bore a une marge étroite entre le manque et l'excès : ne pas dépasser la dose de l'étiquette (université de Floride). Le zinc passe mieux par les jeunes feuilles à mi-taille que sur le feuillage d'hiver (NSW DPI, Australie)."},
   {id:"f-acides-amines", src:"votre note mensuelle", ctx:"Sur tout le verger par votre décision du 26 décembre 2026", type:"f", p:"opt", a:1, b:2, j:"t", txt:"avant floraison", stade:"",
-   lignes:[L("Acides aminés",90,"ml")], pr:{0:"votre fichier Excel : 1 L d'acides aminés par passage pour tout le verger, soit 90 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Les étiquettes lues donnent 75 à 300 ml (INB Aminoácidos 10 %, Terra-Sorb) : valeur basse"}, cible:"",
+   lignes:[L("Acides aminés",90,"ml")], pr:{0:"votre fichier Excel : 1 L d'acides aminés par passage pour tout le verger, soit 90 ml pour 100 L sur 1 100 L de bouillie par passage, volume confirmé par vous (calcul de Claude). Les étiquettes lues donnent 75 à 300 ml (INB Aminoácidos 10 %, Terra-Sorb) : valeur basse"}, cible:"",
    si:"Utile surtout après un hiver froid ou un stress. C'est un stimulant, pas un aliment : premier apport à supprimer si le budget est serré.",
    note:"Sur toutes les variétés, clémentiniers compris. Passage séparé du bore + zinc."},
   {id:"t-mancozebe-avant-floraison", src:"votre note mensuelle (la dose de 250 g y est donnée pour avril)", ctx:"Retenu avant la floraison par votre décision du 26 décembre 2026", type:"t", p:"cond", a:1, b:2, j:"f", txt:"jusqu'à début mars", stade:"Avant floraison",
@@ -687,13 +688,13 @@ const PASSES0 = [
    lignes:[L("Aliette (Lotus)",250,"g")], pr:{0:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : fosétyl-aluminium 80 % (Aliette express), gommose des agrumes, 250 g pour 100 L. Délai avant récolte sur l'étiquette marocaine : 15 jours"}, cible:"Non précisée dans la note ; ce produit vise habituellement la gommose",
    si:"Seulement si de la gommose est visible : écoulements de gomme au collet ou sur le tronc. Pas tous les ans."},
   {id:"f-202020-avant", src:"votre note mensuelle", type:"f", p:"opt", a:1, b:2, j:"f", txt:"avant floraison", stade:"",
-   lignes:[L("Engrais 20-20-20",200,"g")], pr:{0:"votre fichier Excel : 2,2 kg de 20-20-20 par passage pour tout le verger, soit 200 g pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Cohérent avec une étiquette de 20-20-20 foliaire (ICL Agroleaf Power : 2 à 5 kg par hectare sur agrumes)"}, cible:"", si:"", note:"Pas avec le calcium ni le magnésium.",
+   lignes:[L("Engrais 20-20-20",200,"g")], pr:{0:"votre fichier Excel : 2,2 kg de 20-20-20 par passage pour tout le verger, soit 200 g pour 100 L sur 1 100 L de bouillie par passage, volume confirmé par vous (calcul de Claude). Cohérent avec une étiquette de 20-20-20 foliaire (ICL Agroleaf Power : 2 à 5 kg par hectare sur agrumes)"}, cible:"", si:"", note:"Pas avec le calcium ni le magnésium.",
    avis:"Fait double emploi avec l'engrais au sol, déjà au plus haut ce mois-ci."},
   {id:"f-calcium-fevrier", src:"votre note mensuelle, où il porte un « ? »", type:"f", p:"opt", a:1, b:1, j:"f", txt:"", stade:"",
-   lignes:[L("Calcium (produit foliaire liquide)",270,"ml")], pr:{0:"votre fichier Excel : 3 L de calcium foliaire (ligne de mai) pour tout le verger, soit 270 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Une étiquette de calcium liquide vendue au Maroc (FMC Calcimix) donne 400 à 600 ml : valeur basse"}, cible:"", si:"", note:"Marqué « ? » dans la note. Seul dans la cuve.",
+   lignes:[L("Calcium (produit foliaire liquide)",270,"ml")], pr:{0:"votre fichier Excel : 3 L de calcium foliaire (ligne de mai) pour tout le verger, soit 270 ml pour 100 L sur 1 100 L de bouillie par passage, volume confirmé par vous (calcul de Claude). Une étiquette de calcium liquide vendue au Maroc (FMC Calcimix) donne 400 à 600 ml : valeur basse"}, cible:"", si:"", note:"Marqué « ? » dans la note. Seul dans la cuve.",
    avis:"Aucune des références que j'ai lues ne place le calcium avant la floraison : toutes le placent à partir de la chute des pétales."},
   {id:"f-zinc-manganese", src:"votre note mensuelle", srcQ:"votre note mensuelle : « aux deux tiers de la pousse, vers le 10 avril ? »", type:"f", p:"base", a:3, b:3, j:"d", txt:"vers le 10, aux deux tiers de la pousse", stade:"",
-   lignes:[L("Zinc + manganèse (produit foliaire liquide)",410,"ml"), L("acides aminés",90,"ml")], pr:{0:"votre fichier Excel : 4,5 L de « Zn & Mn foliaire » en avril pour tout le verger, soit 410 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Attention : l'étiquette d'un produit concentré vendu au Maroc (FMC, zinc 35 % + manganèse 25 %) donne seulement 100 à 150 ml", 1:"votre fichier Excel : 1 L d'acides aminés par passage pour tout le verger, soit 90 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Les étiquettes lues donnent 75 à 300 ml (INB Aminoácidos 10 %, Terra-Sorb) : valeur basse"}, cible:"", si:"",
+   lignes:[L("Zinc + manganèse (produit foliaire liquide)",410,"ml"), L("acides aminés",90,"ml")], pr:{0:"votre fichier Excel : 4,5 L de « Zn & Mn foliaire » en avril pour tout le verger, soit 410 ml pour 100 L sur 1 100 L de bouillie par passage, volume confirmé par vous (calcul de Claude). Attention : l'étiquette d'un produit concentré vendu au Maroc (FMC, zinc 35 % + manganèse 25 %) donne seulement 100 à 150 ml", 1:"votre fichier Excel : 1 L d'acides aminés par passage pour tout le verger, soit 90 ml pour 100 L sur 1 100 L de bouillie par passage, volume confirmé par vous (calcul de Claude). Les étiquettes lues donnent 75 à 300 ml (INB Aminoácidos 10 %, Terra-Sorb) : valeur basse"}, cible:"", si:"",
    note:"En sol calcaire, le zinc et le manganèse passent mieux par la feuille que par la racine.",
    avis:"La dose tirée de votre Excel (410 ml) vaut trois fois celle d'un produit concentré (100 à 150 ml). Si votre produit est concentré, elle peut brûler les jeunes feuilles : à vérifier sur l'étiquette avant tout."},
   {id:"t-gibberelline", src:"votre note mensuelle : 2,5 g pour 100 L, soit 15 à 25 mg/L", srcQ:"votre décision du 26 décembre 2026 (la note hésitait avec 50 % de floraison)", type:"t", p:"cond", a:3, b:3, j:"t", txt:"à la chute des pétales", stade:"50 à 80 % des fleurs ont perdu leurs pétales",
@@ -708,10 +709,10 @@ const PASSES0 = [
    note:"Produit proposé par Claude, à confirmer. Passage séparé du mancozeb, à quelques jours d'écart.",
    si:"Si le contrôle trouve des colonies sur environ un quart des jeunes pousses ou plus (repère général), surtout sur jeunes arbres et clémentiniers."},
   {id:"f-202020-apres", src:"votre note mensuelle", type:"f", p:"opt", a:3, b:3, j:"t", txt:"après la chute des pétales", stade:"",
-   lignes:[L("Engrais 20-20-20",200,"g")], pr:{0:"votre fichier Excel : 2,2 kg de 20-20-20 par passage pour tout le verger, soit 200 g pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Cohérent avec une étiquette de 20-20-20 foliaire (ICL Agroleaf Power : 2 à 5 kg par hectare sur agrumes)"}, cible:"", si:"", note:"Pas avec le calcium ni le magnésium.",
+   lignes:[L("Engrais 20-20-20",200,"g")], pr:{0:"votre fichier Excel : 2,2 kg de 20-20-20 par passage pour tout le verger, soit 200 g pour 100 L sur 1 100 L de bouillie par passage, volume confirmé par vous (calcul de Claude). Cohérent avec une étiquette de 20-20-20 foliaire (ICL Agroleaf Power : 2 à 5 kg par hectare sur agrumes)"}, cible:"", si:"", note:"Pas avec le calcium ni le magnésium.",
    avis:"Fait double emploi avec l'engrais au sol, déjà au plus haut ce mois-ci."},
   {id:"f-bore-zinc-second", src:"votre note mensuelle : « répéter avant la nouaison, fin avril »", type:"f", p:"opt", a:3, b:3, j:"f", txt:"avant la nouaison", stade:"",
-   lignes:[L("Zinc + bore (produit « Zn B »)",180,"g"), L("acides aminés",90,"ml","puis")], pr:{0:"votre fichier Excel : 2 kg de « Zn B » en février pour tout le verger, soit 180 g pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Repères pour des produits séparés : bore à 20 % 70 à 140 g (université de Floride), sulfate de zinc 150 g (NSW DPI, Australie)", 1:"votre fichier Excel : 1 L d'acides aminés par passage pour tout le verger, soit 90 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Les étiquettes lues donnent 75 à 300 ml (INB Aminoácidos 10 %, Terra-Sorb) : valeur basse"}, cible:"", si:"",
+   lignes:[L("Zinc + bore (produit « Zn B »)",180,"g"), L("acides aminés",90,"ml","puis")], pr:{0:"votre fichier Excel : 2 kg de « Zn B » en février pour tout le verger, soit 180 g pour 100 L sur 1 100 L de bouillie par passage, volume confirmé par vous (calcul de Claude). Repères pour des produits séparés : bore à 20 % 70 à 140 g (université de Floride), sulfate de zinc 150 g (NSW DPI, Australie)", 1:"votre fichier Excel : 1 L d'acides aminés par passage pour tout le verger, soit 90 ml pour 100 L sur 1 100 L de bouillie par passage, volume confirmé par vous (calcul de Claude). Les étiquettes lues donnent 75 à 300 ml (INB Aminoácidos 10 %, Terra-Sorb) : valeur basse"}, cible:"", si:"",
    note:"Seconds passages : bore + zinc sur les clémentiniers, acides aminés sur tout le verger, en deux passages séparés.",
    avis:"Le bore agit surtout avant la floraison : ce second passage est le moins utile des deux."},
   {id:"t-abamectine", src:"votre note mensuelle", type:"t", p:"cond", a:3, b:4, j:"f", txt:"jusqu'à début mai", stade:"Nouaison",
@@ -722,7 +723,7 @@ const PASSES0 = [
    lignes:[L("Soufre mouillable",400,"g")], cible:"Acariens", note:"Seul dans la cuve.",
    si:"Si des acariens sont présents et si moins de 30 °C sont annoncés pour le jour du traitement et les jours suivants. Sinon, ne pas le faire."},
   {id:"f-calcium-juin", src:"votre note mensuelle", type:"f", p:"opt", a:5, b:5, j:"t", txt:"grossissement du fruit", stade:"",
-   lignes:[L("Calcium (produit foliaire liquide)",270,"ml")], pr:{0:"votre fichier Excel : 3 L de calcium foliaire (ligne de mai) pour tout le verger, soit 270 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Une étiquette de calcium liquide vendue au Maroc (FMC Calcimix) donne 400 à 600 ml : valeur basse"}, cible:"", note:"Seul dans la cuve.",
+   lignes:[L("Calcium (produit foliaire liquide)",270,"ml")], pr:{0:"votre fichier Excel : 3 L de calcium foliaire (ligne de mai) pour tout le verger, soit 270 ml pour 100 L sur 1 100 L de bouillie par passage, volume confirmé par vous (calcul de Claude). Une étiquette de calcium liquide vendue au Maroc (FMC Calcimix) donne 400 à 600 ml : valeur basse"}, cible:"", note:"Seul dans la cuve.",
    si:"Si des fruits éclatés ou à peau fragile ont été constatés les années précédentes."},
   {id:"t-mineuse", src:"ajout proposé, absent de vos données (repères UC IPM)", type:"t", p:"cond", a:5, b:9, j:"t", txt:"à chaque nouvelle pousse", stade:"Pousses d'été et d'automne",
    lignes:[L("Abamectine",40,"ml"), L("huile blanche",400,"ml")], pr:{0:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : abamectine 18 g/L (Vertimec), mineuse des agrumes, 40 ml + 400 ml d'huile d'été pour 100 L", 1:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : abamectine 18 g/L (Vertimec), mineuse des agrumes, 40 ml + 400 ml d'huile d'été pour 100 L"}, cible:"Mineuse des agrumes",
@@ -893,7 +894,6 @@ const REMARQUES = [
   ["Pyrical contre le black spot", "Pyrical est un insecticide (chlorpyrifos-éthyl) : il n'agit pas sur le black spot, qui est un champignon. La liste tunisienne ne lui donne aucun usage sur agrumes, et il est interdit dans l'Union européenne depuis 2020. Je n'ai donc pas proposé de dose pour le passage d'août.", "liste des pesticides homologués en Tunisie, ministère de l'Agriculture, version du 8 juin 2022 ; règlement européen 2020/18"],
   ["Sinstar et mancozeb sur agrumes", "Sinstar (azoxystrobine) n'est homologué en Tunisie que sur blé et féverole, et le mancozeb (Zatest) en arboriculture sans mention des agrumes. Le seul produit de la liste homologué contre le black spot des agrumes est un cuivre à 50 %, à 200 g pour 100 L, deux passages après la floraison. À voir avec le Centre technique des agrumes.", "liste des pesticides homologués en Tunisie, ministère de l'Agriculture, version du 8 juin 2022"],
   ["Produits et export", "Plusieurs produits du programme ne sont plus autorisés dans l'Union européenne : mancozeb (2021), chlorpyrifos (2020), spirotétramate ou Movento (2024) ; la buprofézine (Applaud) n'y est pas renouvelée. Si une partie de la récolte part à l'export, les résidus tolérés sont très bas : à vérifier avec l'acheteur avant d'employer ces produits.", "règlements européens 2020/2087, 2020/18 et 2022/489 ; la date pour la buprofézine n'a pas pu être vérifiée"],
-  ["Volume de bouillie", "Les doses que j'ai tirées de votre fichier Excel supposent 1 100 L de bouillie par passage pour tout le verger : c'est ce que donnent vos 5,5 kg de cuivre à 500 g pour 100 L, et vos 2,2 kg de 20-20-20 à 200 g. Si votre volume réel est différent, ces doses changent en proportion : dites-le-moi.", "votre fichier Excel, feuille « prg TT 2027 », lignes de janvier et de mars"],
   ["Soufre et huile par chaleur","La limite tient à la température le jour du traitement et les jours suivants, pas au mois. Soufre : aucun passage dès que 30 °C sont annoncés, donc rien de la mi-juin à septembre ; celui de fin mai dépend de la météo. Huile : possible en été à faible dose, tôt le matin, sur des arbres bien arrosés et hors coup de chaleur. La référence californienne fixe la limite à 35 °C à l'intérieur des terres et à 29 – 32 °C près de la côte.",
    '<a href="https://ipm.ucanr.edu/agriculture/citrus/Precautions-for-Using-Petroleum-Oil-Sprays" target="_blank" rel="noopener">UC IPM, précautions pour les huiles</a>'],
   ["Écart entre soufre et huile","Au moins deux semaines selon les références ; trois gardées par prudence. L'étiquette prime.",
@@ -911,6 +911,7 @@ const REMARQUES = [
   ["Cératite","La mouche méditerranéenne des fruits est absente de vos données. À ajouter si elle touche vos clémentines et vos variétés précoces.","Hors données"]
 ];
 const DECISIONS = [
+  ["Volume de bouillie","1 100 L par passage pour tout le verger, confirmé par vous le 27 décembre 2026. Les doses tirées de votre fichier Excel sont calculées sur ce volume, et le nombre de cuves aussi."],
   ["Mancozeb et pucerons, en avril","Deux passages séparés. La règle « pas d'insecticide avec un fongicide » reste sans exception."],
   ["Soufre et huile","Soufre la dernière semaine de mai. Cochenilles + huile vers le 20 juin, au plus tôt 3 semaines après. Cuivre + huile début juillet."],
   ["Huile de janvier","1 L pour 100 L, 1,5 L en version renforcée."],
@@ -993,7 +994,7 @@ function rebuild(){
   const rg = OV.verger.reglages;
   V = rg ? {ha:rg.ha, t:rg.t, nb:rg.nb, cats:rg.cats.slice()} : clone(V0);
   const cv = OV.verger.cuve;
-  CUVE = cv && cv.l > 0 ? {l:cv.l, n:cv.n > 0 ? cv.n : null} : null;
+  CUVE = cv && cv.l > 0 ? {l:cv.l, n:cv.n > 0 ? cv.n : BOUILLIE / cv.l, auto:!(cv.n > 0)} : null;
   for (const k of ["n","p","k"]) NPK[k] = NPK0[k].map((q, m) => { const v = OV.engrais["m" + m]; return v && typeof v[k] === "number" ? v[k] : q; });
   GRAN = {};
   for (const m of [0, 2]){ const v = OV.granules["g" + m]; GRAN[m] = v ? v.v.slice() : GRAN0[m].v.slice(); }
@@ -1482,7 +1483,7 @@ function feuillesExport(){
   const cue = [["Groupe","Variété","Début de cueillette","Fin de cueillette"]];
   for (const [g, vs] of CUEILLETTE) for (const v of vs) cue.push([g, v[0], v[1] === null ? "" : CUE_DEB[v[1]], v[2] === null ? "" : CUE_FIN[v[2]]]);
   const ver = [["Donnée","Valeur","Unité"], ["Superficie", V.ha, "ha"], ["Production visée", V.t, "t"], ["Arbres du programme", V.nb, "arbres"]]
-    .concat(CUVE ? [["Cuve", CUVE.l, "L"]].concat(CUVE.n ? [["Cuves pour tout le verger", CUVE.n, "cuves"]] : []) : [], [["Export du", iso(new Date()), ""], ["Doses des traitements", "pour 100 L d'eau", ""]]);
+    .concat(CUVE ? [["Cuve", CUVE.l, "L"]].concat(CUVE.n ? [["Cuves pour tout le verger", Math.round(CUVE.n * 100) / 100, "cuves"]] : []) : [], [["Export du", iso(new Date()), ""], ["Doses des traitements", "pour 100 L d'eau", ""]]);
   return [
     {nom:"Traitements", lignes:tt, larg:[10,10,12,22,14,13,8,26,10,7,16].concat(CUVE ? [12] : [], [30,40,40,34,44,14])},
     {nom:"Engrais au sol", lignes:eng, larg:[12,11,14,12,16,18,16]},
@@ -1915,13 +1916,13 @@ function cuveH(x){
   if (!CUVE || x.ha || x.lignes.every(l => l.q === null)) return "";
   const k = CUVE.l / 100;
   return `<span class="cuve" tabindex="0"${tpa(tipL("Calcul : dose pour 100 L × " + fmt(CUVE.l) + " L ÷ 100", CUVE.n ? "Tout le verger : × " + fmt(CUVE.n) + " cuves" : ""))}><b>Dans la cuve de ${fmt(CUVE.l)} L :</b> ${esc(parCuve(x, k))}`
-    + (CUVE.n ? `<br><b>Pour tout le verger (${fmt(CUVE.n)} cuves) :</b> ${esc(parCuve(x, k * CUVE.n))}` : "") + `</span>`;
+    + (CUVE.n ? `<br><b>Pour tout le verger (${CUVE.auto ? fmt(BOUILLIE) + " L" : fmt(CUVE.n) + " cuves"}) :</b> ${esc(parCuve(x, k * CUVE.n))}` : "") + `</span>`;
 }
 function cuveBar(){
   if (cuveDraft) return `<div class="cuvebar ed"><div class="fld"><label for="cv-l">Taille de la cuve, en litres</label><input class="in num" id="cv-l" inputmode="decimal" data-cv="l" value="${esc(cuveDraft.l)}"></div>`
-    + `<div class="fld"><label for="cv-n">Cuves pour tout le verger (facultatif)</label><input class="in num" id="cv-n" inputmode="decimal" data-cv="n" value="${esc(cuveDraft.n)}"></div>`
+    + `<div class="fld"><label for="cv-n">Cuves pour tout le verger (facultatif : sinon ${fmt(BOUILLIE)} L de bouillie)</label><input class="in num" id="cv-n" inputmode="decimal" data-cv="n" value="${esc(cuveDraft.n)}"></div>`
     + `<div class="acts"><button type="button" class="btn pri" data-cuve="save">Enregistrer</button><button type="button" class="btn" data-cuve="cancel">Annuler</button>${CUVE ? '<button type="button" class="lnk" data-cuve="del">Retirer la cuve</button>' : ""}</div></div>`;
-  if (CUVE) return `<div class="cuvebar"><span><b>Cuve de ${fmt(CUVE.l)} L</b>${CUVE.n ? ` · ${fmt(CUVE.n)} cuves pour tout le verger, soit ${fmt(Math.round(CUVE.l * CUVE.n / V.ha))} L d'eau par hectare` : ""}</span>${peutModifier() ? '<button type="button" class="lnk" data-cuve="open">✎ Modifier la cuve</button>' : ""}</div>`;
+  if (CUVE) return `<div class="cuvebar"><span><b>Cuve de ${fmt(CUVE.l)} L</b>${CUVE.n ? ` · ${CUVE.auto ? fmt(BOUILLIE) + " L de bouillie pour tout le verger, soit " + fmt(CUVE.n) + " cuve" + (CUVE.n >= 2 ? "s" : "") : fmt(CUVE.n) + " cuves pour tout le verger"}, soit ${fmt(Math.round(CUVE.l * CUVE.n / V.ha))} L d'eau par hectare` : ""}</span>${peutModifier() ? '<button type="button" class="lnk" data-cuve="open">✎ Modifier la cuve</button>' : ""}</div>`;
   return peutModifier() ? `<div class="cuvebar"><span class="note">Indiquez la taille de votre cuve : chaque passage affichera la quantité de produit à y mettre.</span><button type="button" class="btn" data-cuve="open">Indiquer ma cuve</button></div>` : "";
 }
 
@@ -2200,7 +2201,7 @@ function renderNext(){
       if (!(await enregistrer("faits", f.cle + "-" + v.replace(/-/g, ""), data))) return;
       faitDraft = null; tout(); toast("Noté au registre."); return;
     }
-    if (d.cuve === "open"){ cuveDraft = CUVE ? {l:fmt(CUVE.l), n:CUVE.n ? fmt(CUVE.n) : ""} : {l:"", n:""}; faitDraft = null; renderNext(); $("cv-l").focus(); return; }
+    if (d.cuve === "open"){ cuveDraft = CUVE ? {l:fmt(CUVE.l), n:CUVE.n && !CUVE.auto ? fmt(CUVE.n) : ""} : {l:"", n:""}; faitDraft = null; renderNext(); $("cv-l").focus(); return; }
     if (d.cuve === "cancel"){ cuveDraft = null; renderNext(); return; }
     if (d.cuve === "del"){ if (await enregistrer("verger", "cuve", null)){ cuveDraft = null; tout(); toast("Cuve retirée."); } return; }
     if (d.cuve === "save"){
