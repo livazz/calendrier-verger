@@ -85,16 +85,20 @@ UID:f-bore-zinc-2027-avant@calendrier-verger
 DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20270125
 DTEND;VALUE=DATE:20270126
-SUMMARY:Dans 7 jours : Bore + zinc
+SUMMARY:Dans 7 jours : Zinc + bore (produit « Zn B »)
 DESCRIPTION:À préparer : produits\, pulvérisateur\, météo de la sema
- ine.\nPériode : Février – mars · avant floraison\n• Bore : dose 
- à relever sur l'étiquette\n• zinc : dose à relever sur l'étiquette
- \nSur les clémentiniers seulement.\nIndispensable.\nhttps://livazz.gith
- ub.io/calendrier-verger/
+ ine.\nPériode : Février – mars · avant floraison\n• Zinc + bore (
+ produit « Zn B ») : 180 g pour 100 L d'eau (proposé par Claude\, à c
+ onfirmer sur l'étiquette)\nSur les clémentiniers seulement.\nÀ vérif
+ ier : Le bore a une marge étroite entre le manque et l'excès : ne pas 
+ dépasser la dose de l'étiquette (université de Floride). Le zinc pass
+ e mieux par les jeunes feuilles à mi-taille que sur le feuillage d'hive
+ r (NSW DPI\, Australie).\nIndispensable.\nhttps://livazz.github.io/calen
+ drier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Dans 7 jours : Bore + zinc
+DESCRIPTION:Dans 7 jours : Zinc + bore (produit « Zn B »)
 TRIGGER:PT7H
 END:VALARM
 END:VEVENT
@@ -119,15 +123,19 @@ UID:f-bore-zinc-2027@calendrier-verger
 DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20270201
 DTEND;VALUE=DATE:20270202
-SUMMARY:À faire : Bore + zinc
-DESCRIPTION:Période : Février – mars · avant floraison\n• Bore : d
- ose à relever sur l'étiquette\n• zinc : dose à relever sur l'étiqu
- ette\nSur les clémentiniers seulement.\nIndispensable.\nhttps://livazz.
- github.io/calendrier-verger/
+SUMMARY:À faire : Zinc + bore (produit « Zn B »)
+DESCRIPTION:Période : Février – mars · avant floraison\n• Zinc + b
+ ore (produit « Zn B ») : 180 g pour 100 L d'eau (proposé par Claude\,
+  à confirmer sur l'étiquette)\nSur les clémentiniers seulement.\nÀ v
+ érifier : Le bore a une marge étroite entre le manque et l'excès : ne
+  pas dépasser la dose de l'étiquette (université de Floride). Le zinc
+  passe mieux par les jeunes feuilles à mi-taille que sur le feuillage d
+ 'hiver (NSW DPI\, Australie).\nIndispensable.\nhttps://livazz.github.io/
+ calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:À faire : Bore + zinc
+DESCRIPTION:À faire : Zinc + bore (produit « Zn B »)
 TRIGGER:PT7H
 END:VALARM
 END:VEVENT
@@ -243,18 +251,19 @@ UID:t-pucerons-2027@calendrier-verger
 DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
-SUMMARY:Si besoin : Insecticide contre les pucerons
-DESCRIPTION:Période : Avril · après la chute des pétales\n• Insecti
- cide contre les pucerons : dose à relever sur l'étiquette\nCible : Puc
- erons\nCondition : Si le contrôle trouve des colonies sur environ un qu
- art des jeunes pousses ou plus (repère général)\, surtout sur jeunes 
- arbres et clémentiniers.\nProduit à choisir. Passage séparé du manco
- zeb\, à quelques jours d'écart.\nSelon le cas.\nhttps://livazz.github.
- io/calendrier-verger/
+SUMMARY:Si besoin : Mospilan 20 SL (acétamipride)
+DESCRIPTION:Période : Avril · après la chute des pétales\n• Mospila
+ n 20 SL (acétamipride) : 12\,5 ml pour 100 L d'eau (proposé par Claude
+ \, à confirmer sur l'étiquette)\nCible : Pucerons\nCondition : Si le c
+ ontrôle trouve des colonies sur environ un quart des jeunes pousses ou 
+ plus (repère général)\, surtout sur jeunes arbres et clémentiniers.\
+ nProduit proposé par Claude\, à confirmer. Passage séparé du mancoze
+ b\, à quelques jours d'écart.\nSelon le cas.\nhttps://livazz.github.io
+ /calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Si besoin : Insecticide contre les pucerons
+DESCRIPTION:Si besoin : Mospilan 20 SL (acétamipride)
 TRIGGER:PT7H
 END:VALARM
 END:VEVENT
@@ -263,18 +272,24 @@ UID:f-zinc-manganese-2027-avant@calendrier-verger
 DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20270403
 DTEND;VALUE=DATE:20270404
-SUMMARY:Dans 7 jours : Zinc + manganèse + acides aminés
+SUMMARY:Dans 7 jours : Zinc + manganèse (produit foliaire liquide) + aci
+ des aminés
 DESCRIPTION:À préparer : produits\, pulvérisateur\, météo de la sema
  ine.\nPériode : Début avril · vers le 10\, aux deux tiers de la pouss
- e\n• Zinc : dose à relever sur l'étiquette\n• manganèse : dose à
-  relever sur l'étiquette\n• acides aminés : dose à relever sur l'é
- tiquette\nEn sol calcaire\, le zinc et le manganèse passent mieux par l
- a feuille que par la racine.\nIndispensable.\nhttps://livazz.github.io/c
- alendrier-verger/
+ e\n• Zinc + manganèse (produit foliaire liquide) : 410 ml pour 100 L 
+ d'eau (proposé par Claude\, à confirmer sur l'étiquette)\n• acides 
+ aminés : 90 ml pour 100 L d'eau (proposé par Claude\, à confirmer sur
+  l'étiquette)\nEn sol calcaire\, le zinc et le manganèse passent mieux
+  par la feuille que par la racine.\nÀ vérifier : La dose tirée de vot
+ re Excel (410 ml) vaut trois fois celle d'un produit concentré (100 à 
+ 150 ml). Si votre produit est concentré\, elle peut brûler les jeunes 
+ feuilles : à vérifier sur l'étiquette avant tout.\nIndispensable.\nht
+ tps://livazz.github.io/calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Dans 7 jours : Zinc + manganèse + acides aminés
+DESCRIPTION:Dans 7 jours : Zinc + manganèse (produit foliaire liquide) +
+  acides aminés
 TRIGGER:PT7H
 END:VALARM
 END:VEVENT
@@ -283,17 +298,23 @@ UID:f-zinc-manganese-2027@calendrier-verger
 DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20270410
 DTEND;VALUE=DATE:20270411
-SUMMARY:À faire : Zinc + manganèse + acides aminés
+SUMMARY:À faire : Zinc + manganèse (produit foliaire liquide) + acides 
+ aminés
 DESCRIPTION:Période : Début avril · vers le 10\, aux deux tiers de la 
- pousse\n• Zinc : dose à relever sur l'étiquette\n• manganèse : do
- se à relever sur l'étiquette\n• acides aminés : dose à relever sur
-  l'étiquette\nEn sol calcaire\, le zinc et le manganèse passent mieux 
- par la feuille que par la racine.\nIndispensable.\nhttps://livazz.github
- .io/calendrier-verger/
+ pousse\n• Zinc + manganèse (produit foliaire liquide) : 410 ml pour 1
+ 00 L d'eau (proposé par Claude\, à confirmer sur l'étiquette)\n• ac
+ ides aminés : 90 ml pour 100 L d'eau (proposé par Claude\, à confirme
+ r sur l'étiquette)\nEn sol calcaire\, le zinc et le manganèse passent 
+ mieux par la feuille que par la racine.\nÀ vérifier : La dose tirée d
+ e votre Excel (410 ml) vaut trois fois celle d'un produit concentré (10
+ 0 à 150 ml). Si votre produit est concentré\, elle peut brûler les je
+ unes feuilles : à vérifier sur l'étiquette avant tout.\nIndispensable
+ .\nhttps://livazz.github.io/calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:À faire : Zinc + manganèse + acides aminés
+DESCRIPTION:À faire : Zinc + manganèse (produit foliaire liquide) + aci
+ des aminés
 TRIGGER:PT7H
 END:VALARM
 END:VEVENT
@@ -372,13 +393,14 @@ DTSTART;VALUE=DATE:20270601
 DTEND;VALUE=DATE:20270602
 SUMMARY:Si besoin : Abamectine + huile blanche
 DESCRIPTION:Période : Juin – octobre · à chaque nouvelle pousse\n•
-  Abamectine : dose à relever sur l'étiquette\n• huile blanche : dose
-  à relever sur l'étiquette\nCible : Mineuse des agrumes\nCondition : S
- ur les jeunes arbres et les greffes récentes seulement\, quand les nouv
- elles feuilles font 2 à 3 cm et que des galeries apparaissent. Pas sur 
- les arbres adultes.\nAbsente de vos données : ajout proposé. Produit 
- à confirmer sur l'étiquette. Traiter tôt le matin.\nSelon le cas.\nht
- tps://livazz.github.io/calendrier-verger/
+  Abamectine : 40 ml pour 100 L d'eau (proposé par Claude\, à confirmer
+  sur l'étiquette)\n• huile blanche : 400 ml pour 100 L d'eau (propos
+ é par Claude\, à confirmer sur l'étiquette)\nCible : Mineuse des agru
+ mes\nCondition : Sur les jeunes arbres et les greffes récentes seulemen
+ t\, quand les nouvelles feuilles font 2 à 3 cm et que des galeries appa
+ raissent. Pas sur les arbres adultes.\nAbsente de vos données : ajout p
+ roposé. Produit à confirmer sur l'étiquette. Traiter tôt le matin.\n
+ Selon le cas.\nhttps://livazz.github.io/calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -393,12 +415,16 @@ DTSTART;VALUE=DATE:20270613
 DTEND;VALUE=DATE:20270614
 SUMMARY:Dans 7 jours : Applaud ou Proximo + huile blanche
 DESCRIPTION:À préparer : produits\, pulvérisateur\, météo de la sema
- ine.\nPériode : Mi-juin · vers le 20\n• Applaud : dose à relever su
- r l'étiquette\n• Proximo : dose à relever sur l'étiquette\n• huil
- e blanche : dose à relever sur l'étiquette\nCible : Cochenilles\nPassa
- ge clé contre le pou de Californie. Au plus tôt 3 semaines après le s
- oufre. Traiter tôt le matin\, hors coup de chaleur.\nIndispensable.\nht
- tps://livazz.github.io/calendrier-verger/
+ ine.\nPériode : Mi-juin · vers le 20\n• Applaud : 150 ml pour 100 L 
+ d'eau (proposé par Claude\, à confirmer sur l'étiquette)\n• Proximo
+  : 50 ml pour 100 L d'eau (proposé par Claude\, à confirmer sur l'éti
+ quette)\n• huile blanche : 400 ml pour 100 L d'eau (proposé par Claud
+ e\, à confirmer sur l'étiquette)\nCible : Cochenilles\nPassage clé co
+ ntre le pou de Californie. Au plus tôt 3 semaines après le soufre. Tra
+ iter tôt le matin\, hors coup de chaleur.\nÀ vérifier : Le pyriproxyf
+ ène (Proximo\, Brai) est homologué en Tunisie pour une seule applicati
+ on par campagne : s'il a servi en janvier\, prendre Applaud en juin.\nIn
+ dispensable.\nhttps://livazz.github.io/calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -412,12 +438,16 @@ DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20270620
 DTEND;VALUE=DATE:20270621
 SUMMARY:À faire : Applaud ou Proximo + huile blanche
-DESCRIPTION:Période : Mi-juin · vers le 20\n• Applaud : dose à relev
- er sur l'étiquette\n• Proximo : dose à relever sur l'étiquette\n•
-  huile blanche : dose à relever sur l'étiquette\nCible : Cochenilles\n
- Passage clé contre le pou de Californie. Au plus tôt 3 semaines après
-  le soufre. Traiter tôt le matin\, hors coup de chaleur.\nIndispensable
- .\nhttps://livazz.github.io/calendrier-verger/
+DESCRIPTION:Période : Mi-juin · vers le 20\n• Applaud : 150 ml pour 1
+ 00 L d'eau (proposé par Claude\, à confirmer sur l'étiquette)\n• Pr
+ oximo : 50 ml pour 100 L d'eau (proposé par Claude\, à confirmer sur l
+ 'étiquette)\n• huile blanche : 400 ml pour 100 L d'eau (proposé par 
+ Claude\, à confirmer sur l'étiquette)\nCible : Cochenilles\nPassage cl
+ é contre le pou de Californie. Au plus tôt 3 semaines après le soufre
+ . Traiter tôt le matin\, hors coup de chaleur.\nÀ vérifier : Le pyrip
+ roxyfène (Proximo\, Brai) est homologué en Tunisie pour une seule appl
+ ication par campagne : s'il a servi en janvier\, prendre Applaud en juin
+ .\nIndispensable.\nhttps://livazz.github.io/calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -435,15 +465,17 @@ SUMMARY:Dans 7 jours : Cuivre + huile blanche\, puis Sinstar\, puis manco
 DESCRIPTION:À préparer : produits\, pulvérisateur\, météo de la sema
  ine.\nPériode : Début juillet\n• Cuivre : 200 g pour 100 L d'eau\n
  • huile blanche : 400 ml pour 100 L d'eau\n• Sinstar : dose à relev
- er sur l'étiquette\n• mancozeb (Zatest) : dose à relever sur l'étiq
- uette\nCible : Black spot\nLes trois temps se suivent à 10 jours d'inte
- rvalle. Traiter tôt le matin\, hors coup de chaleur. Menzel Bouzelfa es
- t un foyer connu de black spot : protection à maintenir.\nÀ vérifier 
- : Les références protègent le fruit dès la chute des pétales\, avec
-  un passage toutes les 3 à 4 semaines. Trois passages en un mois à par
- tir de juillet arrivent tard et serrés : répartition de mai à août 
- à discuter avec le Centre technique des agrumes.\nIndispensable.\nhttps
- ://livazz.github.io/calendrier-verger/
+ er sur l'étiquette\n• mancozeb (Zatest) : 250 g pour 100 L d'eau (pro
+ posé par Claude\, à confirmer sur l'étiquette)\nCible : Black spot\nL
+ es trois temps se suivent à 10 jours d'intervalle. Traiter tôt le mati
+ n\, hors coup de chaleur. Menzel Bouzelfa est un foyer connu de black sp
+ ot : protection à maintenir.\nÀ vérifier : Les références protègen
+ t le fruit dès la chute des pétales\, avec un passage toutes les 3 à 
+ 4 semaines. Trois passages en un mois à partir de juillet arrivent tard
+  et serrés : répartition de mai à août à discuter avec le Centre te
+ chnique des agrumes. Sinstar n'a pas d'usage homologué sur agrumes en T
+ unisie : je n'ai pas trouvé de dose vérifiable\, sa case reste à sais
+ ir.\nIndispensable.\nhttps://livazz.github.io/calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -478,15 +510,17 @@ SUMMARY:À faire : Cuivre + huile blanche\, puis Sinstar\, puis mancozeb
  (Zatest)
 DESCRIPTION:Période : Début juillet\n• Cuivre : 200 g pour 100 L d'ea
  u\n• huile blanche : 400 ml pour 100 L d'eau\n• Sinstar : dose à re
- lever sur l'étiquette\n• mancozeb (Zatest) : dose à relever sur l'é
- tiquette\nCible : Black spot\nLes trois temps se suivent à 10 jours d'i
- ntervalle. Traiter tôt le matin\, hors coup de chaleur. Menzel Bouzelfa
-  est un foyer connu de black spot : protection à maintenir.\nÀ vérifi
- er : Les références protègent le fruit dès la chute des pétales\, a
- vec un passage toutes les 3 à 4 semaines. Trois passages en un mois à 
- partir de juillet arrivent tard et serrés : répartition de mai à aoû
- t à discuter avec le Centre technique des agrumes.\nIndispensable.\nhtt
- ps://livazz.github.io/calendrier-verger/
+ lever sur l'étiquette\n• mancozeb (Zatest) : 250 g pour 100 L d'eau (
+ proposé par Claude\, à confirmer sur l'étiquette)\nCible : Black spot
+ \nLes trois temps se suivent à 10 jours d'intervalle. Traiter tôt le m
+ atin\, hors coup de chaleur. Menzel Bouzelfa est un foyer connu de black
+  spot : protection à maintenir.\nÀ vérifier : Les références protè
+ gent le fruit dès la chute des pétales\, avec un passage toutes les 3 
+ à 4 semaines. Trois passages en un mois à partir de juillet arrivent t
+ ard et serrés : répartition de mai à août à discuter avec le Centre
+  technique des agrumes. Sinstar n'a pas d'usage homologué sur agrumes e
+ n Tunisie : je n'ai pas trouvé de dose vérifiable\, sa case reste à s
+ aisir.\nIndispensable.\nhttps://livazz.github.io/calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -501,11 +535,12 @@ DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20270701
 DTEND;VALUE=DATE:20270702
 SUMMARY:Si besoin : Closer ou Movento
-DESCRIPTION:Période : Juillet\n• Closer : dose à relever sur l'étiqu
- ette\n• Movento : dose à relever sur l'étiquette\nCible : Cochenille
- s\nCondition : Si le contrôle de juillet trouve encore des cochenilles 
- vivantes après le passage de juin.\nSelon le cas.\nhttps://livazz.githu
- b.io/calendrier-verger/
+DESCRIPTION:Période : Juillet\n• Closer : 20 ml pour 100 L d'eau (prop
+ osé par Claude\, à confirmer sur l'étiquette)\n• Movento : 120 ml p
+ our 100 L d'eau (proposé par Claude\, à confirmer sur l'étiquette)\nC
+ ible : Cochenilles\nCondition : Si le contrôle de juillet trouve encore
+  des cochenilles vivantes après le passage de juin.\nSelon le cas.\nhtt
+ ps://livazz.github.io/calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -536,10 +571,14 @@ DTSTART;VALUE=DATE:20270801
 DTEND;VALUE=DATE:20270802
 SUMMARY:Si besoin : Pyrical ou Zatest
 DESCRIPTION:Période : Août\n• Pyrical : dose à relever sur l'étique
- tte\n• Zatest : dose à relever sur l'étiquette\nCible : Black spot\n
- Condition : Si des taches de black spot ont déjà été vues dans le ve
- rger\, ou s'il pleut en fin d'été.\nSelon le cas.\nhttps://livazz.gith
- ub.io/calendrier-verger/
+ tte\n• Zatest : 250 g pour 100 L d'eau (proposé par Claude\, à confi
+ rmer sur l'étiquette)\nCible : Black spot\nCondition : Si des taches de
+  black spot ont déjà été vues dans le verger\, ou s'il pleut en fin 
+ d'été.\nÀ vérifier : Pyrical est un insecticide (chlorpyrifos-éthyl
+ )\, sans action sur le black spot et sans usage homologué sur agrumes e
+ n Tunisie \; interdit dans l'Union européenne depuis 2020. Je ne propos
+ e pas de dose : dans cette fiche\, seul le Zatest agit contre le black s
+ pot.\nSelon le cas.\nhttps://livazz.github.io/calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -568,21 +607,21 @@ UID:t-ceratite-2027@calendrier-verger
 DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
-SUMMARY:Si besoin : Appât au spinosad
+SUMMARY:Si besoin : Appât au spinosad (Spintor)
 DESCRIPTION:Période : Septembre – décembre · de la coloration à la 
- récolte\n• Appât au spinosad : dose à relever sur l'étiquette\nCib
- le : Mouche des fruits (cératite)\nCondition : Si le piège de surveill
- ance prend 0\,5 à 3 mâles par jour ou plus (repère des essais tunisie
- ns)\, sur les variétés dont les fruits changent de couleur.\nAbsente d
- e vos données : ajout proposé. En taches au centre de l'arbre\, un ran
- g sur trois\, et non sur tout le feuillage : les essais tunisiens emploi
- ent 1 L de produit par hectare. Produit\, dose et délai avant récolte 
- à confirmer sur l'étiquette.\nSelon le cas.\nhttps://livazz.github.io/
- calendrier-verger/
+ récolte\n• Appât au spinosad (Spintor) : 1 L par hectare (proposé p
+ ar Claude\, à confirmer sur l'étiquette)\nCible : Mouche des fruits (c
+ ératite)\nCondition : Si le piège de surveillance prend 0\,5 à 3 mâl
+ es par jour ou plus (repère des essais tunisiens)\, sur les variétés 
+ dont les fruits changent de couleur.\nAbsente de vos données : ajout pr
+ oposé. En taches au centre de l'arbre\, un rang sur trois\, et non sur 
+ tout le feuillage : les essais tunisiens emploient 1 L de produit par he
+ ctare. Produit\, dose et délai avant récolte à confirmer sur l'étiqu
+ ette.\nSelon le cas.\nhttps://livazz.github.io/calendrier-verger/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Si besoin : Appât au spinosad
+DESCRIPTION:Si besoin : Appât au spinosad (Spintor)
 TRIGGER:PT7H
 END:VALARM
 END:VEVENT
