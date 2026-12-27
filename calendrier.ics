@@ -1,0 +1,615 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Calendrier du verger//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Verger d'agrumes
+X-WR-CALDESC:Traitements\, apports foliaires et engrais du verger. Fabriq
+ ué par la page du calendrier.
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:engrais-2026-12@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20261202
+SUMMARY:Engrais de décembre : azote 20 · phosphore 17\,5 · potasse 45 
+ kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais de décembre : azote 20 · phosphore 17\,5 · potasse
+  45 kg
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-cuivre-janvier-2027-avant@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20261226
+SUMMARY:Dans 7 jours : Cuivre + huile blanche
+DESCRIPTION:À préparer : produits\, pulvérisateur\, météo de la sema
+ ine.\nPériode : Janvier\n• Cuivre : 500 g pour 100 L d'eau\n• huile
+  blanche : 1 L pour 100 L d'eau\nCible : Anthracnose (dessèchement des 
+ rameaux)\, cochenilles\, pou de Californie\nDélai avant récolte à vé
+ rifier pour les variétés en cours de cueillette.\nIndispensable.\nhttp
+ s://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Dans 7 jours : Cuivre + huile blanche
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-1@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Engrais de janvier : azote 32\,5 · phosphore 0 · potasse 0 kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nGranulés au pied des arbres ce mois-ci : le détail p
+ ar catégorie d'arbres est sur la page\, onglet Fertilisation.\nhttps://
+ livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais de janvier : azote 32\,5 · phosphore 0 · potasse 0 
+ kg
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-cuivre-janvier-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:À faire : Cuivre + huile blanche
+DESCRIPTION:Période : Janvier\n• Cuivre : 500 g pour 100 L d'eau\n• 
+ huile blanche : 1 L pour 100 L d'eau\nCible : Anthracnose (dessèchement
+  des rameaux)\, cochenilles\, pou de Californie\nDélai avant récolte 
+ à vérifier pour les variétés en cours de cueillette.\nIndispensable.
+ \nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:À faire : Cuivre + huile blanche
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:f-bore-zinc-2027-avant@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:Dans 7 jours : Bore + zinc
+DESCRIPTION:À préparer : produits\, pulvérisateur\, météo de la sema
+ ine.\nPériode : Février – mars · avant floraison\n• Bore : dose 
+ à relever sur l'étiquette\n• zinc : dose à relever sur l'étiquette
+ \nSur les clémentiniers seulement.\nIndispensable.\nhttps://livazz.gith
+ ub.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Dans 7 jours : Bore + zinc
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-2@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Engrais de février : azote 130 · phosphore 15 · potasse 60 kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais de février : azote 130 · phosphore 15 · potasse 60
+  kg
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:f-bore-zinc-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:À faire : Bore + zinc
+DESCRIPTION:Période : Février – mars · avant floraison\n• Bore : d
+ ose à relever sur l'étiquette\n• zinc : dose à relever sur l'étiqu
+ ette\nSur les clémentiniers seulement.\nIndispensable.\nhttps://livazz.
+ github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:À faire : Bore + zinc
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-mancozebe-avant-floraison-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:Si besoin : Mancozeb
+DESCRIPTION:Période : Fin février – mars · jusqu'à début mars\n•
+  Mancozeb : 250 g pour 100 L d'eau\nCible : Anthracnose\nCondition : Si 
+ la fin d'hiver est pluvieuse\, ou si l'anthracnose a marqué le verger l
+ 'an dernier. En année sèche\, le cuivre de janvier peut suffire.\nSelo
+ n le cas.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Si besoin : Mancozeb
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-3@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Engrais de mars : azote 130 · phosphore 15 · potasse 60 kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nGranulés au pied des arbres ce mois-ci : le détail p
+ ar catégorie d'arbres est sur la page\, onglet Fertilisation.\nhttps://
+ livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais de mars : azote 130 · phosphore 15 · potasse 60 kg
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-mancozebe-chute-petales-2027-avant@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270325
+DTEND;VALUE=DATE:20270326
+SUMMARY:Dans 7 jours : Mancozeb
+DESCRIPTION:À préparer : produits\, pulvérisateur\, météo de la sema
+ ine.\nPériode : Avril · après la chute des pétales\n• Mancozeb : 2
+ 50 g pour 100 L d'eau\nCible : Anthracnose et black spot\nÀ Menzel Bouz
+ elfa\, zone de black spot\, c'est aussi la première protection du jeune
+  fruit : il reste sensible 4 à 6 mois après la chute des pétales.\nIn
+ dispensable.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Dans 7 jours : Mancozeb
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-4@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Engrais d'avril : azote 130 · phosphore 15 · potasse 90 kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais d'avril : azote 130 · phosphore 15 · potasse 90 kg
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-gibberelline-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Si besoin : Acide gibbérellique (matière active)
+DESCRIPTION:Période : Avril · à la chute des pétales\n• Acide gibb
+ érellique (matière active) : 2\,5 g pour 100 L d'eau\nCible : Nouaison
+ \nCondition : Sur les clémentiniers\, où la nouaison est la plus fragi
+ le.\nSoit 25 mg/L. Plage notée : 15 à 25 mg/L.\nÀ vérifier : 25 mg/L
+  est une dose haute. Les essais sur clémentinier que j'ai trouvés util
+ isent 10 mg/L. À confirmer sur l'étiquette.\nSelon le cas.\nhttps://li
+ vazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Si besoin : Acide gibbérellique (matière active)
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-mancozebe-chute-petales-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:À faire : Mancozeb
+DESCRIPTION:Période : Avril · après la chute des pétales\n• Mancoze
+ b : 250 g pour 100 L d'eau\nCible : Anthracnose et black spot\nÀ Menzel
+  Bouzelfa\, zone de black spot\, c'est aussi la première protection du 
+ jeune fruit : il reste sensible 4 à 6 mois après la chute des pétales
+ .\nIndispensable.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:À faire : Mancozeb
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-pucerons-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Si besoin : Insecticide contre les pucerons
+DESCRIPTION:Période : Avril · après la chute des pétales\n• Insecti
+ cide contre les pucerons : dose à relever sur l'étiquette\nCible : Puc
+ erons\nCondition : Si le contrôle trouve des colonies sur environ un qu
+ art des jeunes pousses ou plus (repère général)\, surtout sur jeunes 
+ arbres et clémentiniers.\nProduit à choisir. Passage séparé du manco
+ zeb\, à quelques jours d'écart.\nSelon le cas.\nhttps://livazz.github.
+ io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Si besoin : Insecticide contre les pucerons
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:f-zinc-manganese-2027-avant@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270403
+DTEND;VALUE=DATE:20270404
+SUMMARY:Dans 7 jours : Zinc + manganèse + acides aminés
+DESCRIPTION:À préparer : produits\, pulvérisateur\, météo de la sema
+ ine.\nPériode : Début avril · vers le 10\, aux deux tiers de la pouss
+ e\n• Zinc : dose à relever sur l'étiquette\n• manganèse : dose à
+  relever sur l'étiquette\n• acides aminés : dose à relever sur l'é
+ tiquette\nEn sol calcaire\, le zinc et le manganèse passent mieux par l
+ a feuille que par la racine.\nIndispensable.\nhttps://livazz.github.io/c
+ alendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Dans 7 jours : Zinc + manganèse + acides aminés
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:f-zinc-manganese-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:À faire : Zinc + manganèse + acides aminés
+DESCRIPTION:Période : Début avril · vers le 10\, aux deux tiers de la 
+ pousse\n• Zinc : dose à relever sur l'étiquette\n• manganèse : do
+ se à relever sur l'étiquette\n• acides aminés : dose à relever sur
+  l'étiquette\nEn sol calcaire\, le zinc et le manganèse passent mieux 
+ par la feuille que par la racine.\nIndispensable.\nhttps://livazz.github
+ .io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:À faire : Zinc + manganèse + acides aminés
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-abamectine-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270422
+DTEND;VALUE=DATE:20270423
+SUMMARY:Si besoin : Abamectine
+DESCRIPTION:Période : Fin avril – mai · jusqu'à début mai\n• Abam
+ ectine : 40 ml pour 100 L d'eau\nCible : Acariens\nCondition : Si le con
+ trôle trouve des acariens sous les feuilles.\nÀ vérifier : Votre prog
+ ramme le prévoit en préventif. Sans acariens constatés\, ce passage n
+ 'est pas conseillé : il détruit les auxiliaires et favorise les résis
+ tances.\nSelon le cas.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Si besoin : Abamectine
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-5@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:Engrais de mai : azote 97\,5 · phosphore 15 · potasse 90 kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais de mai : azote 97\,5 · phosphore 15 · potasse 90 kg
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-soufre-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270525
+DTEND;VALUE=DATE:20270526
+SUMMARY:Si besoin : Soufre mouillable
+DESCRIPTION:Période : Fin mai · dernière semaine\n• Soufre mouillabl
+ e : 400 g pour 100 L d'eau\nCible : Acariens\nCondition : Si des acarien
+ s sont présents et si moins de 30 °C sont annoncés pour le jour du tr
+ aitement et les jours suivants. Sinon\, ne pas le faire.\nSeul dans la c
+ uve.\nSelon le cas.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Si besoin : Soufre mouillable
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-6@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:Engrais de juin : azote 65 · phosphore 10\,4 · potasse 60 kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais de juin : azote 65 · phosphore 10\,4 · potasse 60 k
+ g
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-mineuse-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:Si besoin : Abamectine + huile blanche
+DESCRIPTION:Période : Juin – octobre · à chaque nouvelle pousse\n•
+  Abamectine : dose à relever sur l'étiquette\n• huile blanche : dose
+  à relever sur l'étiquette\nCible : Mineuse des agrumes\nCondition : S
+ ur les jeunes arbres et les greffes récentes seulement\, quand les nouv
+ elles feuilles font 2 à 3 cm et que des galeries apparaissent. Pas sur 
+ les arbres adultes.\nAbsente de vos données : ajout proposé. Produit 
+ à confirmer sur l'étiquette. Traiter tôt le matin.\nSelon le cas.\nht
+ tps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Si besoin : Abamectine + huile blanche
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-cochenilles-juin-2027-avant@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270613
+DTEND;VALUE=DATE:20270614
+SUMMARY:Dans 7 jours : Applaud ou Proximo + huile blanche
+DESCRIPTION:À préparer : produits\, pulvérisateur\, météo de la sema
+ ine.\nPériode : Mi-juin · vers le 20\n• Applaud : dose à relever su
+ r l'étiquette\n• Proximo : dose à relever sur l'étiquette\n• huil
+ e blanche : dose à relever sur l'étiquette\nCible : Cochenilles\nPassa
+ ge clé contre le pou de Californie. Au plus tôt 3 semaines après le s
+ oufre. Traiter tôt le matin\, hors coup de chaleur.\nIndispensable.\nht
+ tps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Dans 7 jours : Applaud ou Proximo + huile blanche
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-cochenilles-juin-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270620
+DTEND;VALUE=DATE:20270621
+SUMMARY:À faire : Applaud ou Proximo + huile blanche
+DESCRIPTION:Période : Mi-juin · vers le 20\n• Applaud : dose à relev
+ er sur l'étiquette\n• Proximo : dose à relever sur l'étiquette\n•
+  huile blanche : dose à relever sur l'étiquette\nCible : Cochenilles\n
+ Passage clé contre le pou de Californie. Au plus tôt 3 semaines après
+  le soufre. Traiter tôt le matin\, hors coup de chaleur.\nIndispensable
+ .\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:À faire : Applaud ou Proximo + huile blanche
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-blackspot-juillet-2027-avant@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270624
+DTEND;VALUE=DATE:20270625
+SUMMARY:Dans 7 jours : Cuivre + huile blanche\, puis Sinstar\, puis manco
+ zeb (Zatest)
+DESCRIPTION:À préparer : produits\, pulvérisateur\, météo de la sema
+ ine.\nPériode : Début juillet\n• Cuivre : 200 g pour 100 L d'eau\n
+ • huile blanche : 400 ml pour 100 L d'eau\n• Sinstar : dose à relev
+ er sur l'étiquette\n• mancozeb (Zatest) : dose à relever sur l'étiq
+ uette\nCible : Black spot\nLes trois temps se suivent à 10 jours d'inte
+ rvalle. Traiter tôt le matin\, hors coup de chaleur. Menzel Bouzelfa es
+ t un foyer connu de black spot : protection à maintenir.\nÀ vérifier 
+ : Les références protègent le fruit dès la chute des pétales\, avec
+  un passage toutes les 3 à 4 semaines. Trois passages en un mois à par
+ tir de juillet arrivent tard et serrés : répartition de mai à août 
+ à discuter avec le Centre technique des agrumes.\nIndispensable.\nhttps
+ ://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Dans 7 jours : Cuivre + huile blanche\, puis Sinstar\, puis m
+ ancozeb (Zatest)
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-7@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:Engrais de juillet : azote 32\,5 · phosphore 4\,5 · potasse 120
+  kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais de juillet : azote 32\,5 · phosphore 4\,5 · potasse
+  120 kg
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-blackspot-juillet-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:À faire : Cuivre + huile blanche\, puis Sinstar\, puis mancozeb 
+ (Zatest)
+DESCRIPTION:Période : Début juillet\n• Cuivre : 200 g pour 100 L d'ea
+ u\n• huile blanche : 400 ml pour 100 L d'eau\n• Sinstar : dose à re
+ lever sur l'étiquette\n• mancozeb (Zatest) : dose à relever sur l'é
+ tiquette\nCible : Black spot\nLes trois temps se suivent à 10 jours d'i
+ ntervalle. Traiter tôt le matin\, hors coup de chaleur. Menzel Bouzelfa
+  est un foyer connu de black spot : protection à maintenir.\nÀ vérifi
+ er : Les références protègent le fruit dès la chute des pétales\, a
+ vec un passage toutes les 3 à 4 semaines. Trois passages en un mois à 
+ partir de juillet arrivent tard et serrés : répartition de mai à aoû
+ t à discuter avec le Centre technique des agrumes.\nIndispensable.\nhtt
+ ps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:À faire : Cuivre + huile blanche\, puis Sinstar\, puis manco
+ zeb (Zatest)
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-cochenilles-juillet-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:Si besoin : Closer ou Movento
+DESCRIPTION:Période : Juillet\n• Closer : dose à relever sur l'étiqu
+ ette\n• Movento : dose à relever sur l'étiquette\nCible : Cochenille
+ s\nCondition : Si le contrôle de juillet trouve encore des cochenilles 
+ vivantes après le passage de juin.\nSelon le cas.\nhttps://livazz.githu
+ b.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Si besoin : Closer ou Movento
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-8@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270801
+DTEND;VALUE=DATE:20270802
+SUMMARY:Engrais d'août : azote 32\,5 · phosphore 4\,5 · potasse 90 kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais d'août : azote 32\,5 · phosphore 4\,5 · potasse 90
+  kg
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:t-blackspot-aout-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270801
+DTEND;VALUE=DATE:20270802
+SUMMARY:Si besoin : Pyrical ou Zatest
+DESCRIPTION:Période : Août\n• Pyrical : dose à relever sur l'étique
+ tte\n• Zatest : dose à relever sur l'étiquette\nCible : Black spot\n
+ Condition : Si des taches de black spot ont déjà été vues dans le ve
+ rger\, ou s'il pleut en fin d'été.\nSelon le cas.\nhttps://livazz.gith
+ ub.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Si besoin : Pyrical ou Zatest
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-9@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Engrais de septembre : azote 0 · phosphore 7\,5 · potasse 30 kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais de septembre : azote 0 · phosphore 7\,5 · potasse 3
+ 0 kg
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-10@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20271001
+DTEND;VALUE=DATE:20271002
+SUMMARY:Engrais d'octobre : azote 0 · phosphore 10\,4 · potasse 0 kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais d'octobre : azote 0 · phosphore 10\,4 · potasse 0 k
+ g
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-11@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20271101
+DTEND;VALUE=DATE:20271102
+SUMMARY:Engrais de novembre : azote 0 · phosphore 10\,4 · potasse 0 kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais de novembre : azote 0 · phosphore 10\,4 · potasse 0
+  kg
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrais-2027-12@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20271201
+DTEND;VALUE=DATE:20271202
+SUMMARY:Engrais de décembre : azote 20 · phosphore 17\,5 · potasse 45 
+ kg
+DESCRIPTION:Quantités pour 1\,5 hectare\, environ 360 arbres et 30 tonne
+ s de production.\nhttps://livazz.github.io/calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Engrais de décembre : azote 20 · phosphore 17\,5 · potasse
+  45 kg
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
