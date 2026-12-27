@@ -709,28 +709,35 @@ const PASSES0 = [
    si:"Si le contrôle de juillet trouve encore des cochenilles vivantes après le passage de juin."},
   {id:"t-blackspot-aout", src:"votre note mensuelle", type:"t", p:"cond", a:7, b:7, j:"t", txt:"", stade:"Grossissement",
    lignes:[L("Pyrical",null,"ml"), L("Zatest",null,"g","ou")], cible:"Black spot",
-   si:"Si des taches de black spot ont déjà été vues dans le verger, ou s'il pleut en fin d'été."}
+   si:"Si des taches de black spot ont déjà été vues dans le verger, ou s'il pleut en fin d'été."},
+  {id:"t-ceratite", src:"ajout proposé, absent de vos données (essais de l'INAT dans le Cap Bon, 2008 – 2012)", type:"t", p:"cond", a:8, b:11, j:"t", txt:"de la coloration à la récolte", stade:"Coloration et maturité",
+   lignes:[L("Appât au spinosad",null,"ml")], cible:"Mouche des fruits (cératite)",
+   note:"Absente de vos données : ajout proposé. En taches au centre de l'arbre, un rang sur trois, et non sur tout le feuillage : les essais tunisiens emploient 1 L de produit par hectare. Produit, dose et délai avant récolte à confirmer sur l'étiquette.",
+   si:"Si le piège de surveillance prend 0,5 à 3 mâles par jour ou plus (repère des essais tunisiens), sur les variétés dont les fruits changent de couleur."}
 ];
 
 const CONTROLES = [
-  {m:[10,11,0,1,2], quand:"Novembre – mars, à la cueillette et à la taille", quoi:"Cochenilles, pou de Californie, anthracnose",
+  {id:"c-hiver", m:[10,11,0,1,2], quand:"Novembre – mars, à la cueillette et à la taille", quoi:"Cochenilles, pou de Californie, anthracnose",
    comment:"Examiner les fruits récoltés et les rameaux ; repérer le bois sec.",
    positif:"Version renforcée du traitement de janvier. Couper et brûler le bois sec."},
-  {m:[2,3,4], quand:"Mars – mai, pousse de printemps", quoi:"Pucerons ; anthracnose après les pluies",
+  {id:"c-printemps", m:[2,3,4], quand:"Mars – mai, pousse de printemps", quoi:"Pucerons ; anthracnose après les pluies",
    comment:"Inspecter chaque semaine les jeunes pousses de 20 à 30 arbres.",
    positif:"Pucerons : insecticide après la chute des pétales. Anthracnose : voir sa fiche."},
-  {m:[3,4,5], quand:"De la chute des pétales à juin", quoi:"Cochenilles, pou de Californie (premières larves mobiles), acariens",
+  {id:"c-nouaison", m:[3,4,5], quand:"De la chute des pétales à juin", quoi:"Cochenilles, pou de Californie (premières larves mobiles), acariens",
    comment:"Tous les 15 jours : soulever le calice des jeunes fruits ; regarder le dessous des feuilles à la loupe ×10.",
    positif:"Cochenilles : Applaud ou Proximo + huile blanche. Acariens : abamectine 60 ml pour 100 L."},
-  {m:[6,7,8], quand:"Juillet – septembre", quoi:"Acariens, cochenilles, black spot",
+  {id:"c-ete", m:[6,7,8], quand:"Juillet – septembre", quoi:"Acariens, cochenilles, black spot",
    comment:"Même contrôle tous les 15 jours ; examiner les fruits.",
    positif:"Acariens : abamectine 60 ml pour 100 L, ou spirodiclofène. Cochenilles : Closer ou Movento."},
-  {m:[5,6,7,8,9], quand:"Juin – octobre, à chaque nouvelle pousse", quoi:"Mineuse des agrumes, sur les jeunes arbres",
+  {id:"c-mineuse", m:[5,6,7,8,9], quand:"Juin – octobre, à chaque nouvelle pousse", quoi:"Mineuse des agrumes, sur les jeunes arbres",
    comment:"Regarder les jeunes feuilles de moins de 3 cm : galeries argentées en serpentin, feuilles qui se gaufrent et s'enroulent.",
    positif:"Jeunes arbres et greffes récentes : abamectine + huile blanche à faible dose, tôt le matin. Arbres adultes : ne pas traiter."},
-  {m:[9,10], quand:"Octobre – novembre", quoi:"Black spot et cochenilles sur fruits ; anthracnose après les premières pluies",
+  {id:"c-automne", m:[9,10], quand:"Octobre – novembre", quoi:"Black spot et cochenilles sur fruits ; anthracnose après les premières pluies",
    comment:"Examiner les fruits avant la cueillette.",
-   positif:"Noter les parcelles touchées pour le traitement de janvier."}
+   positif:"Noter les parcelles touchées pour le traitement de janvier."},
+  {id:"c-ceratite", m:[7,8,9,10,11,0], quand:"Mi-août – janvier, de la coloration à la récolte", quoi:"Mouche des fruits (cératite)",
+   comment:"Poser les pièges à la mi-août, avant la coloration : environ 40 pièges à appât alimentaire par hectare, côté sud-est, à 2 m de haut. Relever un piège chaque semaine. Ramasser et détruire les fruits tombés deux fois par semaine.",
+   positif:"À partir de 0,5 à 3 mâles par piège et par jour : appât au spinosad en taches, un rang sur trois. Repères des essais tunisiens du Cap Bon, à confirmer avec le Centre technique des agrumes."}
 ];
 
 const NPK0 = {
@@ -779,7 +786,11 @@ const RAVAGEURS = [
   {nom:"Mineuse des agrumes", type:"Ravageur", m:[5,6,7,8,9], cle:["mineuse"],
    signes:"Sur les jeunes feuilles : galeries argentées en serpentin, avec un fin trait sombre au milieu. Les feuilles se gaufrent et s'enroulent. Les pousses d'été et d'automne sont les plus touchées ; celle de printemps y échappe le plus souvent.",
    prev:"Éviter ce qui provoque des pousses tendres en été : excès d'azote, taille tardive, arrosage irrégulier. Laisser en place les feuilles minées.",
-   cur:"Jeunes arbres et greffes récentes seulement, à renouveler à la pousse suivante. Arbres adultes : pas de traitement, la récolte n'en souffre pas."}
+   cur:"Jeunes arbres et greffes récentes seulement, à renouveler à la pousse suivante. Arbres adultes : pas de traitement, la récolte n'en souffre pas."},
+  {nom:"Mouche des fruits (cératite)", type:"Ravageur", m:[7,8,9,10,11,0], cle:["cératite"],
+   signes:"Sur le fruit qui se colore : piqûre de ponte entourée d'une tache décolorée, puis brune et molle. Asticots blancs dans la pulpe. Fruits qui pourrissent et tombent avant la récolte.",
+   prev:"Piégeage de masse dès la mi-août, avant la coloration. Ramasser et détruire les fruits tombés deux fois par semaine.",
+   cur:"Appât au spinosad en taches, seulement quand le piège de surveillance dépasse le seuil."}
 ];
 
 /* Cueillette : 16 créneaux, d'octobre à mai, comme dans la feuille Excel.
@@ -1123,6 +1134,7 @@ function nettoyer0(col, v){
     const o = {p:v.p.slice(0, 80), an:v.an, d:v.d, quoi:texte(v.quoi, 300)};
     if (typeof v.cible === "string" && v.cible) o.cible = v.cible.slice(0, 200);
     if (nombre(v.cuve) > 0) o.cuve = v.cuve;
+    if (v.r === 1) o.r = 1;   /* contrôle : présence constatée */
     return o;
   }
   if (col === "verger"){
@@ -1866,7 +1878,13 @@ function renderNext(){
   const its = aFaire(), cts = CONTROLES.filter(c => c.m.includes(t0.getMonth()));
   if (!METEO.etat && etat !== "charge" && !(self.claude && self.claude.use)) chargerMeteo();
   let h = `<div class="hd"><h2>À faire maintenant</h2><span class="note">Du ${dateTxt(t0)} au ${dateTxt(t1)}, et ce qui est en cours</span></div>` + meteoH();
-  const lignes = its.map(afLigne).concat(cts.map(c => `<li><span class="qd">Ce mois-ci<small>contrôle au verger</small></span><span><span class="quoi">${c.quoi}</span><span class="dt">${c.comment}</span></span><div class="acts"><button type="button" class="btn" data-voir="${t0.getMonth()}">Voir ${bas(t0.getMonth())}</button></div></li>`));
+  const anMois = t0.getFullYear() * 100 + t0.getMonth() + 1;
+  const lignes = its.map(afLigne).concat(cts.map(c => {
+    const fs = faitsDe(c.id, anMois), d = fs[0];
+    return `<li><span class="qd">${d ? `<span class="pill ${d.r ? "warn" : "ok"}">${d.r ? "Présence" : "✓ Rien vu"}</span><small>le ${isoTxt(d.d)}</small>` : "Ce mois-ci<small>contrôle au verger</small>"}</span>`
+      + `<span><span class="quoi">${c.quoi}</span><span class="dt">${c.comment}</span>${d && d.r ? `<span class="dt"><b>Présence constatée :</b> ${c.positif}</span>` : ""}</span>`
+      + `<div class="acts">` + (peutModifier() ? `<button type="button" class="btn" data-ctl="${c.id}|0">Rien vu</button><button type="button" class="btn" data-ctl="${c.id}|1">Présence</button>` : `<button type="button" class="btn" data-voir="${t0.getMonth()}">Voir ${bas(t0.getMonth())}</button>`) + `</div></li>`;
+  }));
   h += lignes.length ? `<ul class="af">${lignes.join("")}</ul>` : `<p class="empty">Rien à faire dans les trois semaines à venir.</p>`;
   if (!its.some(o => o.x)){
     let best = null;
@@ -1891,6 +1909,13 @@ function renderNext(){
     if (d.voir !== undefined){ select(+d.voir); $("month").scrollIntoView({behavior:"smooth", block:"start"}); return; }
     if (d.fait){ const [cle, an] = d.fait.split("|"); faitDraft = {cle, an:+an, d:iso(jour0())}; cuveDraft = null; renderNext(); if ($("fd")) $("fd").focus(); return; }
     if (d.faitNon){ faitDraft = null; renderNext(); return; }
+    if (d.ctl){
+      const [id, r] = d.ctl.split("|"), c = CONTROLES.find(o => o.id === id), j = jour0(); if (!c) return;
+      const data = {p:id, an:j.getFullYear() * 100 + j.getMonth() + 1, d:iso(j), quoi:("Contrôle : " + c.quoi + (r === "1" ? " : présence constatée" : " : rien vu")).slice(0, 300)};
+      if (r === "1") data.r = 1;
+      if (!(await enregistrer("faits", id + "-" + iso(j).replace(/-/g, ""), data))) return;
+      tout(); toast(r === "1" ? "Présence notée au registre : voyez la conduite à tenir." : "Contrôle noté au registre."); return;
+    }
     if (d.faitOk){
       const f = faitDraft; if (!f) return;
       const v = f.d, it = aFaire().find(o => o.cle === f.cle && o.an === f.an);
