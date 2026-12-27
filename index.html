@@ -1292,9 +1292,18 @@ function fabriquerICS(){
   l.push("END:VCALENDAR");
   return l.map(icsPli).join("\r\n") + "\r\n";
 }
-function telechargerICS(){
+async function telechargerICS(){
+  const txt = fabriquerICS();
+  if (self.claude && self.claude.use){   /* dans Claude, c'est l'application qui remet le fichier, après votre accord */
+    try {
+      const dl = await self.claude.use("downloads");
+      if (!dl){ toast("Le téléchargement n'est pas disponible ici."); return; }
+      await dl.save({filename:"verger.ics", data:txt});
+    } catch (e){ if (!e || e.code !== "declined") toast("Fichier non remis" + (e && e.code ? " (" + e.code + ")" : "") + "."); }
+    return;
+  }
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([fabriquerICS()], {type:"text/calendar;charset=utf-8"}));
+  a.href = URL.createObjectURL(new Blob([txt], {type:"text/calendar;charset=utf-8"}));
   a.download = "verger.ics";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
