@@ -406,13 +406,9 @@ button [data-tip],.seg[data-tip],.grp [data-tip]{cursor:pointer}
 .tip{border-bottom:1px dotted currentColor}
 /* Valeur modifiable sur place : crayon au survol, case de saisie au clic */
 body.peut [data-ed]{position:relative;cursor:pointer}
-body.peut [data-ed]::after{content:"✎";position:absolute;right:-.95em;bottom:-1.05em;z-index:2;width:1.55em;height:1.55em;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--surface);font:400 .72rem/1 var(--body);opacity:0;pointer-events:none;transition:opacity .12s}
-body.peut td[data-ed]::after{right:auto;left:3px;bottom:auto;top:50%;margin-top:-.78em}
-body.peut .vg > div[data-ed]::after,body.peut .npk > div[data-ed]::after{right:6px;top:6px;bottom:auto}
 body.peut [data-ed]:hover,body.peut [data-ed].arme{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-body.peut [data-ed]:hover::after,body.peut [data-ed]:focus-visible::after,body.peut [data-ed].arme::after{opacity:1}
+#tipbox .tiped{display:block;font-weight:700;margin-bottom:3px}
 body [data-ed].enedit{outline:0;border-bottom-color:transparent;cursor:auto}
-body [data-ed].enedit::after{display:none}
 .edin{font:inherit;font-size:max(1em,16px);color:var(--ink);background:var(--surface);border:2px solid var(--accent);border-radius:5px;padding:0 4px;min-width:3ch;text-align:right;box-sizing:content-box}
 .edin:disabled{opacity:.6}
 .edu{white-space:pre}
@@ -953,6 +949,11 @@ function initTips(){
   const box = $("tipbox"); let cur = null;
   const show = el => {
     cur = el; box.textContent = el.dataset.tip; box.hidden = false;
+    if (el.dataset.ed && peutModifier()){   /* valeur modifiable : le crayon et le geste à faire, en tête de l'infobulle */
+      const b = document.createElement("b"); b.className = "tiped";
+      b.textContent = EDT.ptr === "touch" ? "✎ Toucher de nouveau pour modifier" : "✎ Cliquer pour modifier";
+      box.prepend(b);
+    }
     const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
     const x = Math.max(8, Math.min(r.left + r.width / 2 - b.width / 2, innerWidth - b.width - 8));
     const y = r.top - b.height - 8 < 8 ? r.bottom + 8 : r.top - b.height - 8;
