@@ -1483,7 +1483,7 @@ function feuillesExport(){
   const cue = [["Groupe","Variété","Début de cueillette","Fin de cueillette"]];
   for (const [g, vs] of CUEILLETTE) for (const v of vs) cue.push([g, v[0], v[1] === null ? "" : CUE_DEB[v[1]], v[2] === null ? "" : CUE_FIN[v[2]]]);
   const ver = [["Donnée","Valeur","Unité"], ["Superficie", V.ha, "ha"], ["Production visée", V.t, "t"], ["Arbres du programme", V.nb, "arbres"]]
-    .concat(CUVE ? [["Cuve", CUVE.l, "L"]].concat(CUVE.n ? [["Cuves pour tout le verger", Math.round(CUVE.n * 100) / 100, "cuves"]] : []) : [], [["Export du", iso(new Date()), ""], ["Doses des traitements", "pour 100 L d'eau", ""]]);
+    .concat(CUVE ? [["Cuve", CUVE.l, "L"]].concat(CUVE.n ? [["Cuves pour tout le verger", Math.round(CUVE.n * 100) / 100, "cuves"]] : []) : [], [["Bouillie par passage, tout le verger", BOUILLIE, "L"], ["Export du", iso(new Date()), ""], ["Doses des traitements", "pour 100 L d'eau", ""]]);
   return [
     {nom:"Traitements", lignes:tt, larg:[10,10,12,22,14,13,8,26,10,7,16].concat(CUVE ? [12] : [], [30,40,40,34,44,14])},
     {nom:"Engrais au sol", lignes:eng, larg:[12,11,14,12,16,18,16]},
@@ -1915,6 +1915,8 @@ const parCuve = (x, k) => x.lignes.map((l, i) => (i ? JOINT[l.lien] || " + " : "
 function cuveH(x){
   if (!CUVE || x.ha || x.lignes.every(l => l.q === null)) return "";
   const k = CUVE.l / 100;
+  if (CUVE.auto && CUVE.n <= 1)   /* une seule cuve, pas tout à fait pleine, suffit au verger */
+    return `<span class="cuve" tabindex="0"${tpa(tipL("Calcul : dose pour 100 L × " + fmt(BOUILLIE) + " L ÷ 100", "Cuve pleine, " + fmt(CUVE.l) + " L : " + parCuve(x, k)))}><b>Pour tout le verger, ${fmt(BOUILLIE)} L dans la cuve de ${fmt(CUVE.l)} L :</b> ${esc(parCuve(x, BOUILLIE / 100))}</span>`;
   return `<span class="cuve" tabindex="0"${tpa(tipL("Calcul : dose pour 100 L × " + fmt(CUVE.l) + " L ÷ 100", CUVE.n ? "Tout le verger : × " + fmt(CUVE.n) + " cuves" : ""))}><b>Dans la cuve de ${fmt(CUVE.l)} L :</b> ${esc(parCuve(x, k))}`
     + (CUVE.n ? `<br><b>Pour tout le verger (${CUVE.auto ? fmt(BOUILLIE) + " L" : fmt(CUVE.n) + " cuves"}) :</b> ${esc(parCuve(x, k * CUVE.n))}` : "") + `</span>`;
 }
@@ -1922,7 +1924,7 @@ function cuveBar(){
   if (cuveDraft) return `<div class="cuvebar ed"><div class="fld"><label for="cv-l">Taille de la cuve, en litres</label><input class="in num" id="cv-l" inputmode="decimal" data-cv="l" value="${esc(cuveDraft.l)}"></div>`
     + `<div class="fld"><label for="cv-n">Cuves pour tout le verger (facultatif : sinon ${fmt(BOUILLIE)} L de bouillie)</label><input class="in num" id="cv-n" inputmode="decimal" data-cv="n" value="${esc(cuveDraft.n)}"></div>`
     + `<div class="acts"><button type="button" class="btn pri" data-cuve="save">Enregistrer</button><button type="button" class="btn" data-cuve="cancel">Annuler</button>${CUVE ? '<button type="button" class="lnk" data-cuve="del">Retirer la cuve</button>' : ""}</div></div>`;
-  if (CUVE) return `<div class="cuvebar"><span><b>Cuve de ${fmt(CUVE.l)} L</b>${CUVE.n ? ` · ${CUVE.auto ? fmt(BOUILLIE) + " L de bouillie pour tout le verger, soit " + fmt(CUVE.n) + " cuve" + (CUVE.n >= 2 ? "s" : "") : fmt(CUVE.n) + " cuves pour tout le verger"}, soit ${fmt(Math.round(CUVE.l * CUVE.n / V.ha))} L d'eau par hectare` : ""}</span>${peutModifier() ? '<button type="button" class="lnk" data-cuve="open">✎ Modifier la cuve</button>' : ""}</div>`;
+  if (CUVE) return `<div class="cuvebar"><span><b>Cuve de ${fmt(CUVE.l)} L</b>${CUVE.n ? ` · ${CUVE.auto ? (CUVE.n <= 1 ? "une seule cuve, remplie à " + fmt(BOUILLIE) + " L, suffit pour tout le verger" : fmt(BOUILLIE) + " L de bouillie pour tout le verger, soit " + fmt(CUVE.n) + " cuve" + (CUVE.n >= 2 ? "s" : "")) : fmt(CUVE.n) + " cuves pour tout le verger"}, soit ${fmt(Math.round(CUVE.l * CUVE.n / V.ha))} L d'eau par hectare` : ""}</span>${peutModifier() ? '<button type="button" class="lnk" data-cuve="open">✎ Modifier la cuve</button>' : ""}</div>`;
   return peutModifier() ? `<div class="cuvebar"><span class="note">Indiquez la taille de votre cuve : chaque passage affichera la quantité de produit à y mettre.</span><button type="button" class="btn" data-cuve="open">Indiquer ma cuve</button></div>` : "";
 }
 
