@@ -564,6 +564,29 @@ TRIGGER:PT7H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:t-ceratite-2027@calendrier-verger
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Si besoin : Appât au spinosad
+DESCRIPTION:Période : Septembre – décembre · de la coloration à la 
+ récolte\n• Appât au spinosad : dose à relever sur l'étiquette\nCib
+ le : Mouche des fruits (cératite)\nCondition : Si le piège de surveill
+ ance prend 0\,5 à 3 mâles par jour ou plus (repère des essais tunisie
+ ns)\, sur les variétés dont les fruits changent de couleur.\nAbsente d
+ e vos données : ajout proposé. En taches au centre de l'arbre\, un ran
+ g sur trois\, et non sur tout le feuillage : les essais tunisiens emploi
+ ent 1 L de produit par hectare. Produit\, dose et délai avant récolte 
+ à confirmer sur l'étiquette.\nSelon le cas.\nhttps://livazz.github.io/
+ calendrier-verger/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Si besoin : Appât au spinosad
+TRIGGER:PT7H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:engrais-2027-10@calendrier-verger
 DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20271001
