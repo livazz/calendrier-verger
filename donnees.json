@@ -12,26 +12,5 @@
    "maj": "2026-12-26T22:31:30.319Z"
   }
  },
- "remarques": {
-  "annee-a-faire-maintenant": {
-   "t": "test test test test test test test test test",
-   "ou": "À faire maintenant",
-   "maj": "2026-12-27T19:07:00.646Z"
-  },
-  "annee-mois-decembre": {
-   "t": "test test test",
-   "ou": "Décembre",
-   "maj": "2026-12-27T19:07:06.628Z"
-  },
-  "annee-mois-decembre-a-pulveriser": {
-   "t": "test test test test test test test test test test test test test test test test test test test test test test test test test test test",
-   "ou": "Décembre : À pulvériser",
-   "maj": "2026-12-27T19:07:09.032Z"
-  },
-  "annee-mois-decembre-controles-a-faire": {
-   "t": "test test test test test test test test test test test test test test test test test test test test test test test test test test test",
-   "ou": "Décembre : Contrôles à faire",
-   "maj": "2026-12-27T19:07:13.679Z"
-  }
- }
+ "remarques": {}
 }
