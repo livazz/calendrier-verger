@@ -84,6 +84,10 @@ main{padding:24px 0 56px}
 .pill.bad{background:var(--bad-bg);color:var(--bad)}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}
 .pill.plain{background:var(--surface-2);color:var(--muted)}
+.pill.prop{background:var(--surface);color:var(--c-p);box-shadow:inset 0 0 0 1.5px var(--c-p)}
+.propn{border-left:3px solid var(--c-p);padding-left:9px}
+.propn ul{margin:2px 0 0;padding-left:18px}
+.fill li .src{font-size:.82rem;color:var(--c-p)}
 .pill.base{background:var(--ink);color:var(--bg)}
 .pill.cond{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .pill.opt{background:var(--surface-2);color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -580,12 +584,17 @@ footer p{max-width:75ch}
     <section class="view" id="v-a-completer" hidden>
       <div>
         <h2>À remplir et à vérifier</h2>
-        <p class="intro">Les quantités qui manquent encore, à saisir à la suite, étiquette en main. Puis ce que je remets en question dans le programme et les points encore ouverts.</p>
+        <p class="intro">Les quantités que j'ai proposées, à confirmer étiquette en main, et celles qui manquent encore. Puis ce que je remets en question dans le programme et les points encore ouverts.</p>
       </div>
       <div class="card" id="fillcard">
         <h3 id="fillh">Quantités à saisir</h3>
         <p class="note">Chaque valeur enregistrée va directement dans le calendrier. Les quantités sont comptées pour 100 L d'eau ; changez l'unité si besoin.</p>
         <div id="fill"></div>
+      </div>
+      <div class="card" id="confcard">
+        <h3 id="confh">Quantités proposées par Claude</h3>
+        <p class="note">Ces valeurs ne viennent pas de vous : je les ai tirées de votre fichier Excel par un calcul, ou de références, citées sous chaque ligne. Elles sont déjà dans le calendrier, marquées « ajout de Claude ». Comparez avec l'étiquette du produit acheté, puis confirmez ou corrigez.</p>
+        <div id="conf"></div>
       </div>
       <div class="card"><h3>Ce que je remets en question</h3><p class="note" style="margin-bottom:6px">Repères d'agronomie générale, avec leur source. Ils ne remplacent ni l'étiquette ni l'avis d'un conseiller qui connaît le verger.</p><ul class="todo" id="remarks"></ul></div>
       <div class="card"><h3>Points ouverts</h3><p class="note" style="margin-bottom:6px">Notez votre réponse et marquez le point comme réglé : je la relirai.</p><ul class="todo" id="open"></ul></div>
@@ -665,25 +674,28 @@ const PASSES0 = [
      "ou huile à 1 L + Applaud ou Proximo 50 ml, dose marquée « ? » ;",
      "ou huile à 1 L + un produit à 150 ml, dose marquée « ? » : la note cite « Straphos / Mancozeb », le fichier Excel cite Pyrical."]}},
   {id:"f-bore-zinc", src:"votre note mensuelle", ctx:"Réservé aux clémentiniers par votre décision du 26 décembre 2026", type:"f", p:"base", a:1, b:2, j:"t", txt:"avant floraison", stade:"",
-   lignes:[L("Bore",null,"g"), L("zinc",null,"g")], cible:"", si:"", note:"Sur les clémentiniers seulement."},
+   lignes:[L("Zinc + bore (produit « Zn B »)",180,"g")], pr:{0:"votre fichier Excel : 2 kg de « Zn B » en février pour tout le verger, soit 180 g pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Repères pour des produits séparés : bore à 20 % 70 à 140 g (université de Floride), sulfate de zinc 150 g (NSW DPI, Australie)"}, cible:"", si:"", note:"Sur les clémentiniers seulement.",
+   avis:"Le bore a une marge étroite entre le manque et l'excès : ne pas dépasser la dose de l'étiquette (université de Floride). Le zinc passe mieux par les jeunes feuilles à mi-taille que sur le feuillage d'hiver (NSW DPI, Australie)."},
   {id:"f-acides-amines", src:"votre note mensuelle", ctx:"Sur tout le verger par votre décision du 26 décembre 2026", type:"f", p:"opt", a:1, b:2, j:"t", txt:"avant floraison", stade:"",
-   lignes:[L("Acides aminés",null,"ml")], cible:"",
+   lignes:[L("Acides aminés",90,"ml")], pr:{0:"votre fichier Excel : 1 L d'acides aminés par passage pour tout le verger, soit 90 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Les étiquettes lues donnent 75 à 300 ml (INB Aminoácidos 10 %, Terra-Sorb) : valeur basse"}, cible:"",
    si:"Utile surtout après un hiver froid ou un stress. C'est un stimulant, pas un aliment : premier apport à supprimer si le budget est serré.",
    note:"Sur toutes les variétés, clémentiniers compris. Passage séparé du bore + zinc."},
   {id:"t-mancozebe-avant-floraison", src:"votre note mensuelle (la dose de 250 g y est donnée pour avril)", ctx:"Retenu avant la floraison par votre décision du 26 décembre 2026", type:"t", p:"cond", a:1, b:2, j:"f", txt:"jusqu'à début mars", stade:"Avant floraison",
    lignes:[L("Mancozeb",250,"g")], cible:"Anthracnose",
    si:"Si la fin d'hiver est pluvieuse, ou si l'anthracnose a marqué le verger l'an dernier. En année sèche, le cuivre de janvier peut suffire."},
   {id:"t-aliette", src:"votre note mensuelle", type:"t", p:"opt", a:1, b:2, j:"f", txt:"jusqu'à début mars", stade:"Avant floraison",
-   lignes:[L("Aliette (Lotus)",null,"g")], cible:"Non précisée dans la note ; ce produit vise habituellement la gommose",
+   lignes:[L("Aliette (Lotus)",250,"g")], pr:{0:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : fosétyl-aluminium 80 % (Aliette express), gommose des agrumes, 250 g pour 100 L. Délai avant récolte sur l'étiquette marocaine : 15 jours"}, cible:"Non précisée dans la note ; ce produit vise habituellement la gommose",
    si:"Seulement si de la gommose est visible : écoulements de gomme au collet ou sur le tronc. Pas tous les ans."},
   {id:"f-202020-avant", src:"votre note mensuelle", type:"f", p:"opt", a:1, b:2, j:"f", txt:"avant floraison", stade:"",
-   lignes:[L("Engrais 20-20-20",null,"g")], cible:"", si:"", note:"Pas avec le calcium ni le magnésium.",
+   lignes:[L("Engrais 20-20-20",200,"g")], pr:{0:"votre fichier Excel : 2,2 kg de 20-20-20 par passage pour tout le verger, soit 200 g pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Cohérent avec une étiquette de 20-20-20 foliaire (ICL Agroleaf Power : 2 à 5 kg par hectare sur agrumes)"}, cible:"", si:"", note:"Pas avec le calcium ni le magnésium.",
    avis:"Fait double emploi avec l'engrais au sol, déjà au plus haut ce mois-ci."},
   {id:"f-calcium-fevrier", src:"votre note mensuelle, où il porte un « ? »", type:"f", p:"opt", a:1, b:1, j:"f", txt:"", stade:"",
-   lignes:[L("Calcium",null,"g")], cible:"", si:"", note:"Marqué « ? » dans la note. Seul dans la cuve."},
+   lignes:[L("Calcium (produit foliaire liquide)",270,"ml")], pr:{0:"votre fichier Excel : 3 L de calcium foliaire (ligne de mai) pour tout le verger, soit 270 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Une étiquette de calcium liquide vendue au Maroc (FMC Calcimix) donne 400 à 600 ml : valeur basse"}, cible:"", si:"", note:"Marqué « ? » dans la note. Seul dans la cuve.",
+   avis:"Aucune des références que j'ai lues ne place le calcium avant la floraison : toutes le placent à partir de la chute des pétales."},
   {id:"f-zinc-manganese", src:"votre note mensuelle", srcQ:"votre note mensuelle : « aux deux tiers de la pousse, vers le 10 avril ? »", type:"f", p:"base", a:3, b:3, j:"d", txt:"vers le 10, aux deux tiers de la pousse", stade:"",
-   lignes:[L("Zinc",null,"g"), L("manganèse",null,"g"), L("acides aminés",null,"ml")], cible:"", si:"",
-   note:"En sol calcaire, le zinc et le manganèse passent mieux par la feuille que par la racine."},
+   lignes:[L("Zinc + manganèse (produit foliaire liquide)",410,"ml"), L("acides aminés",90,"ml")], pr:{0:"votre fichier Excel : 4,5 L de « Zn & Mn foliaire » en avril pour tout le verger, soit 410 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Attention : l'étiquette d'un produit concentré vendu au Maroc (FMC, zinc 35 % + manganèse 25 %) donne seulement 100 à 150 ml", 1:"votre fichier Excel : 1 L d'acides aminés par passage pour tout le verger, soit 90 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Les étiquettes lues donnent 75 à 300 ml (INB Aminoácidos 10 %, Terra-Sorb) : valeur basse"}, cible:"", si:"",
+   note:"En sol calcaire, le zinc et le manganèse passent mieux par la feuille que par la racine.",
+   avis:"La dose tirée de votre Excel (410 ml) vaut trois fois celle d'un produit concentré (100 à 150 ml). Si votre produit est concentré, elle peut brûler les jeunes feuilles : à vérifier sur l'étiquette avant tout."},
   {id:"t-gibberelline", src:"votre note mensuelle : 2,5 g pour 100 L, soit 15 à 25 mg/L", srcQ:"votre décision du 26 décembre 2026 (la note hésitait avec 50 % de floraison)", type:"t", p:"cond", a:3, b:3, j:"t", txt:"à la chute des pétales", stade:"50 à 80 % des fleurs ont perdu leurs pétales",
    lignes:[L("Acide gibbérellique (matière active)",2.5,"g")], cible:"Nouaison", note:"Soit 25 mg/L. Plage notée : 15 à 25 mg/L.",
    si:"Sur les clémentiniers, où la nouaison est la plus fragile.",
@@ -692,14 +704,14 @@ const PASSES0 = [
    lignes:[L("Mancozeb",250,"g")], cible:"Anthracnose et black spot", si:"",
    note:"À Menzel Bouzelfa, zone de black spot, c'est aussi la première protection du jeune fruit : il reste sensible 4 à 6 mois après la chute des pétales."},
   {id:"t-pucerons", src:"votre note mensuelle, sans nom de produit", type:"t", p:"cond", a:3, b:3, j:"t", txt:"après la chute des pétales", stade:"",
-   lignes:[L("Insecticide contre les pucerons",null,"ml")], cible:"Pucerons",
-   note:"Produit à choisir. Passage séparé du mancozeb, à quelques jours d'écart.",
+   lignes:[L("Mospilan 20 SL (acétamipride)",12.5,"ml")], pr:{0:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : Mospilan 20 SL, pucerons des agrumes, 12,5 ml pour 100 L. Produit choisi par Claude parmi ceux de votre fichier Excel (colonne « mospilan »)"}, cible:"Pucerons",
+   note:"Produit proposé par Claude, à confirmer. Passage séparé du mancozeb, à quelques jours d'écart.",
    si:"Si le contrôle trouve des colonies sur environ un quart des jeunes pousses ou plus (repère général), surtout sur jeunes arbres et clémentiniers."},
   {id:"f-202020-apres", src:"votre note mensuelle", type:"f", p:"opt", a:3, b:3, j:"t", txt:"après la chute des pétales", stade:"",
-   lignes:[L("Engrais 20-20-20",null,"g")], cible:"", si:"", note:"Pas avec le calcium ni le magnésium.",
+   lignes:[L("Engrais 20-20-20",200,"g")], pr:{0:"votre fichier Excel : 2,2 kg de 20-20-20 par passage pour tout le verger, soit 200 g pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Cohérent avec une étiquette de 20-20-20 foliaire (ICL Agroleaf Power : 2 à 5 kg par hectare sur agrumes)"}, cible:"", si:"", note:"Pas avec le calcium ni le magnésium.",
    avis:"Fait double emploi avec l'engrais au sol, déjà au plus haut ce mois-ci."},
   {id:"f-bore-zinc-second", src:"votre note mensuelle : « répéter avant la nouaison, fin avril »", type:"f", p:"opt", a:3, b:3, j:"f", txt:"avant la nouaison", stade:"",
-   lignes:[L("Bore",null,"g"), L("zinc",null,"g"), L("acides aminés",null,"ml","puis")], cible:"", si:"",
+   lignes:[L("Zinc + bore (produit « Zn B »)",180,"g"), L("acides aminés",90,"ml","puis")], pr:{0:"votre fichier Excel : 2 kg de « Zn B » en février pour tout le verger, soit 180 g pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Repères pour des produits séparés : bore à 20 % 70 à 140 g (université de Floride), sulfate de zinc 150 g (NSW DPI, Australie)", 1:"votre fichier Excel : 1 L d'acides aminés par passage pour tout le verger, soit 90 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Les étiquettes lues donnent 75 à 300 ml (INB Aminoácidos 10 %, Terra-Sorb) : valeur basse"}, cible:"", si:"",
    note:"Seconds passages : bore + zinc sur les clémentiniers, acides aminés sur tout le verger, en deux passages séparés.",
    avis:"Le bore agit surtout avant la floraison : ce second passage est le moins utile des deux."},
   {id:"t-abamectine", src:"votre note mensuelle", type:"t", p:"cond", a:3, b:4, j:"f", txt:"jusqu'à début mai", stade:"Nouaison",
@@ -710,28 +722,30 @@ const PASSES0 = [
    lignes:[L("Soufre mouillable",400,"g")], cible:"Acariens", note:"Seul dans la cuve.",
    si:"Si des acariens sont présents et si moins de 30 °C sont annoncés pour le jour du traitement et les jours suivants. Sinon, ne pas le faire."},
   {id:"f-calcium-juin", src:"votre note mensuelle", type:"f", p:"opt", a:5, b:5, j:"t", txt:"grossissement du fruit", stade:"",
-   lignes:[L("Calcium",null,"g")], cible:"", note:"Seul dans la cuve.",
+   lignes:[L("Calcium (produit foliaire liquide)",270,"ml")], pr:{0:"votre fichier Excel : 3 L de calcium foliaire (ligne de mai) pour tout le verger, soit 270 ml pour 100 L sur 1 100 L de bouillie par passage (calcul de Claude). Une étiquette de calcium liquide vendue au Maroc (FMC Calcimix) donne 400 à 600 ml : valeur basse"}, cible:"", note:"Seul dans la cuve.",
    si:"Si des fruits éclatés ou à peau fragile ont été constatés les années précédentes."},
   {id:"t-mineuse", src:"ajout proposé, absent de vos données (repères UC IPM)", type:"t", p:"cond", a:5, b:9, j:"t", txt:"à chaque nouvelle pousse", stade:"Pousses d'été et d'automne",
-   lignes:[L("Abamectine",null,"ml"), L("huile blanche",null,"ml")], cible:"Mineuse des agrumes",
+   lignes:[L("Abamectine",40,"ml"), L("huile blanche",400,"ml")], pr:{0:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : abamectine 18 g/L (Vertimec), mineuse des agrumes, 40 ml + 400 ml d'huile d'été pour 100 L", 1:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : abamectine 18 g/L (Vertimec), mineuse des agrumes, 40 ml + 400 ml d'huile d'été pour 100 L"}, cible:"Mineuse des agrumes",
    note:"Absente de vos données : ajout proposé. Produit à confirmer sur l'étiquette. Traiter tôt le matin.",
    si:"Sur les jeunes arbres et les greffes récentes seulement, quand les nouvelles feuilles font 2 à 3 cm et que des galeries apparaissent. Pas sur les arbres adultes."},
   {id:"t-cochenilles-juin", src:"votre note mensuelle", srcQ:"votre décision du 26 décembre 2026 (la note dit « mi-juin »)", type:"t", p:"base", a:5, b:5, j:"m", txt:"vers le 20", stade:"Grossissement",
-   lignes:[L("Applaud",null,"ml"), L("Proximo",null,"ml","ou"), L("huile blanche",null,"ml")], cible:"Cochenilles", si:"",
-   note:"Passage clé contre le pou de Californie. Au plus tôt 3 semaines après le soufre. Traiter tôt le matin, hors coup de chaleur."},
+   lignes:[L("Applaud",150,"ml"), L("Proximo",50,"ml","ou"), L("huile blanche",400,"ml")], pr:{0:"index phytosanitaire du Maroc, consulté sur agrimaroc.ma : Applaud 25 SC, pou de Californie, 150 ml pour 100 L, délai avant récolte 7 jours. La buprofézine ne figure pas dans la liste tunisienne de juin 2022 ; votre note marquait « 50 ? »", 1:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : Proximo EC (pyriproxyfène 100 g/L), cochenille des agrumes, 50 ml pour 100 L, une seule application par campagne", 2:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : huile minérale 850 g/L, 400 ml pour 100 L en association avec un insecticide (1 L quand elle est seule)"}, cible:"Cochenilles", si:"",
+   note:"Passage clé contre le pou de Californie. Au plus tôt 3 semaines après le soufre. Traiter tôt le matin, hors coup de chaleur.",
+   avis:"Le pyriproxyfène (Proximo, Brai) est homologué en Tunisie pour une seule application par campagne : s'il a servi en janvier, prendre Applaud en juin."},
   {id:"t-blackspot-juillet", src:"votre note mensuelle pour le cuivre et l'huile ; votre fichier Excel, feuille « prg TT 2027 » pour Sinstar et le mancozeb", srcQ:"votre décision du 26 décembre 2026 (la note dit « fin juin »)", type:"t", p:"base", a:6, b:6, j:"d", txt:"", stade:"Grossissement",
-   lignes:[L("Cuivre",200,"g"), L("huile blanche",400,"ml"), L("Sinstar",null,"ml","puis"), L("mancozeb (Zatest)",null,"g","puis")],
+   lignes:[L("Cuivre",200,"g"), L("huile blanche",400,"ml"), L("Sinstar",null,"ml","puis"), L("mancozeb (Zatest)",250,"g","puis")], pr:{3:"votre note mensuelle : mancozeb 250 g pour 100 L, dose donnée pour l'anthracnose d'avril, reportée ici par Claude. C'est aussi la dose de Zatest en arboriculture dans la liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022), qui ne mentionne pas les agrumes"},
    cible:"Black spot", si:"",
    note:"Les trois temps se suivent à 10 jours d'intervalle. Traiter tôt le matin, hors coup de chaleur. Menzel Bouzelfa est un foyer connu de black spot : protection à maintenir.",
-   avis:"Les références protègent le fruit dès la chute des pétales, avec un passage toutes les 3 à 4 semaines. Trois passages en un mois à partir de juillet arrivent tard et serrés : répartition de mai à août à discuter avec le Centre technique des agrumes."},
+   avis:"Les références protègent le fruit dès la chute des pétales, avec un passage toutes les 3 à 4 semaines. Trois passages en un mois à partir de juillet arrivent tard et serrés : répartition de mai à août à discuter avec le Centre technique des agrumes. Sinstar n'a pas d'usage homologué sur agrumes en Tunisie : je n'ai pas trouvé de dose vérifiable, sa case reste à saisir."},
   {id:"t-cochenilles-juillet", src:"votre fichier Excel, feuille « prg TT 2027 » ; absent de la note", type:"t", p:"cond", a:6, b:6, j:"t", txt:"", stade:"Grossissement",
-   lignes:[L("Closer",null,"ml"), L("Movento",null,"ml","ou")], cible:"Cochenilles",
+   lignes:[L("Closer",20,"ml"), L("Movento",120,"ml","ou")], pr:{0:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : Closer 240 SC, cochenilles des agrumes, 20 ml pour 100 L. Délai avant récolte sur l'étiquette marocaine : 3 jours", 1:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : Movento 150 OD, cochenilles des agrumes, 120 ml pour 100 L, soit 1,2 L par hectare. Délai avant récolte sur l'étiquette espagnole : 14 jours"}, cible:"Cochenilles",
    si:"Si le contrôle de juillet trouve encore des cochenilles vivantes après le passage de juin."},
   {id:"t-blackspot-aout", src:"votre note mensuelle", type:"t", p:"cond", a:7, b:7, j:"t", txt:"", stade:"Grossissement",
-   lignes:[L("Pyrical",null,"ml"), L("Zatest",null,"g","ou")], cible:"Black spot",
-   si:"Si des taches de black spot ont déjà été vues dans le verger, ou s'il pleut en fin d'été."},
-  {id:"t-ceratite", src:"ajout proposé, absent de vos données (essais de l'INAT dans le Cap Bon, 2008 – 2012)", type:"t", p:"cond", a:8, b:11, j:"t", txt:"de la coloration à la récolte", stade:"Coloration et maturité",
-   lignes:[L("Appât au spinosad",null,"ml")], cible:"Mouche des fruits (cératite)",
+   lignes:[L("Pyrical",null,"ml"), L("Zatest",250,"g","ou")], pr:{1:"votre note mensuelle : mancozeb 250 g pour 100 L, dose donnée pour l'anthracnose d'avril, reportée ici par Claude. C'est aussi la dose de Zatest en arboriculture dans la liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022), qui ne mentionne pas les agrumes"}, cible:"Black spot",
+   si:"Si des taches de black spot ont déjà été vues dans le verger, ou s'il pleut en fin d'été.",
+   avis:"Pyrical est un insecticide (chlorpyrifos-éthyl), sans action sur le black spot et sans usage homologué sur agrumes en Tunisie ; interdit dans l'Union européenne depuis 2020. Je ne propose pas de dose : dans cette fiche, seul le Zatest agit contre le black spot."},
+  {id:"t-ceratite", src:"ajout proposé, absent de vos données (essais de l'INAT dans le Cap Bon, 2008 – 2012)", type:"t", ha:true, p:"cond", a:8, b:11, j:"t", txt:"de la coloration à la récolte", stade:"Coloration et maturité",
+   lignes:[L("Appât au spinosad (Spintor)",1,"L")], pr:{0:"liste des pesticides homologués en Tunisie (ministère de l'Agriculture, version du 8 juin 2022) : Spintor (spinosad 0,24 g/L), cératite des agrumes, 1 L par hectare en traitement terrestre. Étiquette espagnole : dans 4 à 10 L d'eau par hectare, en taches sur le haut de l'arbre côté sud, 4 traitements au plus à 7 jours d'écart, délai avant récolte 1 jour"}, cible:"Mouche des fruits (cératite)",
    note:"Absente de vos données : ajout proposé. En taches au centre de l'arbre, un rang sur trois, et non sur tout le feuillage : les essais tunisiens emploient 1 L de produit par hectare. Produit, dose et délai avant récolte à confirmer sur l'étiquette.",
    si:"Si le piège de surveillance prend 0,5 à 3 mâles par jour ou plus (repère des essais tunisiens), sur les variétés dont les fruits changent de couleur."}
 ];
@@ -876,6 +890,10 @@ const OUVERTS = [
   ["o13","Homologation","La liste officielle des produits homologués en Tunisie n'a pas pu être consultée le 26 décembre 2026. Aucune dose n'a été vérifiée contre l'homologation."]
 ];
 const REMARQUES = [
+  ["Pyrical contre le black spot", "Pyrical est un insecticide (chlorpyrifos-éthyl) : il n'agit pas sur le black spot, qui est un champignon. La liste tunisienne ne lui donne aucun usage sur agrumes, et il est interdit dans l'Union européenne depuis 2020. Je n'ai donc pas proposé de dose pour le passage d'août.", "liste des pesticides homologués en Tunisie, ministère de l'Agriculture, version du 8 juin 2022 ; règlement européen 2020/18"],
+  ["Sinstar et mancozeb sur agrumes", "Sinstar (azoxystrobine) n'est homologué en Tunisie que sur blé et féverole, et le mancozeb (Zatest) en arboriculture sans mention des agrumes. Le seul produit de la liste homologué contre le black spot des agrumes est un cuivre à 50 %, à 200 g pour 100 L, deux passages après la floraison. À voir avec le Centre technique des agrumes.", "liste des pesticides homologués en Tunisie, ministère de l'Agriculture, version du 8 juin 2022"],
+  ["Produits et export", "Plusieurs produits du programme ne sont plus autorisés dans l'Union européenne : mancozeb (2021), chlorpyrifos (2020), spirotétramate ou Movento (2024) ; la buprofézine (Applaud) n'y est pas renouvelée. Si une partie de la récolte part à l'export, les résidus tolérés sont très bas : à vérifier avec l'acheteur avant d'employer ces produits.", "règlements européens 2020/2087, 2020/18 et 2022/489 ; la date pour la buprofézine n'a pas pu être vérifiée"],
+  ["Volume de bouillie", "Les doses que j'ai tirées de votre fichier Excel supposent 1 100 L de bouillie par passage pour tout le verger : c'est ce que donnent vos 5,5 kg de cuivre à 500 g pour 100 L, et vos 2,2 kg de 20-20-20 à 200 g. Si votre volume réel est différent, ces doses changent en proportion : dites-le-moi.", "votre fichier Excel, feuille « prg TT 2027 », lignes de janvier et de mars"],
   ["Soufre et huile par chaleur","La limite tient à la température le jour du traitement et les jours suivants, pas au mois. Soufre : aucun passage dès que 30 °C sont annoncés, donc rien de la mi-juin à septembre ; celui de fin mai dépend de la météo. Huile : possible en été à faible dose, tôt le matin, sur des arbres bien arrosés et hors coup de chaleur. La référence californienne fixe la limite à 35 °C à l'intérieur des terres et à 29 – 32 °C près de la côte.",
    '<a href="https://ipm.ucanr.edu/agriculture/citrus/Precautions-for-Using-Petroleum-Oil-Sprays" target="_blank" rel="noopener">UC IPM, précautions pour les huiles</a>'],
   ["Écart entre soufre et huile","Au moins deux semaines selon les références ; trois gardées par prudence. L'étiquette prime.",
@@ -959,7 +977,7 @@ const NPK = {n:[], p:[], k:[]};
 let GRAN = {};
 function rebuild(){
   PASSES = PASSES0.map((o, i) => {
-    const v = OV.passes[o.id] || {}, x = {...clone(o), _i:i, _o:o, off:!!v.off};
+    const v = OV.passes[o.id] || {}, x = {...clone(o), _i:i, _o:o, off:!!v.off, conf:Array.isArray(v.conf) ? v.conf.slice() : []};
     for (const c of CHAMPS) if (c in v) x[c] = clone(v[c]);
     if (x.b < x.a) x.b = x.a;
     return x;
@@ -985,6 +1003,13 @@ const ordre = x => x.a * 30 + JOUR[x.j] + (x._i || 0) / 1000;
 const quand = x => { const deb = MOMENT[x.j][1] + (x.j === "t" ? MOIS[x.a] : bas(x.a)); return (x.b > x.a ? deb + " – " + bas(x.b) : deb) + (x.txt ? " · " + x.txt : ""); };
 const nom = x => x.lignes.map((l, i) => (i ? JOINT[l.lien] || " + " : "") + (l.n || "Produit à nommer") + (l.q === null ? "" : " " + fmt(l.q) + " " + l.u)).join("");
 const manque = x => x.lignes.some(l => l.q === null);
+const unite = x => x.ha ? "par hectare" : "pour 100 L d'eau";   /* l'appât se dose à l'hectare, pas à la cuve */
+/* Quantités proposées par Claude : dans le programme d'origine, pr = {numéro de ligne : source}.
+   La proposition tient tant que la ligne est restée celle d'origine et que vous ne l'avez pas confirmée. */
+const propo = (x, i) => { const o = x._o; return o && o.pr && o.pr[i] && o.lignes[i] && x.lignes[i] && same(o.lignes[i], x.lignes[i]) && !(x.conf || []).includes(i) ? o.pr[i] : ""; };
+const propos = x => x.lignes.map((l, i) => i).filter(i => propo(x, i));
+const aConfirmer = () => PASSES.filter(x => !x.off).reduce((t, x) => t + propos(x).length, 0);
+const propoH = x => { const l = propos(x); return l.length ? `<span class="note propn"><b>Ajout de Claude, à confirmer sur l'étiquette :</b><ul>${l.map(i => `<li>${esc(x.lignes[i].n + " " + fmt(x.lignes[i].q) + " " + x.lignes[i].u)} : ${esc(x._o.pr[i])}</li>`).join("")}</ul></span>` : ""; };
 const montre = x => !x.off && !(sansOpt && x.p === "opt");
 const actifs = () => PASSES.filter(montre).sort((x, y) => ordre(x) - ordre(y));
 const duMois = m => actifs().filter(x => m >= x.a && m <= x.b);   /* tout ce qui se pulvérise pendant le mois */
@@ -1004,21 +1029,23 @@ const XLS_NPK = "votre fichier Excel, « PROGRAMME MBZ1 »", XLS_GRAN = "votre f
 /* source d'une valeur simple : son origine, ou la modification avec la valeur d'avant */
 const srcVal = (v, v0, u, src, ecartDoc) => v === v0 ? "Source : " + src : tipL(parVous(ecartDoc), `Avant : ${fmt(v0)}${u} (${src})`);
 const prioPill = x => `<span class="pill ${x.p}"${x._o && x._o.p !== x.p ? tpa(tipL(parVous(OV.passes[x.id]), "Avant : " + PRIO[x._o.p])) : ""}>${PRIO[x.p]}</span>`;
-const dosePill = x => manque(x) ? ` <span class="pill warn"${tpa(tipL("Manque : " + x.lignes.filter(l => l.q === null).map(l => l.n).join(", "), "À relever sur l'étiquette, puis à saisir ici ou dans « À remplir et vérifier »"))}>quantité à saisir</span>` : "";
+const dosePill = x => (manque(x) ? ` <span class="pill warn"${tpa(tipL("Manque : " + x.lignes.filter(l => l.q === null).map(l => l.n).join(", "), "À relever sur l'étiquette, puis à saisir ici ou dans « À remplir et vérifier »"))}>quantité à saisir</span>` : "")
+  + (propos(x).length ? ` <span class="pill prop"${tpa(tipL("Proposé par Claude : " + propos(x).map(i => x.lignes[i].n).join(", "), "À confirmer ici ou dans « À remplir et vérifier »"))}>ajout de Claude, à confirmer</span>` : "");
 const modTip = x => !x._o ? tipL("Ajouté par vous" + (OV.passes[x.id] && OV.passes[x.id].maj ? jourTxt(OV.passes[x.id].maj) : ""), "Absent du programme d'origine")
   : tipL(parVous(OV.passes[x.id]), "Valeurs d'avant dans « Mes modifications », en bas de « L'année »");
 const tipLigne = (x, i) => {
   const l = x.lignes[i], o = x._o, ol = o && o.lignes[i], v = OV.passes[x.id];
   if (!o) return tipL("Saisi par vous" + (v && v.maj ? jourTxt(v.maj) : ""), "Absent du programme d'origine");
+  if (ol && same(ol, l) && o.pr && o.pr[i]) return tipL(propo(x, i) ? "Proposé par Claude, à confirmer sur l'étiquette" : "Proposé par Claude, confirmé par vous", "Source : " + o.pr[i]);
   if (ol && same(ol, l)) return tipL("Source : " + o.src, o.ctx);
-  return tipL(parVous(v), ol ? `Avant : ${ol.n}${ol.q === null ? ", sans quantité" : " " + fmt(ol.q) + " " + ol.u}` : "Produit ajouté par vous", ol ? "Source d'origine : " + o.src : "");
+  return tipL(parVous(v), ol ? `Avant : ${ol.n}${ol.q === null ? ", sans quantité" : " " + fmt(ol.q) + " " + ol.u}` : "Produit ajouté par vous", ol ? "Source d'origine : " + (o.pr && o.pr[i] ? "proposition de Claude" : o.src) : "");
 };
 /* Le nom d'un passage, chaque quantité portant son infobulle */
 const nomH = (x, focus) => x.lignes.map((l, i) => (i ? JOINT[l.lien] || " + " : "") + esc(l.n || "Produit à nommer") + (l.q === null ? "" : " " + tp(fmt(l.q) + " " + l.u, tipLigne(x, i), focus))).join("");
 /* la période : infobulle seulement si vous l'avez changée, ou si elle vient d'une décision */
 const quandH = (x, focus) => x._o && quand(x) !== quand(x._o) ? tp(quand(x), tipL(parVous(OV.passes[x.id]), "Avant : " + quand(x._o)), focus)
   : x._o && x._o.srcQ ? tp(quand(x), "Date fixée par " + x._o.srcQ, focus) : esc(quand(x));
-const modifie = x => !x._o || !!OV.passes[x.id];
+const modifie = x => !x._o || (!!OV.passes[x.id] && (x.off || CHAMPS.some(c => c in OV.passes[x.id])));
 const copie = x => { const {_o, ...r} = x; return {...clone(r), _o, w:x.b > x.a}; };
 /* ---------- Le verger et les calculs : chaque résultat est donné avec son opération ---------- */
 const catNom = i => `${GRAN_CATS[i]} (${fmt(V.cats[i])} arbre${V.cats[i] > 1 ? "s" : ""})`;
@@ -1135,6 +1162,7 @@ function nettoyer0(col, v){
     if (PRIO[v.p]) o.p = v.p;
     for (const c of ["txt","cible","si"]) if (typeof v[c] === "string") o[c] = v[c].slice(0, 300);
     if (v.off === true) o.off = true;
+    if (Array.isArray(v.conf)){ const c = v.conf.filter(i => Number.isInteger(i) && i >= 0 && i < 8).slice(0, 8); if (c.length) o.conf = c; }
     if (v.neu === true){ o.neu = true; o.type = v.type === "f" ? "f" : "t"; }
     if (v.orig && typeof v.orig === "object") o.orig = clone(v.orig);
     return Object.keys(o).length ? o : null;
@@ -1219,6 +1247,8 @@ function ecart(d){
   for (const c of CHAMPS) if (!same(d[c], o[c])) v[c] = d[c];
   if (Object.keys(v).length){ v.orig = {}; for (const c of CHAMPS) if (c in v) v.orig[c] = o[c]; }
   if (d.off) v.off = true;
+  const cf = o.pr ? (d.conf || []).filter(i => o.pr[i] && d.lignes[i] && same(d.lignes[i], o.lignes[i])) : [];
+  if (cf.length) v.conf = cf;
   return v;
 }
 const sauverPasse = d => { const v = ecart(d); return enregistrer("passes", d.id, Object.keys(v).length ? clone(v) : null); };
@@ -1345,7 +1375,7 @@ function evenements(){
       const d = jourDe(x, an);
       if (d < debut || d >= fin || faitsDe(x.id, an).length) continue;
       const corps = ["Période : " + quand(x)]
-        .concat(x.lignes.map(l => "• " + (l.n || "Produit à nommer") + " : " + (l.q === null ? "dose à relever sur l'étiquette" : fmt(l.q) + " " + l.u + " pour 100 L d'eau")))
+        .concat(x.lignes.map((l, i) => "• " + (l.n || "Produit à nommer") + " : " + (l.q === null ? "dose à relever sur l'étiquette" : fmt(l.q) + " " + l.u + " " + unite(x) + (propo(x, i) ? " (proposé par Claude, à confirmer sur l'étiquette)" : ""))))
         .concat(x.cible ? ["Cible : " + x.cible] : [], x.si ? ["Condition : " + x.si] : [], x.note ? [x.note] : [], x.avis ? ["À vérifier : " + x.avis] : [], [PRIO[x.p] + "."], lien ? [lien] : []);
       ev.push({uid:`${x.id}-${an}`, d, titre:(x.p === "base" ? "À faire : " : "Si besoin : ") + nomCourt(x), corps});
       if (x.p === "base"){
@@ -1377,21 +1407,96 @@ function fabriquerICS(){
   l.push("END:VCALENDAR");
   return l.map(icsPli).join("\r\n") + "\r\n";
 }
-async function telechargerICS(){
-  const txt = fabriquerICS();
+async function remettre(fichier, data, type){   /* data : texte ou octets ; renvoie true si le fichier est parti */
   if (self.claude && self.claude.use){   /* dans Claude, c'est l'application qui remet le fichier, après votre accord */
     try {
       const dl = await self.claude.use("downloads");
-      if (!dl){ toast("Le téléchargement n'est pas disponible ici."); return; }
-      await dl.save({filename:"verger.ics", data:txt});
-    } catch (e){ if (!e || e.code !== "declined") toast("Fichier non remis" + (e && e.code ? " (" + e.code + ")" : "") + "."); }
-    return;
+      if (!dl){ toast("Le téléchargement n'est pas disponible ici."); return false; }
+      await dl.save({filename:fichier, data:typeof data === "string" ? data : new Blob([data])});
+      return true;
+    } catch (e){ if (!e || e.code !== "declined") toast("Fichier non remis" + (e && e.code ? " (" + e.code + ")" : "") + "."); return false; }
   }
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([txt], {type:"text/calendar;charset=utf-8"}));
-  a.download = "verger.ics";
+  a.href = URL.createObjectURL(new Blob([data], {type}));
+  a.download = fichier;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return true;
+}
+const telechargerICS = () => remettre("verger.ics", fabriquerICS(), "text/calendar;charset=utf-8");
+
+/* ---------- Export : un classeur Excel fabriqué dans la page, sans bibliothèque ---------- */
+const crc32 = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
+function zipStocke(fichiers){   /* [{nom, txt}] → octets d'une archive zip sans compression */
+  const enc = new TextEncoder(), u16 = n => [n & 255, n >>> 8 & 255], u32 = n => [n & 255, n >>> 8 & 255, n >>> 16 & 255, n >>> 24 & 255];
+  const parts = [], centre = []; let pos = 0;
+  for (const f of fichiers){
+    const nom = enc.encode(f.nom), d = enc.encode(f.txt), crc = crc32(d);
+    const commun = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(d.length), ...u32(d.length), ...u16(nom.length), ...u16(0)];
+    const tete = new Uint8Array([...u32(0x04034b50), ...commun]);
+    centre.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...commun, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(pos)]), nom);
+    parts.push(tete, nom, d); pos += tete.length + nom.length + d.length;
+  }
+  const tc = centre.reduce((t, b) => t + b.length, 0);
+  const fin = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(fichiers.length), ...u16(fichiers.length), ...u32(tc), ...u32(pos), ...u16(0)]);
+  const out = new Uint8Array(pos + tc + fin.length); let p = 0;
+  for (const b of [...parts, ...centre, fin]){ out.set(b, p); p += b.length; }
+  return out;
+}
+const xmlTxt = v => String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const colXl = i => { let r = ""; for (i++; i > 0; i = Math.floor((i - 1) / 26)) r = String.fromCharCode(65 + (i - 1) % 26) + r; return r; };
+function feuilleXml(f){   /* {lignes:[[…]], larg:[…]} : la première ligne est l'en-tête, figée et en gras */
+  const rows = f.lignes.map((l, r) => `<row r="${r + 1}">` + l.map((v, c) => v === null || v === undefined || v === "" ? ""
+      : typeof v === "number" && isFinite(v) ? `<c r="${colXl(c)}${r + 1}" s="${r ? 2 : 1}"><v>${v}</v></c>`
+      : `<c r="${colXl(c)}${r + 1}" t="inlineStr" s="${r ? 2 : 1}"><is><t xml:space="preserve">${xmlTxt(v)}</t></is></c>`).join("") + `</row>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
+    + `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+    + `<cols>${f.larg.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows}</sheetData></worksheet>`;
+}
+function classeurXlsx(feuilles){
+  const X = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`, M = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", P = "http://schemas.openxmlformats.org/package/2006/relationships";
+  return zipStocke([
+    {nom:"[Content_Types].xml", txt:X + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${feuilles.map((f, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`},
+    {nom:"_rels/.rels", txt:X + `<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {nom:"xl/workbook.xml", txt:X + `<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${feuilles.map((f, i) => `<sheet name="${xmlTxt(f.nom).replace(/"/g, "&quot;")}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`},
+    {nom:"xl/_rels/workbook.xml.rels", txt:X + `<Relationships xmlns="${P}">${feuilles.map((f, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${feuilles.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`},
+    {nom:"xl/styles.xml", txt:X + `<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs></styleSheet>`}
+  ].concat(feuilles.map((f, i) => ({nom:`xl/worksheets/sheet${i + 1}.xml`, txt:feuilleXml(f)}))));
+}
+/* Ce que contient l'export : tout ce qui se saisit ou se lit dans la page, une feuille par sujet */
+function feuillesExport(){
+  const origine = (x, i) => { const l = x.lignes[i], o = x._o, ol = o && o.lignes[i];
+    return l.q === null ? "à saisir" : !o ? "saisie par vous" : propo(x, i) ? "proposée par Claude, à confirmer : " + o.pr[i]
+      : ol && same(ol, l) && o.pr && o.pr[i] ? "proposée par Claude, confirmée par vous : " + o.pr[i] : ol && same(ol, l) ? "vos données : " + o.src : "modifiée par vous"; };
+  const tt = [["Début","Fin","Moment","Précision","Type","Nécessité","Liaison","Produit","Quantité","Unité","Quantité comptée"].concat(CUVE ? [`Pour une cuve de ${fmt(CUVE.l)} L`] : [], ["Cible","Quand le faire","À noter","Source du passage","Origine de la quantité","État"])];
+  for (const x of PASSES.slice().sort((x, y) => ordre(x) - ordre(y))) x.lignes.forEach((l, i) => tt.push([MOIS[x.a], MOIS[x.b], MOMENT[x.j][0], x.txt, x.type === "f" ? "Apport foliaire" : "Traitement", PRIO[x.p], i ? l.lien : "", l.n || "Produit à nommer", l.q, l.u, unite(x)]
+    .concat(CUVE ? [l.q === null || x.ha ? null : Math.round(l.q * CUVE.l) / 100] : [], [x.cible, x.si, [x.note, x.avis ? "À vérifier : " + x.avis : ""].filter(Boolean).join(" "), x._o ? x._o.src : "ajouté par vous", origine(x, i), x.off ? "retiré du calendrier" : ""])));
+  const eng = [["Mois","Azote (kg)","Phosphore (kg)","Potasse (kg)","Azote d'origine (kg)","Phosphore d'origine (kg)","Potasse d'origine (kg)"]]
+    .concat(MOIS.map((m, i) => [m, NPK.n[i], NPK.p[i], NPK.k[i], NPK0.n[i], NPK0.p[i], NPK0.k[i]]), [["Total"].concat(["n","p","k"].map(k => NPK[k].reduce((a, b) => a + b, 0)), ["n","p","k"].map(k => NPK0[k].reduce((a, b) => a + b, 0)))]);
+  const gran = [["Catégorie d'arbre","Nombre d'arbres","Azote, janvier (g par arbre)","Potasse, janvier (g par arbre)","Azote, mars (g par arbre)","Potasse, mars (g par arbre)"]]
+    .concat(GRAN_CATS.map((c, i) => [c, V.cats[i], GRAN[0][i * 2], GRAN[0][i * 2 + 1], GRAN[2][i * 2], GRAN[2][i * 2 + 1]]));
+  const ctl = [["Période","Mois","À contrôler","Comment","Si le contrôle est positif"]].concat(CONTROLES.map(c => [c.quand, c.m.map(i => MOIS[i]).join(", "), c.quoi, c.comment, c.positif]));
+  const reg = [["Date","Ce qui a été fait","Cible","Cuve (L)","Année ou mois concerné"]].concat(Object.values(OV.faits).slice().sort((a, b) => a.d < b.d ? -1 : 1).map(v => [v.d, v.quoi, v.cible || "", v.cuve || null, v.an > 9999 ? MOIS[v.an % 100] + " " + Math.floor(v.an / 100) : v.an]));
+  const rq = [["Section","Remarque","Enregistrée"]].concat(rqToutes().map(r => [r.ou, r.t, r.loc ? "non, sur cet appareil seulement" : "oui"]));
+  const cue = [["Groupe","Variété","Début de cueillette","Fin de cueillette"]];
+  for (const [g, vs] of CUEILLETTE) for (const v of vs) cue.push([g, v[0], v[1] === null ? "" : CUE_DEB[v[1]], v[2] === null ? "" : CUE_FIN[v[2]]]);
+  const ver = [["Donnée","Valeur","Unité"], ["Superficie", V.ha, "ha"], ["Production visée", V.t, "t"], ["Arbres du programme", V.nb, "arbres"]]
+    .concat(CUVE ? [["Cuve", CUVE.l, "L"]].concat(CUVE.n ? [["Cuves pour tout le verger", CUVE.n, "cuves"]] : []) : [], [["Export du", iso(new Date()), ""], ["Doses des traitements", "pour 100 L d'eau", ""]]);
+  return [
+    {nom:"Traitements", lignes:tt, larg:[10,10,12,22,14,13,8,26,10,7,16].concat(CUVE ? [12] : [], [30,40,40,34,44,14])},
+    {nom:"Engrais au sol", lignes:eng, larg:[12,11,14,12,16,18,16]},
+    {nom:"Granulés", lignes:gran, larg:[22,12,16,16,16,16]},
+    {nom:"Contrôles", lignes:ctl, larg:[34,30,36,60,60]},
+    {nom:"Registre", lignes:reg, larg:[12,50,36,9,16]},
+    {nom:"Remarques", lignes:rq, larg:[34,80,18]},
+    {nom:"Cueillette", lignes:cue, larg:[20,26,18,18]},
+    {nom:"Verger", lignes:ver, larg:[26,18,10]}
+  ];
+}
+async function exporter(){
+  const ok = await remettre("verger-" + iso(new Date()) + ".xlsx", classeurXlsx(feuillesExport()), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  if (ok && !(self.claude && self.claude.use)) toast("Fichier Excel téléchargé : traitements, engrais, contrôles, registre et remarques.");
 }
 /* Sur le site : le calendrier auquel on s'abonne est un fichier du site, réécrit par la page quand il a changé */
 let icsT = null, icsEtat = "";   /* "", "ok", "absent" */
@@ -1488,14 +1593,14 @@ function renderSync(){
   if (n) $("golog").onclick = () => $("logcard").scrollIntoView({behavior:"smooth", block:"start"});
   if ($("gocle")) $("gocle").onclick = demanderCle;
   if ($("nocle")) $("nocle").onclick = retirerCle;
-  $("nfill").textContent = f || "";
+  $("nfill").textContent = (f + aConfirmer()) || "";
   /* la bascule simple / avancée vit dans l'en-tête : elle vaut pour toute la page */
   const sw = $("vuesw");
-  sw.innerHTML = `<button type="button" class="btn" id="gorq">Remarques</button><button type="button" class="btn" id="gorap">Rappels</button><span class="segv" role="group" aria-label="Niveau de détail"><button type="button" data-vue="0" aria-pressed="${!avance}">Vue simple</button><button type="button" data-vue="1" aria-pressed="${avance}">Vue avancée</button></span>`;
+  sw.innerHTML = `<button type="button" class="btn" id="gorq">Remarques</button><button type="button" class="btn" id="gorap">Rappels</button><button type="button" class="btn" id="goexp">Exporter</button><span class="segv" role="group" aria-label="Niveau de détail"><button type="button" data-vue="0" aria-pressed="${!avance}">Vue simple</button><button type="button" data-vue="1" aria-pressed="${avance}">Vue avancée</button></span>`;
   rqCompte();
   if (sw.dataset.on) return;
   sw.dataset.on = "1";
-  sw.addEventListener("click", e => { const b = e.target.closest("[data-vue]"); if (b) setVue(b.dataset.vue === "1"); else if (e.target.closest("#gorap")) ouvrirRappels(); else if (e.target.closest("#gorq")) ouvrirRemarques(); });
+  sw.addEventListener("click", e => { const b = e.target.closest("[data-vue]"); if (b) setVue(b.dataset.vue === "1"); else if (e.target.closest("#gorap")) ouvrirRappels(); else if (e.target.closest("#gorq")) ouvrirRemarques(); else if (e.target.closest("#goexp")) exporter(); });
 }
 let toastT;
 function toast(msg, lab, fn){
@@ -1574,10 +1679,11 @@ function sprayCard(x, m){
   const o = x._o, stade = x.stade && (!o || (o.a === x.a && o.b === x.b)) ? " · " + esc(x.stade) : "";
   const fol = x.type === "f";
   return `<div class="tt ${fol ? "fol" : ""}"><span class="when"><span class="pill ${fol ? "ok" : "acc"}">${fol ? "Apport foliaire" : "Traitement"}</span> ${prioPill(x)} ${quandH(x)}${stade}${suite}</span>`
-    + `<span class="dose">${nomH(x)}${manque(x) ? "" : ' <span class="unit">pour 100 L d\'eau</span>'}${dosePill(x)}</span>`
+    + `<span class="dose">${nomH(x)}${manque(x) ? "" : ` <span class="unit">${unite(x)}</span>`}${dosePill(x)}</span>`
     + cuveH(x)
     + (x.cible ? `<span class="target"><b>Cible :</b> ${esc(x.cible)}</span>` : "")
     + (x.si ? `<span class="si"><b>Quand le faire :</b> ${esc(x.si)}</span>` : "")
+    + propoH(x)
     + (x.note ? `<span class="note">${esc(x.note)}</span>` : "")
     + (x.plus ? `<span class="note">${esc(x.plus.titre)}</span><ul class="note">${x.plus.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "")
     + (x.avis ? `<span class="avis"><b>À vérifier :</b> ${esc(x.avis)}</span>` : "")
@@ -1806,7 +1912,7 @@ function initMonth(){
 const qte = (q, u) => u === "g" && q >= 1000 ? fmt(q / 1000) + " kg" : u === "ml" && q >= 1000 ? fmt(q / 1000) + " L" : fmt(q) + " " + u;
 const parCuve = (x, k) => x.lignes.map((l, i) => (i ? JOINT[l.lien] || " + " : "") + (l.n || "Produit à nommer") + " " + (l.q === null ? "(dose à saisir)" : qte(l.q * k, l.u))).join("");
 function cuveH(x){
-  if (!CUVE || x.lignes.every(l => l.q === null)) return "";
+  if (!CUVE || x.ha || x.lignes.every(l => l.q === null)) return "";
   const k = CUVE.l / 100;
   return `<span class="cuve" tabindex="0"${tpa(tipL("Calcul : dose pour 100 L × " + fmt(CUVE.l) + " L ÷ 100", CUVE.n ? "Tout le verger : × " + fmt(CUVE.n) + " cuves" : ""))}><b>Dans la cuve de ${fmt(CUVE.l)} L :</b> ${esc(parCuve(x, k))}`
     + (CUVE.n ? `<br><b>Pour tout le verger (${fmt(CUVE.n)} cuves) :</b> ${esc(parCuve(x, k * CUVE.n))}` : "") + `</span>`;
@@ -2025,7 +2131,7 @@ function afLigne(it){
   let corps;
   if (it.x){
     const x = it.x;
-    corps = `<span class="quoi">${esc(nom(x))}${manque(x) ? "" : ' <span class="unit">pour 100 L d\'eau</span>'}</span> ${prioPill(x)}${dosePill(x)}` + cuveH(x)
+    corps = `<span class="quoi">${esc(nom(x))}${manque(x) ? "" : ` <span class="unit">${unite(x)}</span>`}</span> ${prioPill(x)}${dosePill(x)}` + cuveH(x)
       + (x.p !== "base" && x.si ? `<span class="dt"><b>Seulement si :</b> ${esc(x.si)}</span>` : "")
       + (x.cible ? `<span class="dt"><b>Cible :</b> ${esc(x.cible)}</span>` : "");
   } else {
@@ -2206,6 +2312,38 @@ function renderLog(){
   $("log").addEventListener("click", e => { const b = e.target.closest("[data-undo]"); if (b && !busy && journal[+b.dataset.undo]) journal[+b.dataset.undo].undo(); });
 }
 
+/* ---------- Quantités proposées par Claude, à confirmer ou corriger ---------- */
+function renderConf(){
+  const rows = [];
+  for (const x of PASSES.filter(x => !x.off).sort((x, y) => ordre(x) - ordre(y))) for (const i of propos(x)) rows.push({x, l:x.lignes[i], i});
+  const total = PASSES0.reduce((t, o) => t + (o.pr ? Object.keys(o.pr).length : 0), 0);
+  $("confcard").hidden = !total;
+  $("confh").textContent = rows.length ? `Quantités proposées par Claude, à confirmer (${rows.length})` : "Quantités proposées par Claude";
+  $("conf").innerHTML = rows.length ? `<ul class="fill">` + rows.map(({x, l, i}) =>
+      `<li data-id="${esc(x.id)}" data-i="${i}"><span><b>${esc(l.n)}</b><span class="note">${esc(quand(x))}${x.cible ? " · " + esc(x.cible) : ""}${x.ha ? " · dose par hectare" : ""}</span><span class="src">${esc(x._o.pr[i])}</span></span>`
+      + (peutModifier() ? `<input class="in num" inputmode="decimal" value="${fmt(l.q)}" aria-label="Quantité de ${esc(l.n)}, ${esc(quand(x))}">`
+        + `<select class="in" aria-label="Unité">${UNITS.map(u => `<option${u === l.u ? " selected" : ""}>${u}</option>`).join("")}</select>`
+        + `<button type="button" class="btn" data-conf="1">Confirmer</button>` : `<span class="num"><b>${fmt(l.q)} ${l.u}</b></span><span></span><span></span>`) + `</li>`).join("") + `</ul>`
+    : `<p class="note" style="margin-top:8px">${total ? "Toutes mes propositions ont été confirmées ou corrigées." : ""}</p>`;
+  if ($("conf").dataset.on) return;
+  $("conf").dataset.on = "1";
+  const sauver = li => enFile(async () => {
+    const inp = li.querySelector("input"), btn = li.querySelector("[data-conf]"), q = num(inp.value);
+    if (q === null || q === undefined){ btn.textContent = "✕ Nombre attendu"; return; }
+    const x = PASSES.find(p => p.id === li.dataset.id), i = +li.dataset.i;
+    if (!x || !x.lignes[i]) return;
+    const u = li.querySelector("select").value, d = copie(x), meme = x.lignes[i].q === q && x.lignes[i].u === u;
+    if (meme){ if (!propo(x, i)){ btn.textContent = "✓ Confirmé"; return; } d.conf = (d.conf || []).concat(i); }
+    else { d.lignes[i].q = q; d.lignes[i].u = u; }
+    btn.textContent = "…";
+    const ok = await sauverPasse(d);
+    btn.textContent = ok ? (meme ? "✓ Confirmé" : "✓ Corrigé") : "✕ Réessayer";
+    li.classList.toggle("fait", ok);
+    if (ok){ toast(`${x.lignes[i].n} : ${fmt(q)} ${u} ${meme ? "confirmé" : "enregistré"}.`); tout(true); const n = aConfirmer(); $("confh").textContent = n ? `Quantités proposées par Claude, à confirmer (${n})` : "Quantités proposées par Claude"; }
+  });
+  $("conf").addEventListener("change", e => { const li = e.target.closest("li"); if (li && e.target.matches("input, select")){ const x = PASSES.find(p => p.id === li.dataset.id), l = x && x.lignes[+li.dataset.i]; if (l && (num(li.querySelector("input").value) !== l.q || li.querySelector("select").value !== l.u)) sauver(li); } });
+  $("conf").addEventListener("click", e => { const b = e.target.closest("[data-conf]"); if (b) sauver(b.closest("li")); });
+}
 /* ---------- Quantités à saisir, à la suite ---------- */
 function renderFill(){
   const rows = [];
@@ -2218,6 +2356,7 @@ function renderFill(){
         + `<button type="button" class="btn" data-fill="1">Enregistrer</button>` : "") + `</li>`).join("") + `</ul>`
       + (peutModifier() ? `<p class="note" style="margin-top:10px">Chaque quantité s'enregistre dès que vous quittez sa case ou appuyez sur Entrée : le bouton passe à « ✓ Enregistré ».</p>` : "")
     : `<p class="note" style="margin-top:8px">Toutes les quantités sont saisies.</p>`;
+  renderConf();
   if ($("fill").dataset.on) return;
   $("fill").dataset.on = "1";
   /* La liste n'est pas redessinée après une saisie : on garde le curseur et les cases déjà tapées */
@@ -2360,10 +2499,10 @@ function initPicker(){
 }
 
 /* ---------- Cueillette ---------- */
+const CUE_DEB = ["début octobre","début novembre","mi-novembre","début décembre","mi-décembre","début janvier","la 2e semaine de janvier","la 3e semaine de janvier","la 4e semaine de janvier","début février","mi-février","début mars","mi-mars","la dernière décade de mars","début avril","début mai"];
+const CUE_FIN = ["fin octobre","mi-novembre","fin novembre","mi-décembre","fin décembre","la fin de la 1re semaine de janvier","mi-janvier","la fin de la 3e semaine de janvier","fin janvier","mi-février","fin février","au 10 mars","au 20 mars","fin mars","fin avril","fin mai"];
 let gfilter = "Tous";
 function renderGantt(){
-  const DEB = ["début octobre","début novembre","mi-novembre","début décembre","mi-décembre","début janvier","la 2e semaine de janvier","la 3e semaine de janvier","la 4e semaine de janvier","début février","mi-février","début mars","mi-mars","la dernière décade de mars","début avril","début mai"];
-  const FIN = ["fin octobre","mi-novembre","fin novembre","mi-décembre","fin décembre","la fin de la 1re semaine de janvier","mi-janvier","la fin de la 3e semaine de janvier","fin janvier","mi-février","fin février","au 10 mars","au 20 mars","fin mars","fin avril","fin mai"];
   const off = []; let acc = 0; for (const w of SLOT_W){ off.push(acc); acc += w; }
   const gm = [9,10,11,0,1,2,3,4].indexOf(now.getMonth());
   const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -2375,7 +2514,7 @@ function renderGantt(){
     for (const [nom, a, b] of vars){
       const line = nowPct === null ? "" : `<span class="nowline" style="left:${nowPct.toFixed(2)}%"></span>`;
       const bar = a === null ? `<span class="na">période non renseignée</span>`
-        : `<span class="bar" tabindex="0"${tpa(`${nom} : cueillette de ${DEB[a]} à ${FIN[b]}`)} style="left:${(off[a] / 96 * 100).toFixed(3)}%;width:${((off[b] + SLOT_W[b] - off[a]) / 96 * 100).toFixed(3)}%"></span>`;
+        : `<span class="bar" tabindex="0"${tpa(`${nom} : cueillette de ${CUE_DEB[a]} à ${CUE_FIN[b]}`)} style="left:${(off[a] / 96 * 100).toFixed(3)}%;width:${((off[b] + SLOT_W[b] - off[a]) / 96 * 100).toFixed(3)}%"></span>`;
       h += `<div class="grow"><span class="name">${nom}</span><div class="track">${bar}${line}</div></div>`;
     }
   }
