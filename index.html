@@ -273,6 +273,10 @@ ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .btn{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 15px;font-weight:700;cursor:pointer;min-height:40px}
 .btn:hover{border-color:var(--ink)}
 .cle{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);padding:20px;max-width:min(440px,92vw)}
+#vuesw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rap{max-width:min(560px,94vw)} .rap h4{margin:16px 0 6px} .rap p{color:var(--ink)} .rap .fin{color:var(--muted);font-size:.9rem}
+.rap a.btn{text-decoration:none;display:inline-block;margin-left:6px}
+.rap .adr{display:flex;gap:8px;margin:0 0 12px} .rap .adr input{flex:1;min-width:0}
 .cle::backdrop{background:rgba(0,0,0,.45)}
 .cle h3{margin:0 0 8px} .cle p{margin:0 0 12px;color:var(--muted)}
 .cle input{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
@@ -557,6 +561,7 @@ footer p{max-width:75ch}
 </footer>
 
 <div id="tipbox" role="tooltip" hidden></div>
+<dialog id="rapdlg" class="cle rap" aria-labelledby="raph"><div id="rapcorps"></div></dialog>
 <dialog id="cledlg" class="cle" aria-labelledby="cleh">
   <form method="dialog" id="cleform">
     <h3 id="cleh">Votre clé GitHub</h3>
@@ -1117,6 +1122,7 @@ async function enregistrer(col, id, data){
   if (err){ renderSync(); toast(`Non enregistré (${err}). Réessayez ; si cela se répète, donnez-moi ce message.`); return false; }
   if (data) OV[col][id] = data; else delete OV[col][id];
   rebuild();
+  planifierICS(45000);
   return true;
 }
 /* File d'attente : les saisies faites à la suite s'enregistrent l'une après l'autre, sans se marcher dessus */
@@ -1192,6 +1198,7 @@ async function chargerSite(){
   if (GH.data && GH.cle){ db = dbSite; etat = "pret"; } else { db = null; etat = "lecture"; }
   derniereErreur = "";
   rebuild(); tout();
+  planifierICS(3000);
 }
 /* La clé : saisie par vous, gardée dans ce navigateur, jamais dans l'adresse de la page */
 function demanderCle(){
@@ -1223,6 +1230,118 @@ function retirerCle(){
   try { localStorage.removeItem(CLE); } catch (e){}
   GH.cle = ""; db = null; etat = "lecture"; draft = null; tout();
   toast("Clé retirée de cet appareil.");
+}
+
+/* ---------- Rappels : le programme en calendrier (fichier .ics) ----------
+   Ce qui part dans le calendrier : les passages indispensables (avec un rappel une semaine avant),
+   les passages « selon le cas », et l'engrais du mois. Les optionnels n'y vont pas.
+   Événements sur la journée entière : pas d'heure, donc pas d'erreur de fuseau.
+   Le fichier est le même tant que les données et le mois ne changent pas : on peut le comparer à celui en ligne. */
+const ICS = {fichier:"calendrier.ics", branche:"main", mois:13};
+const icsTxt = t => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const icsPli = l => {   /* 75 octets par ligne au plus, sans couper un caractère accentué */
+  const enc = new TextEncoder(); let out = "", cur = "", n = 0;
+  for (const ch of l){ const k = enc.encode(ch).length; if (n + k > 73){ out += cur + "\r\n "; cur = ""; n = 1; } cur += ch; n += k; }
+  return out + cur;
+};
+const icsJour = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+/* Le jour d'un passage : « vers le 10 » s'il est écrit, sinon début (1er), milieu (15) ou fin (22) du mois */
+function jourDe(x, an){
+  const fin = new Date(an, x.a + 1, 0).getDate(), m = /vers le (\d{1,2})/.exec(x.txt || "");
+  const j = m ? +m[1] : /dernière semaine/.test(x.txt || "") ? fin - 6 : x.j === "m" ? 15 : x.j === "f" ? 22 : 1;
+  return new Date(an, x.a, Math.min(Math.max(j, 1), fin));
+}
+const nomCourt = x => x.lignes.map((l, i) => (i ? JOINT[l.lien] || " + " : "") + (l.n || "Produit à nommer")).join("");
+function evenements(){
+  const debut = new Date(now.getFullYear(), now.getMonth(), 1), fin = new Date(now.getFullYear(), now.getMonth() + ICS.mois, 1);
+  const lien = site ? location.origin + location.pathname : "", ev = [];
+  for (const x of PASSES){
+    if (x.off || x.p === "opt") continue;
+    for (const an of [debut.getFullYear(), debut.getFullYear() + 1]){
+      const d = jourDe(x, an);
+      if (d < debut || d >= fin) continue;
+      const corps = ["Période : " + quand(x)]
+        .concat(x.lignes.map(l => "• " + (l.n || "Produit à nommer") + " : " + (l.q === null ? "dose à relever sur l'étiquette" : fmt(l.q) + " " + l.u + " pour 100 L d'eau")))
+        .concat(x.cible ? ["Cible : " + x.cible] : [], x.si ? ["Condition : " + x.si] : [], x.note ? [x.note] : [], x.avis ? ["À vérifier : " + x.avis] : [], [PRIO[x.p] + "."], lien ? [lien] : []);
+      ev.push({uid:`${x.id}-${an}`, d, titre:(x.p === "base" ? "À faire : " : "Si besoin : ") + nomCourt(x), corps});
+      if (x.p === "base"){
+        const p = new Date(d); p.setDate(p.getDate() - 7);
+        if (p >= debut) ev.push({uid:`${x.id}-${an}-avant`, d:p, titre:"Dans 7 jours : " + nomCourt(x), corps:["À préparer : produits, pulvérisateur, météo de la semaine."].concat(corps)});
+      }
+    }
+  }
+  for (let d = new Date(debut); d < fin; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)){
+    const m = d.getMonth();
+    if (!(NPK.n[m] || NPK.p[m] || NPK.k[m]) && !GRAN[m]) continue;
+    ev.push({uid:`engrais-${d.getFullYear()}-${m + 1}`, d, titre:`Engrais ${/^[aeiouyéèh]/.test(bas(m)) ? "d'" : "de "}${bas(m)} : azote ${fmt(NPK.n[m])} · phosphore ${fmt(NPK.p[m])} · potasse ${fmt(NPK.k[m])} kg`,
+      corps:[`Quantités ${baseTxt()}.`].concat(GRAN[m] ? ["Granulés au pied des arbres ce mois-ci : le détail par catégorie d'arbres est sur la page, onglet Fertilisation."] : [], lien ? [lien] : [])});
+  }
+  return ev.sort((a, b) => a.d - b.d || (a.uid < b.uid ? -1 : 1));
+}
+function fabriquerICS(){
+  const l = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Calendrier du verger//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+    "X-WR-CALNAME:Verger d'agrumes","X-WR-CALDESC:" + icsTxt("Traitements, apports foliaires et engrais du verger. Fabriqué par la page du calendrier."),
+    "REFRESH-INTERVAL;VALUE=DURATION:PT6H","X-PUBLISHED-TTL:PT6H"];
+  for (const e of evenements()){
+    const dem = new Date(e.d); dem.setDate(dem.getDate() + 1);
+    l.push("BEGIN:VEVENT", "UID:" + e.uid + "@calendrier-verger", "DTSTAMP:20270101T000000Z",
+      "DTSTART;VALUE=DATE:" + icsJour(e.d), "DTEND;VALUE=DATE:" + icsJour(dem),
+      "SUMMARY:" + icsTxt(e.titre), "DESCRIPTION:" + icsTxt(e.corps.join("\n")), "TRANSP:TRANSPARENT",
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsTxt(e.titre), "TRIGGER:PT7H", "END:VALARM", "END:VEVENT");
+  }
+  l.push("END:VCALENDAR");
+  return l.map(icsPli).join("\r\n") + "\r\n";
+}
+function telechargerICS(){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([fabriquerICS()], {type:"text/calendar;charset=utf-8"}));
+  a.download = "verger.ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+/* Sur le site : le calendrier auquel on s'abonne est un fichier du site, réécrit par la page quand il a changé */
+let icsT = null, icsEtat = "";   /* "", "ok", "absent" */
+const icsApi = () => `https://api.github.com/repos/${site.owner}/${site.repo}/contents/${ICS.fichier}`;
+function planifierICS(delai){ if (!site || !GH.cle) return; clearTimeout(icsT); icsT = setTimeout(publierICS, delai); }
+async function publierICS(){
+  if (!site || !GH.cle || etat !== "pret" || busy) return;
+  try {
+    const txt = fabriquerICS();
+    const r = await fetch(`${icsApi()}?ref=${ICS.branche}`, {headers:ghHead(), cache:"no-store"});
+    let sha = null;
+    if (r.ok){ const j = await r.json(); sha = j.sha; if (unb64(j.content || "") === txt){ icsEtat = "ok"; return; } }
+    else if (r.status !== 404) return;
+    const w = await fetch(icsApi(), {method:"PUT", headers:{...ghHead(), "Content-Type":"application/json"}, body:JSON.stringify({message:"Calendrier : mise à jour des rappels", branch:ICS.branche, content:b64(txt), ...(sha ? {sha} : {})})});
+    if (w.ok) icsEtat = "ok";
+  } catch (e){}
+}
+async function ouvrirRappels(){
+  const n = evenements().length, dlg = $("rapdlg"), adr = site ? location.origin + location.pathname + ICS.fichier : "";
+  const corps = () => `<h3 id="raph">Vos rappels dans le calendrier</h3>`
+    + `<p>${n} rappels sur ${ICS.mois} mois : les passages indispensables, chacun avec un rappel une semaine avant ; les passages « selon le cas » ; l'engrais du mois. Les optionnels n'y sont pas.</p>`
+    + (site ? (icsEtat === "absent"
+        ? `<p class="msg">Le calendrier en ligne n'existe pas encore. Il se crée tout seul quand la page est ouverte avec la clé : revenez ici dans deux minutes.</p>`
+        : `<h4>S'abonner : le calendrier suit vos modifications</h4>`
+        + `<p><b>iPhone, iPad ou Mac.</b> <a class="btn pri" href="${esc(adr.replace(/^https?:/, "webcal:"))}">S'abonner</a><br>Laissez les alertes activées. Sur Mac, décochez « Supprimer les alertes ».</p>`
+        + `<p><b>Google Agenda (Android).</b> Depuis un ordinateur : Autres agendas, « + », « À partir de l'URL », puis collez cette adresse. Réglez ensuite une notification pour cet agenda.</p>`
+        + `<p><b>Outlook.</b> Ajouter un calendrier, « S'abonner à partir du web », même adresse.</p>`
+        + `<div class="adr"><input id="rapadr" readonly value="${esc(adr)}" aria-label="Adresse du calendrier"><button type="button" class="btn" id="rapcop">Copier</button></div>`
+        + `<p class="fin">Chez Google et Outlook, une modification peut mettre jusqu'à un jour à arriver. Ce calendrier est public, comme le site.</p>`)
+      : `<p class="fin">L'abonnement, qui suit vos modifications, se fait depuis le site public.</p>`)
+    + `<h4>Ou l'ajouter une seule fois</h4><p>Un fichier à ouvrir avec votre calendrier. Il ne se met pas à jour : à refaire après une modification.</p>`
+    + `<div class="acts"><button type="button" class="btn" id="raptel">Télécharger le fichier</button><button type="button" class="btn pri" id="rapfin">Fermer</button></div>`;
+  const poser = () => {
+    $("rapcorps").innerHTML = corps();
+    $("raptel").onclick = telechargerICS;
+    $("rapfin").onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute("open");
+    if ($("rapcop")) $("rapcop").onclick = async () => { try { await navigator.clipboard.writeText(adr); $("rapcop").textContent = "✓ Copiée"; } catch (e){ $("rapadr").select(); } };
+  };
+  poser();
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  if (site && icsEtat !== "ok"){   /* le fichier est-il déjà en ligne ? */
+    try { const r = await fetch(ICS.fichier, {method:"HEAD", cache:"no-store"}); icsEtat = r.ok ? "ok" : "absent"; } catch (e){ icsEtat = "absent"; }
+    poser();
+  }
 }
 
 async function charger(){
@@ -1278,10 +1397,10 @@ function renderSync(){
   $("nfill").textContent = f || "";
   /* la bascule simple / avancée vit dans l'en-tête : elle vaut pour toute la page */
   const sw = $("vuesw");
-  sw.innerHTML = `<span class="segv" role="group" aria-label="Niveau de détail"><button type="button" data-vue="0" aria-pressed="${!avance}">Vue simple</button><button type="button" data-vue="1" aria-pressed="${avance}">Vue avancée</button></span>`;
+  sw.innerHTML = `<button type="button" class="btn" id="gorap">Rappels</button><span class="segv" role="group" aria-label="Niveau de détail"><button type="button" data-vue="0" aria-pressed="${!avance}">Vue simple</button><button type="button" data-vue="1" aria-pressed="${avance}">Vue avancée</button></span>`;
   if (sw.dataset.on) return;
   sw.dataset.on = "1";
-  sw.addEventListener("click", e => { const b = e.target.closest("[data-vue]"); if (b) setVue(b.dataset.vue === "1"); });
+  sw.addEventListener("click", e => { const b = e.target.closest("[data-vue]"); if (b) setVue(b.dataset.vue === "1"); else if (e.target.closest("#gorap")) ouvrirRappels(); });
 }
 let toastT;
 function toast(msg, lab, fn){
