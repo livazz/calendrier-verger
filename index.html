@@ -122,8 +122,12 @@ main{padding:24px 0 56px}
 .rqn .rqs.loc{color:var(--warn);font-weight:700}
 .rq-off .rqn{display:none}
 .rqroot{position:relative}
-.rq-cote main .wrap{max-width:1384px;padding-right:264px}
-.rq-cote .rqn.cote{position:absolute;width:224px;margin:0;max-width:none}
+.rq-cote .rqn.cote{position:absolute;margin:0;max-width:none;left:auto}
+.rq-cote .rqn.cote:focus-within{z-index:20}
+.rq-cote .rqn.cote.etroit:focus-within{width:224px !important}
+.rq-cote .rqn.cote.etroit:focus-within textarea{box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.rq-cote .rqn.cote.etroit:not(:focus-within) textarea{white-space:nowrap;height:34px !important;padding:6px 7px}
+.rq-cote .rqn.cote.etroit:not(:focus-within) .rqs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rap textarea{width:100%;min-height:76px;resize:vertical;font:inherit;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;margin-bottom:8px}
 .rap .rqliste{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px;max-height:40vh;overflow:auto}
 .rap .rqliste li{border-top:1px solid var(--line);padding-top:8px}
@@ -1819,7 +1823,7 @@ function cuveBar(){
    Toujours visible : dans la marge de droite sur grand écran, sous le titre sinon.
    Le texte est gardé sur l'appareil pendant la frappe, puis enregistré avec le reste (collection « remarques »)
    dès qu'on quitte la case, si la page peut écrire. */
-const RQ = {cle:"verger-remarques", loc:{}, visible:true, actif:null, pos:0, large:1100, pret:false};
+const RQ = {cle:"verger-remarques", loc:{}, visible:true, actif:null, pos:0, ecart:6, mini:64, w:224, pret:false};
 try { RQ.loc = JSON.parse(localStorage.getItem(RQ.cle) || "{}") || {}; } catch (e){}
 try { RQ.visible = localStorage.getItem("verger-remarques-vues") !== "non"; } catch (e){}
 const rqGarder = () => { try { localStorage.setItem(RQ.cle, JSON.stringify(RQ.loc)); } catch (e){} };
@@ -1843,11 +1847,14 @@ function rqPlacer(h, hote, z, cote){
     const rr = racine.getBoundingClientRect(), par = racine.parentElement, pcs = getComputedStyle(par);
     const grille = pcs.display.includes("grid") && pcs.gridTemplateColumns.split(" ").length > 1 && !par.classList.contains("year");
     ok = !grille && Math.abs(bord - rr.right) < 60;
-    haut = Math.max(0, Math.round(hote.getBoundingClientRect().top - rr.top)); dec = Math.round(bord - rr.right + 20);
+    haut = Math.max(0, Math.round(hote.getBoundingClientRect().top - rr.top)); dec = Math.round(bord - rr.right + RQ.ecart);
   }
-  z.classList.toggle("cote", ok);
+  const etroit = ok && RQ.w < 150;
+  z.classList.toggle("cote", ok); z.classList.toggle("etroit", etroit);
+  ta.placeholder = etroit ? "✎ Note" : "Remarque : " + z.dataset.ou;
+  ta.title = etroit ? "Remarque sur : " + z.dataset.ou : "";
   racine.classList.toggle("rqroot", ok || racine.classList.contains("rqroot") && !!racine.querySelector(".rqn.cote"));
-  z.style.left = ok ? `calc(100% + ${dec}px)` : ""; z.style.top = ok ? haut + "px" : "";
+  z.style.right = ok ? -(dec + RQ.w) + "px" : ""; z.style.width = ok ? RQ.w + "px" : ""; z.style.top = ok ? haut + "px" : "";
   z.dataset.haut = haut;
   ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px";
 }
@@ -1863,7 +1870,10 @@ function rqEmpiler(){
   }
 }
 function poserRemarques(){
-  const cote = RQ.visible && innerWidth >= RQ.large;
+  /* la page reste centrée : les cases prennent la place libre dans la marge de droite, collées à la section */
+  const w0 = document.querySelector("main .wrap"), libre = w0 ? document.documentElement.clientWidth - (w0.getBoundingClientRect().right - parseFloat(getComputedStyle(w0).paddingRight)) - RQ.ecart - 8 : 0;
+  RQ.w = Math.min(224, Math.floor(libre));
+  const cote = RQ.visible && RQ.w >= RQ.mini;
   document.body.classList.toggle("rq-off", !RQ.visible);
   document.body.classList.toggle("rq-cote", cote);
   rqCompte(); rqEcoutes();
@@ -1894,7 +1904,8 @@ function poserRemarques(){
 function rqEcoutes(){
   if (RQ.pret) return;
   RQ.pret = true;
-  document.addEventListener("focusin", e => { const k = e.target.dataset && e.target.dataset.rqt; if (k && e.target.closest(".rqn")) RQ.actif = k; });
+  const taille = ta => { ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; };
+  document.addEventListener("focusin", e => { const k = e.target.dataset && e.target.dataset.rqt; if (k && e.target.closest(".rqn")){ RQ.actif = k; requestAnimationFrame(() => taille(e.target)); } });
   /* la case en cours n'est oubliée que si l'on va ailleurs : un réaffichage qui la remplace ne compte pas */
   document.addEventListener("focusout", e => { if (e.target.dataset && e.target.dataset.rqt && e.relatedTarget) RQ.actif = null; });
   document.addEventListener("pointerdown", e => { if (!(e.target.closest && e.target.closest(".rqn"))) RQ.actif = null; }, true);
