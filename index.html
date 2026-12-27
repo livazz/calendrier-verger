@@ -404,6 +404,18 @@ body:not(.avance) .adv{display:none}
 [data-tip]{cursor:help}
 button [data-tip],.seg[data-tip],.grp [data-tip]{cursor:pointer}
 .tip{border-bottom:1px dotted currentColor}
+/* Valeur modifiable sur place : crayon au survol, case de saisie au clic */
+body.peut [data-ed]{position:relative;cursor:pointer}
+body.peut [data-ed]::after{content:"✎";position:absolute;right:-.95em;bottom:-1.05em;z-index:2;width:1.55em;height:1.55em;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--surface);font:400 .72rem/1 var(--body);opacity:0;pointer-events:none;transition:opacity .12s}
+body.peut td[data-ed]::after{right:auto;left:3px;bottom:auto;top:50%;margin-top:-.78em}
+body.peut .vg > div[data-ed]::after,body.peut .npk > div[data-ed]::after{right:6px;top:6px;bottom:auto}
+body.peut [data-ed]:hover,body.peut [data-ed].arme{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+body.peut [data-ed]:hover::after,body.peut [data-ed]:focus-visible::after,body.peut [data-ed].arme::after{opacity:1}
+body [data-ed].enedit{outline:0;border-bottom-color:transparent;cursor:auto}
+body [data-ed].enedit::after{display:none}
+.edin{font:inherit;font-size:max(1em,16px);color:var(--ink);background:var(--surface);border:2px solid var(--accent);border-radius:5px;padding:0 4px;min-width:3ch;text-align:right;box-sizing:content-box}
+.edin:disabled{opacity:.6}
+.edu{white-space:pre}
 #tipbox{position:fixed;z-index:20;left:0;top:0;max-width:min(330px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:9px;padding:8px 11px;font-size:.9rem;font-weight:400;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none;white-space:pre-line}
 #tipbox[hidden]{display:none}
 .vg > div[data-tip]:focus-visible,.npk > div[data-tip]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -933,7 +945,8 @@ const DECISIONS = [
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Une valeur avec son infobulle. Le texte de l'infobulle dit d'où vient la valeur. */
-const tp = (txt, tip, focus) => `<span class="tip"${focus === false ? "" : ' tabindex="0"'} data-tip="${esc(tip)}">${esc(txt)}</span>`;
+const edAttr = k => k ? ` data-ed="${esc(k)}"` : "";
+const tp = (txt, tip, focus, ed) => `<span class="tip"${focus === false ? "" : ' tabindex="0"'} data-tip="${esc(tip)}"${focus === false ? "" : edAttr(ed)}>${esc(txt)}</span>`;
 const tpa = tip => ` data-tip="${esc(tip)}"`;
 let hideTip = () => {};
 function initTips(){
@@ -1046,7 +1059,9 @@ const tipLigne = (x, i) => {
   return tipL(parVous(v), ol ? `Avant : ${ol.n}${ol.q === null ? ", sans quantité" : " " + fmt(ol.q) + " " + ol.u}` : "Produit ajouté par vous", ol ? "Source d'origine : " + (o.pr && o.pr[i] ? "proposition de Claude" : o.src) : "");
 };
 /* Le nom d'un passage, chaque quantité portant son infobulle */
-const nomH = (x, focus) => x.lignes.map((l, i) => (i ? JOINT[l.lien] || " + " : "") + esc(l.n || "Produit à nommer") + (l.q === null ? "" : " " + tp(fmt(l.q) + " " + l.u, tipLigne(x, i), focus))).join("");
+const nomH = (x, focus) => x.lignes.map((l, i) => (i ? JOINT[l.lien] || " + " : "") + esc(l.n || "Produit à nommer")
+  + (l.q === null ? (focus === false ? "" : " " + tp("… " + l.u, "Quantité à saisir : à relever sur l'étiquette", focus, "dose|" + x.id + "|" + i))
+    : " " + tp(fmt(l.q) + " " + l.u, tipLigne(x, i), focus, "dose|" + x.id + "|" + i))).join("");
 /* la période : infobulle seulement si vous l'avez changée, ou si elle vient d'une décision */
 const quandH = (x, focus) => x._o && quand(x) !== quand(x._o) ? tp(quand(x), tipL(parVous(OV.passes[x.id]), "Avant : " + quand(x._o)), focus)
   : x._o && x._o.srcQ ? tp(quand(x), "Date fixée par " + x._o.srcQ, focus) : esc(quand(x));
@@ -1063,8 +1078,8 @@ const srcNpk = (k, m) => srcVal(NPK[k][m], NPK0[k][m], " kg", XLS_NPK, OV.engrai
 /* nombres nus dans une formule : ce qu'ils sont, puis leur source */
 const tipG = (m, i, j) => tipL(`${j ? "Potasse" : "Azote"} par arbre, ${GRAN_CATS[i]}`, srcG(m, i * 2 + j));
 const tipCat = i => tipL(`Nombre d'arbres, ${GRAN_CATS[i]}`, srcCat(i));
-const granOpH = (m, j) => "(" + V.cats.map((c, i) => `${tp(fmt(GRAN[m][i * 2 + j]) + " g", tipG(m, i, j))} × ${tp(fmt(c), tipCat(i))}`).join(" + ") + ") ÷ 1000";
-const granCell = (m, i, j) => { const g = GRAN[m][i * 2 + j]; return `<td class="r" tabindex="0"${tpa(tipL(srcG(m, i * 2 + j), `Soit ${fmt(g * V.cats[i] / 1000)} kg pour les ${fmt(V.cats[i])} arbres de cette catégorie`))}>${fmt(g)} g</td>`; };
+const granOpH = (m, j) => "(" + V.cats.map((c, i) => `${tp(fmt(GRAN[m][i * 2 + j]) + " g", tipG(m, i, j), true, "gran|" + m + "|" + (i * 2 + j))} × ${tp(fmt(c), tipCat(i), true, "cat|" + i)}`).join(" + ") + ") ÷ 1000";
+const granCell = (m, i, j) => { const g = GRAN[m][i * 2 + j]; return `<td class="r" tabindex="0"${tpa(tipL(srcG(m, i * 2 + j), `Soit ${fmt(g * V.cats[i] / 1000)} kg pour les ${fmt(V.cats[i])} arbres de cette catégorie`))}${edAttr("gran|" + m + "|" + (i * 2 + j))}>${fmt(g)} g</td>`; };
 const tipMois = (k, m) => tipL(`${NPK_NOM[k]}, ${bas(m)}`, srcNpk(k, m));
 const tipSomme = k => "Calculé : " + (NPK[k].map((q, m) => q > 0 ? `${bas(m)} ${fmt(q)}` : null).filter(Boolean).join(" + ") || "aucun apport");
 const tipHa = () => tipL("Superficie du verger", srcVal(V.ha, V0.ha, " ha", DIT, OV.verger.reglages));
@@ -1075,14 +1090,14 @@ const tipNpk = (k, m, nu) => { const q = NPK[k][m]; return tipL(nu ? `${NPK_NOM[
 function calculs(){
   const ks = ["n","p","k"], rows = [], nomk = k => NPK_NOM[k].toLowerCase();
   const tot = k => tp(fmt(total(k)) + " kg", tipSomme(k));
-  for (const k of ks) rows.push([`${NPK_NOM[k]}, total de l'année`, NPK[k].map((q, m) => q > 0 ? tp(fmt(q), tipMois(k, m)) : null).filter(Boolean).join(" + ") || "0",
+  for (const k of ks) rows.push([`${NPK_NOM[k]}, total de l'année`, NPK[k].map((q, m) => q > 0 ? tp(fmt(q), tipMois(k, m), true, "npk|" + k + "|" + m) : null).filter(Boolean).join(" + ") || "0",
     esc(fmt(total(k)) + " kg")]);
-  for (const k of ks) rows.push([`${NPK_NOM[k]} par hectare`, `${tot(k)} ÷ ${tp(fmt(V.ha) + " ha", tipHa())}`, esc(fmt(total(k) / V.ha) + " kg/ha")]);
-  for (const k of ks) rows.push([`${NPK_NOM[k]} par arbre`, `${tot(k)} ÷ ${tp(fmt(V.nb) + " arbres", tipNb())}`, tp(fmt(total(k) / V.nb) + " kg", `Soit ${Math.round(total(k) / V.nb * 1000)} g par arbre`)]);
-  for (const k of ks) rows.push([`${NPK_NOM[k]} par tonne produite`, `${tot(k)} ÷ ${tp(fmt(V.t) + " t", tipT())}`, esc(fmt(total(k) / V.t) + " kg/t")]);
-  rows.push(["Rendement visé", `${tp(fmt(V.t) + " t", tipT())} ÷ ${tp(fmt(V.ha) + " ha", tipHa())}`, esc(fmt(V.t / V.ha) + " t/ha")]);
-  rows.push(["Arbres par hectare", `${tp(fmt(V.nb) + " arbres", tipNb())} ÷ ${tp(fmt(V.ha) + " ha", tipHa())}`, esc(fmt(V.nb / V.ha) + " arbres/ha")]);
-  rows.push(["Arbres, toutes catégories", V.cats.map((c, i) => tp(fmt(c), tipCat(i))).join(" + "), tp(fmt(V.cats.reduce((x, y) => x + y, 0)) + " arbres", "À comparer aux " + fmt(V.nb) + " arbres du programme d'engrais")]);
+  for (const k of ks) rows.push([`${NPK_NOM[k]} par hectare`, `${tot(k)} ÷ ${tp(fmt(V.ha) + " ha", tipHa(), true, "v|ha")}`, esc(fmt(total(k) / V.ha) + " kg/ha")]);
+  for (const k of ks) rows.push([`${NPK_NOM[k]} par arbre`, `${tot(k)} ÷ ${tp(fmt(V.nb) + " arbres", tipNb(), true, "v|nb")}`, tp(fmt(total(k) / V.nb) + " kg", `Soit ${Math.round(total(k) / V.nb * 1000)} g par arbre`)]);
+  for (const k of ks) rows.push([`${NPK_NOM[k]} par tonne produite`, `${tot(k)} ÷ ${tp(fmt(V.t) + " t", tipT(), true, "v|t")}`, esc(fmt(total(k) / V.t) + " kg/t")]);
+  rows.push(["Rendement visé", `${tp(fmt(V.t) + " t", tipT(), true, "v|t")} ÷ ${tp(fmt(V.ha) + " ha", tipHa(), true, "v|ha")}`, esc(fmt(V.t / V.ha) + " t/ha")]);
+  rows.push(["Arbres par hectare", `${tp(fmt(V.nb) + " arbres", tipNb(), true, "v|nb")} ÷ ${tp(fmt(V.ha) + " ha", tipHa(), true, "v|ha")}`, esc(fmt(V.nb / V.ha) + " arbres/ha")]);
+  rows.push(["Arbres, toutes catégories", V.cats.map((c, i) => tp(fmt(c), tipCat(i), true, "cat|" + i)).join(" + "), tp(fmt(V.cats.reduce((x, y) => x + y, 0)) + " arbres", "À comparer aux " + fmt(V.nb) + " arbres du programme d'engrais")]);
   for (const m of [0, 2]) for (const [j, k] of [[0,"n"],[1,"k"]])
     rows.push([`Granulés ${de(m)}, ${nomk(k)}`, granOpH(m, j),
       esc(fmt(granKg(m, j)) + " kg") + ", pour "
@@ -1098,12 +1113,12 @@ function renderVerger(){
   const somme = V.cats.reduce((x, y) => x + y, 0);
   let h;
   if (!vDraft){
-    const tuile = (v, l, tip) => `<div tabindex="0"${tpa(tip)}><div class="v">${v}</div><div class="l">${l}</div></div>`;
+    const tuile = (v, l, tip, ed) => `<div tabindex="0"${tpa(tip)}${edAttr(ed)}><div class="v">${v}</div><div class="l">${l}</div></div>`;
     const rg = OV.verger.reglages;
-    h = `<div class="vg num">` + tuile(fmt(V.ha) + " ha", "Superficie", tipL(srcVal(V.ha, V0.ha, " ha", DIT, rg), "Sert à : kilos par hectare, arbres par hectare"))
-      + tuile(fmt(V.t) + " t", "Production visée", tipL(srcVal(V.t, V0.t, " t", DIT, rg), "Sert à : kilos d'engrais par tonne, rendement par hectare"))
-      + tuile(fmt(V.nb), "Arbres du programme", tipL(srcVal(V.nb, V0.nb, "", DIT, rg), "Sert à : kilos et grammes par arbre"))
-      + GRAN_CATS.map((c, i) => tuile(fmt(V.cats[i]), c, tipL(srcCat(i), "Sert à : convertir les grammes par arbre en kilos de granulés"))).join("") + `</div>`
+    h = `<div class="vg num">` + tuile(fmt(V.ha) + " ha", "Superficie", tipL(srcVal(V.ha, V0.ha, " ha", DIT, rg), "Sert à : kilos par hectare, arbres par hectare"), "v|ha")
+      + tuile(fmt(V.t) + " t", "Production visée", tipL(srcVal(V.t, V0.t, " t", DIT, rg), "Sert à : kilos d'engrais par tonne, rendement par hectare"), "v|t")
+      + tuile(fmt(V.nb), "Arbres du programme", tipL(srcVal(V.nb, V0.nb, "", DIT, rg), "Sert à : kilos et grammes par arbre"), "v|nb")
+      + GRAN_CATS.map((c, i) => tuile(fmt(V.cats[i]), c, tipL(srcCat(i), "Sert à : convertir les grammes par arbre en kilos de granulés"), "cat|" + i)).join("") + `</div>`
       + (somme !== V.nb ? `<p class="note" style="margin-top:10px">Le programme est donné pour ${fmt(V.nb)} arbres, mais les quatre catégories en comptent ${fmt(somme)} (${V.cats.map(fmt).join(" + ")}). Corrigez le chiffre qui n'est pas le bon.</p>` : "")
       + `<div class="tt" style="border:0;background:none;padding:0;margin-top:6px"><span class="foot"><span>${OV.verger.reglages ? '<span class="pill mod">modifié par vous</span>' : ""}</span>`
       + (peutModifier() ? `<button type="button" class="lnk" data-vg="open">✎ Modifier le verger</button>` : "") + `</span></div>`;
@@ -1579,6 +1594,7 @@ async function charger(){
   tout();
 }
 function renderSync(){
+  document.body.classList.toggle("peut", peutModifier());
   const n = changes().length, f = aSaisir();
   const [led, titre, sous] = busy ? ["wait","Enregistrement…",""]
     : etat === "pret" && derniereErreur ? ["ko","Dernière saisie non enregistrée", `Message : ${derniereErreur}. Réessayez.`]
@@ -1613,6 +1629,126 @@ function toast(msg, lab, fn){
   t.innerHTML = `<span>${esc(msg)}</span>` + (lab ? `<button type="button">${esc(lab)}</button>` : "");
   if (lab) t.querySelector("button").onclick = () => { t.hidden = true; fn(); };
   clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 7000);
+}
+
+/* ---------- Modifier une valeur sur place, comme dans un tableur ----------
+   Une valeur de base porte data-ed. Un clic (ou Entrée / F2 au clavier) la change en case de saisie :
+   Entrée, ou sortir de la case, valide ; Échap annule. La valeur est enregistrée comme depuis les formulaires,
+   puis tout ce qui l'affiche ou la calcule est redessiné. Au doigt : un premier toucher montre l'infobulle
+   et le crayon, un second ouvre la case. */
+function edDef(cle){
+  const [t, a, b] = String(cle).split("|");
+  if (t === "dose"){
+    const x = PASSES.find(p => p.id === a), i = +b, l = x && x.lignes[i];
+    return l ? {v:l.q, u:l.u, quoi:l.n || "Produit", min:1e-9, max:100000,
+      save:q => { const y = PASSES.find(p => p.id === a); if (!y || !y.lignes[i]) return false; const d = copie(y); d.lignes[i] = {...d.lignes[i], q}; return sauverPasse(d); }} : null;
+  }
+  if (t === "npk" && NPK[a]){
+    const m = +b;
+    return {v:NPK[a][m], u:"kg", quoi:`${NPK_NOM[a]}, ${bas(m)}`, min:0, max:5000,
+      save:q => { const v = {n:NPK.n[m], p:NPK.p[m], k:NPK.k[m]}, o = {n:NPK0.n[m], p:NPK0.p[m], k:NPK0.k[m]}; v[a] = q; return enregistrer("engrais", "m" + m, same(v, o) ? null : {...v, orig:o}); }};
+  }
+  if (t === "gran" && GRAN[a]){
+    const m = +a, n = +b;
+    return {v:GRAN[m][n], u:"g", quoi:`${n % 2 ? "Potasse" : "Azote"} par arbre, ${GRAN_CATS[n >> 1]}`, min:0, max:5000,
+      save:q => { const v = GRAN[m].slice(); v[n] = q; return enregistrer("granules", "g" + m, same(v, GRAN0[m].v) ? null : {v, orig:GRAN0[m].v.slice()}); }};
+  }
+  if (t === "v" || t === "cat"){
+    const i = +a;
+    const d = t === "cat" ? {v:V.cats[i], u:"", quoi:"Nombre d'arbres, " + GRAN_CATS[i], min:0, max:100000, ent:true}
+      : a === "ha" ? {v:V.ha, u:"ha", quoi:"Superficie", min:1e-9, max:10000}
+      : a === "t" ? {v:V.t, u:"t", quoi:"Production visée", min:1e-9, max:100000}
+      : a === "nb" ? {v:V.nb, u:"", quoi:"Arbres du programme", min:1, max:1000000, ent:true} : null;
+    if (!d || d.v === undefined) return null;
+    d.save = q => { const r = clone(V); if (t === "cat") r.cats[i] = q; else r[a] = q; return enregistrer("verger", "reglages", same(r, V0) ? null : {ha:r.ha, t:r.t, nb:r.nb, cats:r.cats.slice()}); };
+    return d;
+  }
+  if (t === "cuve" && CUVE) return {v:CUVE.l, u:"L", quoi:"Taille de la cuve", min:1, max:20000,
+    save:q => { const c = OV.verger.cuve || {}; return enregistrer("verger", "cuve", c.n > 0 ? {l:q, n:c.n} : {l:q}); }};
+  return null;
+}
+const EDT = {el:null, hold:null, html:"", tip:null, def:null, cle:"", fin:false, arme:null, ptr:"mouse", suite:null};
+const edLarg = v => Math.max(3, String(v).length + 1) + "ch";
+function edOuvrir(el){
+  const cle = el.dataset.ed, def = edDef(cle);
+  if (!def || !peutModifier() || EDT.fin) return;
+  edFermer();
+  const hold = el.querySelector(":scope > .v") || el, val = def.v === null ? "" : fmt(def.v);
+  Object.assign(EDT, {el, hold, html:hold.innerHTML, tip:el.hasAttribute("data-tip") ? el.dataset.tip : null, def, cle});
+  el.removeAttribute("data-tip"); el.classList.add("enedit"); el.classList.remove("arme"); hideTip();
+  hold.innerHTML = `<input class="edin num" inputmode="decimal" autocomplete="off" aria-label="${esc(def.quoi + (def.u ? ", en " + def.u : ""))}" value="${esc(val)}" style="width:${edLarg(val)}">`
+    + (def.u ? `<span class="edu"> ${esc(def.u)}</span>` : "");
+  const inp = hold.querySelector(".edin"); inp.focus(); inp.select();
+}
+/* annule : remet l'affichage d'avant */
+function edFermer(){
+  const {el, hold} = EDT;
+  if (!el) return;
+  EDT.el = null;
+  if (!hold.isConnected) return;
+  hold.innerHTML = EDT.html; el.classList.remove("enedit");
+  if (EDT.tip !== null) el.dataset.tip = EDT.tip;
+}
+/* après une validation : si l'on a cliqué sur une autre valeur, sa case s'ouvre à son tour */
+function edSuite(){
+  const s = EDT.suite; EDT.suite = null;
+  if (!s) return;
+  const c = [...document.querySelectorAll("[data-ed]")].filter(n => n.dataset.ed === s.k && n.offsetParent !== null)
+    .map(n => { const r = n.getBoundingClientRect(); return [Math.hypot(r.left + r.width / 2 - s.x, r.top + r.height / 2 - s.y), n]; }).sort((p, q) => p[0] - q[0])[0];
+  if (c) edOuvrir(c[1]);
+}
+async function edValider(sortie){
+  const {el, hold, def, cle} = EDT;
+  if (!el || EDT.fin) return;
+  const inp = hold.querySelector(".edin");
+  if (!inp){ edFermer(); edSuite(); return; }
+  const q = num(inp.value);
+  if (q === null || q === def.v){ edFermer(); edSuite(); return; }
+  const refus = q === undefined ? "Entrez un nombre, par exemple 12,5."
+    : def.ent && !Number.isInteger(q) ? "Entrez un nombre entier."
+    : q < def.min ? (def.min > 0 ? "La valeur doit être supérieure à zéro." : "La valeur ne peut pas être négative.")
+    : q > def.max ? `La valeur ne peut pas dépasser ${fmt(def.max)}.` : "";
+  if (refus){ toast(refus); if (sortie){ edFermer(); EDT.suite = null; } else inp.select(); return; }
+  EDT.fin = true; inp.readOnly = true; inp.classList.add("att");
+  let ok = false;
+  try { ok = await enFile(() => def.save(q)); } catch (e){ ok = false; }
+  EDT.fin = false;
+  if (!ok){ edFermer(); EDT.suite = null; return; }
+  EDT.el = null;
+  const avant = def.v, u = def.u ? " " + def.u : "";
+  tout();
+  toast(`${def.quoi} : ${avant === null ? "" : fmt(avant) + u + " → "}${fmt(q)}${u}. Mis à jour partout.`, avant === null ? "" : "Annuler",
+    async () => { const d = edDef(cle); if (d && await enFile(() => d.save(avant))){ tout(); toast("Valeur d'avant rétablie."); } });
+  edSuite();
+}
+function initEd(){
+  const cible = e => e.target && e.target.closest ? e.target.closest("[data-ed]") : null;
+  const dans = e => !!(e.target && e.target.classList && e.target.classList.contains("edin"));
+  const desarmer = () => { if (EDT.arme){ EDT.arme.classList.remove("arme"); EDT.arme = null; } };
+  document.addEventListener("pointerdown", e => {
+    EDT.ptr = e.pointerType || "mouse";
+    const el = cible(e);
+    EDT.suite = EDT.el && el && el !== EDT.el && EDT.ptr !== "touch" ? {k:el.dataset.ed, x:e.clientX, y:e.clientY} : null;
+  }, true);
+  document.addEventListener("click", e => {
+    if (dans(e)){ e.stopPropagation(); return; }
+    const el = cible(e);
+    if (!el || !peutModifier() || el === EDT.el){ desarmer(); return; }
+    if (EDT.fin || EDT.suite){ e.preventDefault(); e.stopPropagation(); return; }
+    if (EDT.ptr === "touch" && EDT.arme !== el){ desarmer(); EDT.arme = el; el.classList.add("arme"); return; }
+    e.preventDefault(); e.stopPropagation(); desarmer();
+    edOuvrir(el);
+  }, true);
+  document.addEventListener("keydown", e => {
+    if (dans(e)){
+      if (e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); EDT.suite = null; edValider(false); }
+      else if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); const el = EDT.el; EDT.suite = null; edFermer(); if (el && el.isConnected) el.focus(); }
+      return;
+    }
+    if ((e.key === "Enter" || e.key === "F2") && e.target && e.target.dataset && e.target.dataset.ed && peutModifier()){ e.preventDefault(); e.stopPropagation(); edOuvrir(e.target); }
+  }, true);
+  document.addEventListener("focusout", e => { if (dans(e)) setTimeout(() => { if (EDT.el && !EDT.fin && document.activeElement !== e.target) edValider(true); }, 0); }, true);
+  document.addEventListener("input", e => { if (dans(e)) e.target.style.width = edLarg(e.target.value); }, true);
 }
 
 /* ---------- Roue ---------- */
@@ -1774,9 +1910,9 @@ function engraisBlock(m){
   const change = !!OV.engrais["m" + m] || !!OV.granules["g" + m];
   let h = `<div class="block"><h3>Engrais au sol</h3>`;
   if (!engDraft){
-    h += `<div class="npk num">${ks.map(k => `<div class="${k}" tabindex="0"${tpa(tipNpk(k, m))}><div class="v">${fmt(NPK[k][m])} kg</div><div class="l">${NPK_NOM[k]}</div></div>`).join("")}</div>`
+    h += `<div class="npk num">${ks.map(k => `<div class="${k}" tabindex="0"${tpa(tipNpk(k, m))}${edAttr("npk|" + k + "|" + m)}><div class="v">${fmt(NPK[k][m])} kg</div><div class="l">${NPK_NOM[k]}</div></div>`).join("")}</div>`
        + `<p class="note">${esc(baseTxt().replace(/^p/, "P"))}.</p>`
-       + `<p class="note adv"><b>Par hectare :</b> ${ks.map(k => `${NPK_NOM[k].toLowerCase()} ${tp(fmt(NPK[k][m]), tipMois(k, m))} ÷ ${tp(fmt(V.ha), tipHa())} = ${fmt(NPK[k][m] / V.ha)} kg`).join(" · ")}.</p>`;
+       + `<p class="note adv"><b>Par hectare :</b> ${ks.map(k => `${NPK_NOM[k].toLowerCase()} ${tp(fmt(NPK[k][m]), tipMois(k, m), true, "npk|" + k + "|" + m)} ÷ ${tp(fmt(V.ha), tipHa(), true, "v|ha")} = ${fmt(NPK[k][m] / V.ha)} kg`).join(" · ")}.</p>`;
     if (g0) h += `<div class="tt fol"><span class="when">${g0.titre}</span><div class="tablebox"><table class="num"><thead><tr><th>Arbre</th><th class="r">Azote</th><th class="r">Potasse</th></tr></thead><tbody>`
               + GRAN_CATS.map((c, i) => `<tr><td>${esc(catNom(i))}</td>${granCell(m, i, 0)}${granCell(m, i, 1)}</tr>`).join("")
               + `</tbody></table></div><span class="note">Continuer en granulés s'il pleut.</span>`
@@ -1934,7 +2070,7 @@ function cuveBar(){
   if (cuveDraft) return `<div class="cuvebar ed"><div class="fld"><label for="cv-l">Taille de la cuve, en litres</label><input class="in num" id="cv-l" inputmode="decimal" data-cv="l" value="${esc(cuveDraft.l)}"></div>`
     + `<div class="fld"><label for="cv-n">Cuves pour tout le verger (facultatif : sinon ${fmt(BOUILLIE)} L de bouillie)</label><input class="in num" id="cv-n" inputmode="decimal" data-cv="n" value="${esc(cuveDraft.n)}"></div>`
     + `<div class="acts"><button type="button" class="btn pri" data-cuve="save">Enregistrer</button><button type="button" class="btn" data-cuve="cancel">Annuler</button>${CUVE ? '<button type="button" class="lnk" data-cuve="del">Retirer la cuve</button>' : ""}</div></div>`;
-  if (CUVE) return `<div class="cuvebar"><span><b>Cuve de ${fmt(CUVE.l)} L</b>${CUVE.n ? ` · ${CUVE.auto ? (CUVE.n <= 1 ? "une seule cuve, remplie à " + fmt(BOUILLIE) + " L, suffit pour tout le verger" : fmt(BOUILLIE) + " L de bouillie pour tout le verger, soit " + fmt(CUVE.n) + " cuve" + (CUVE.n >= 2 ? "s" : "")) : fmt(CUVE.n) + " cuves pour tout le verger"}, soit ${fmt(Math.round(CUVE.l * CUVE.n / V.ha))} L d'eau par hectare` : ""}</span>${peutModifier() ? '<button type="button" class="lnk" data-cuve="open">✎ Modifier la cuve</button>' : ""}</div>`;
+  if (CUVE) return `<div class="cuvebar"><span><b>Cuve de ${tp(fmt(CUVE.l) + " L", "Taille de votre cuve, indiquée par vous", true, "cuve|l")}</b>${CUVE.n ? ` · ${CUVE.auto ? (CUVE.n <= 1 ? "une seule cuve, remplie à " + fmt(BOUILLIE) + " L, suffit pour tout le verger" : fmt(BOUILLIE) + " L de bouillie pour tout le verger, soit " + fmt(CUVE.n) + " cuve" + (CUVE.n >= 2 ? "s" : "")) : fmt(CUVE.n) + " cuves pour tout le verger"}, soit ${fmt(Math.round(CUVE.l * CUVE.n / V.ha))} L d'eau par hectare` : ""}</span>${peutModifier() ? '<button type="button" class="lnk" data-cuve="open">✎ Modifier la cuve</button>' : ""}</div>`;
   return peutModifier() ? `<div class="cuvebar"><span class="note">Indiquez la taille de votre cuve : chaque passage affichera la quantité de produit à y mettre.</span><button type="button" class="btn" data-cuve="open">Indiquer ma cuve</button></div>` : "";
 }
 
@@ -2144,12 +2280,12 @@ function afLigne(it){
   let corps;
   if (it.x){
     const x = it.x;
-    corps = `<span class="quoi">${esc(nom(x))}${manque(x) ? "" : ` <span class="unit">${unite(x)}</span>`}</span> ${prioPill(x)}${dosePill(x)}` + cuveH(x)
+    corps = `<span class="quoi">${nomH(x)}${manque(x) ? "" : ` <span class="unit">${unite(x)}</span>`}</span> ${prioPill(x)}${dosePill(x)}` + cuveH(x)
       + (x.p !== "base" && x.si ? `<span class="dt"><b>Seulement si :</b> ${esc(x.si)}</span>` : "")
       + (x.cible ? `<span class="dt"><b>Cible :</b> ${esc(x.cible)}</span>` : "");
   } else {
     corps = `<span class="quoi">Engrais ${de(m)}, au sol</span>`
-      + `<span class="dt">Azote ${fmt(NPK.n[m])} kg · phosphore ${fmt(NPK.p[m])} kg · potasse ${fmt(NPK.k[m])} kg, ${baseTxt()}.${GRAN[m] ? " Granulés au pied des arbres ce mois-ci : le détail est dans l'onglet Fertilisation." : ""}</span>`;
+      + `<span class="dt">Azote ${tp(fmt(NPK.n[m]) + " kg", tipNpk("n", m), true, "npk|n|" + m)} · phosphore ${tp(fmt(NPK.p[m]) + " kg", tipNpk("p", m), true, "npk|p|" + m)} · potasse ${tp(fmt(NPK.k[m]) + " kg", tipNpk("k", m), true, "npk|k|" + m)}, ${baseTxt()}.${GRAN[m] ? " Granulés au pied des arbres ce mois-ci : le détail est dans l'onglet Fertilisation." : ""}</span>`;
   }
   const cle = esc(it.cle + "|" + it.an);
   const act = faitDraft && faitDraft.cle === it.cle && faitDraft.an === it.an
@@ -2596,7 +2732,7 @@ function start(d){
   if (Number.isInteger(reprise.sel) && reprise.sel >= 0 && reprise.sel < 12) sel = reprise.sel;
   sansOpt = "sansOpt" in reprise ? reprise.sansOpt === true : lieu.sansOpt === true;
   rebuild();
-  renderMatrix(); initPicker(); initGantt(); initFilter(); initMonth(); initTips();
+  renderMatrix(); initPicker(); initGantt(); initFilter(); initMonth(); initTips(); initEd();
   tout(); route();
   /* retour à la hauteur où l'on était, puis l'endroit est noté à chaque changement */
   const y = lieu.y > 0 ? lieu.y : 0;
